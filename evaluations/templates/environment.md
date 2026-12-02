@@ -26,6 +26,9 @@
 - Provider identity evidence:
 - Endpoint identity evidence:
 - Model identity evidence:
+- Identity basis:
+- Configuration identity evidence:
+- Upstream identity limitations:
 
 `Scenario ID` references the numbered scenario in
 [`tests/scenarios.md`](../../tests/scenarios.md) or the named fixture the run
@@ -39,8 +42,11 @@ version-2 review receipt. Use `unverified`, `unresolved`, or `resolved` explicit
 do not replace an unresolved receipt with a resolved prose claim. See the
 [evidence integrity contract](../../docs/evaluation-evidence-integrity.md).
 
-The RC fields apply only to successor-bound runs. Distinguish configuration
-declarations from the observed runtime identity, and preserve hash-bound public
-identity source artifacts; a requested alias is insufficient. Unknown identity
-blocks formal acceptance. The version-2 run receipt owns the RC binding and
-runtime observation events; these fields are its readable projection.
+The RC fields apply only to successor-bound runs. New version-3 receipts use
+`Identity basis: host-configuration`: Model and configured labels identify the
+declared environment; actual upstream model/provider/endpoint may be unknown.
+Preserve hash-bound host-version and configuration captures. For an unknown upstream
+field, write `not observed` in its identity-evidence projection and disclose the
+limitation. Unknown upstream identity alone never blocks formal acceptance. Any
+known upstream value must cite its actual observation event. Old version-2 receipts
+keep their original observation contract and are not retrofitted.

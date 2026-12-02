@@ -30,11 +30,20 @@ Gemini CLI, and GitHub Copilot as Candidates. A draft amendment changes no role.
   disclosures.
 - Any other host MAY be evaluated with the same procedure and templates.
 
-Acceptance is scoped to one RC designation, one host, host version, model, provider,
-endpoint, commit/tree, and Skill loading mode combination. A verdict for one
+New acceptance is scoped to one RC designation, one host, host version, configured
+model/provider/endpoint labels, commit/tree, and Skill loading mode combination.
+Labels unavailable from the host are explicitly `unknown`. Actual upstream identity
+is optional and an unknown upstream does not prevent acceptance. A verdict for one
 combination MUST NOT be generalized to another combination, to a later host
 version, or to hosts as a class. The designation MUST be fixed before the first
 formal acceptance arm; preparation failure cannot switch it automatically.
+
+These are evidence-scoping rules, not contributor admission requirements. An open
+repository accepts work and maintenance results from contributors using different
+hosts, models, providers and relays. Record each evaluation's own configuration and
+observable behavior; do not require a contributor to reproduce another contributor's
+upstream service. Only a specifically declared controlled comparison needs matching
+environment variables. Existing historical records keep their original interpretation.
 
 Under the Option B successor, the designation's `Skill loading mode` is a
 comma-separated set of atomic tokens from the frozen current matrix vocabulary

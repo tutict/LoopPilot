@@ -5,6 +5,13 @@ host-neutral, evidence-based, and useful beyond programming tasks.
 
 ## Before Proposing a Change
 
+Use the host, model, provider or relay available to you. Contributions and maintenance
+checks do not require the maintainer's upstream service or proof of an upstream model.
+For behavioral evaluations, record your own host/version, configuration labels and
+observable results, and disclose unknown identity or unavailable capabilities. Each
+evaluation is scoped to its recorded environment; only a named controlled comparison
+requires matching its specified variables. See [cross-host acceptance](docs/cross-host-acceptance.md).
+
 1. Read [`SKILL.md`](SKILL.md) and the
    [design rationale](docs/design-rationale.md).
 2. Identify the concrete failure mode or use case the change addresses.

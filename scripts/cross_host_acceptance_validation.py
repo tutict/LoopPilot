@@ -134,7 +134,8 @@ def _record_surface(path: Path, text: str) -> str:
 
 
 def _validate_record(location: str, text: str, errors: list[str]) -> None:
-    fields = {name: _field(text, name) for name in (*REQUIRED_FIELDS, *OPTION_B_FIELDS)}
+    fields = {name: _field(text, name) for name in (*REQUIRED_FIELDS, *OPTION_B_FIELDS,
+                                                  "Identity basis", "Upstream identity limitations")}
     for name in REQUIRED_FIELDS:
         value = fields.get(name)
         if value is None:
@@ -190,6 +191,13 @@ def _validate_record(location: str, text: str, errors: list[str]) -> None:
 
     if verdict not in EVIDENCE_VERDICTS:
         return
+
+    if not _none(fields.get("Identity basis")):
+        if fields["Identity basis"] != "host-configuration":
+            errors.append(f"{location}: unknown Identity basis")
+        error = disclosure_error(fields.get("Upstream identity limitations"))
+        if error:
+            errors.append(f"{location}: Upstream identity limitations {error}")
 
     commit = fields.get("LoopPilot commit")
     if commit is None or not SHA_PATTERN.fullmatch(commit):
