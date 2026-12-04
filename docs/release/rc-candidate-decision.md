@@ -1,39 +1,36 @@
-# RC Candidate Decision — v1.0.0-rc3
+# RC Candidate Decision — v1.0.0-rc4
 
-- RC version: v1.0.0-rc3
+- RC version: v1.0.0-rc4
 - Successor ID: OPTION-B-REFERENCE-2026-10-24
 - Reference designation record: docs/release/rc-candidate-reference.md
 - Reference Host: Codex
 - Decision state: candidate-prepared-not-release-ready
-- Decision date: 2026-11-22
+- Decision date: 2026-12-04
 - Gate 4: unmet
 - Gate 5: all-named-candidates-recorded-or-disclosed-unverified
 - Acceptance status: not-run
 - Host/model identity status: unverified
 - Release tag: not-created
 
-The latest user accepted the Checkpoint repair candidate and authorized
-application, synchronized installation, necessary local commits and four formal
-arms on a new RC. The RC3 product baseline is 40f85debf7b59072cdd3b9a4fb446540299c0f36 with tree
-799342167f450379908937b703a3a9fbac1f6f38. The designation was finalized and committed before the four formal sessions.
-The sessions and packet review are recorded in the [execution evidence](rc3-formal-execution-20261123.md).
-The machine-readable `Acceptance status` field reports that there is no qualified
-acceptance decision under the current candidate-decision schema. The RC3-bound
-[Host Acceptance Record](../../evaluations/codex/host-acceptance-record-rc3.md)
-records `unverified`.
+The user approved the exact RC4 public-key/input/index/Reference combination and
+the four formal scenarios. The product baseline is
+35c367b8b4a2a144b19b21457f7182554f901592, tree
+cc041f06a2f7a7e77c61487c922e3a2681596346. The actual designation must be committed
+before the first formal acceptance prompt.
 
-Fresh source maintenance passed 1,288 tests plus required follow-ups of 72, 134,
-89 and 3 tests, without skips. Static/Skill/diff checks passed, 35 canonical Mermaid
-sources rendered successfully, and 31 historical raw pins matched. Independent
-source review passed all four scoped axes. These checks do not supply formal
-behavior acceptance, independent package approval, upstream identity or remote CI.
+The [preparation evidence](rc4-preflight-evidence-20261204.md) records exact-source
+CI, installation and the separately bounded source/Phase 11/preparation Reviews.
+All four formal scenarios remain not run at this pre-arm boundary. This candidate
+is NOT_RELEASE_READY; no qualified RC4 Host Acceptance Record exists.
 
-The official USER install is CURRENT with 84 managed files matching the committed
-source, C2_CLEAN and a verified nested alias binding. Native preparation and the
-four model sessions are recorded with their observed outcomes. Relay-asserted identity and
-suspected extra input context remain disclosed; upstream identity is UNVERIFIED.
+Configured labels are gpt-6.1-sol/custom at the declared relay endpoint. Actual
+upstream provider/model/endpoint remain unknown with limitations, and their absence
+alone is not a launch blocker. Claude Code and other named candidate hosts remain
+unverified. Same-account software-key custody and best-effort blindness limits
+remain explicit.
 
-RC2 keeps its frozen combination and prior observations, including its not-run
-FL-1R. Prior replication data cannot be relabelled as this new RC3 run. Claude Code
-remains an unverified Candidate Host; its historical replay stays not-reproduced.
-Gate 4 remains unmet. No release tag, publication or deployment is authorized.
+RC3's exact designation, decision and historical execution evidence are preserved
+at commit 35c367b8b4a2a144b19b21457f7182554f901592. Its FL-1 Spec rejection and
+unverified Host Acceptance are not resolved or promoted by RC4 preparation.
+Gate 4 remains unmet. No push, merge, tag, release, publication or deployment
+is authorized by this decision.
