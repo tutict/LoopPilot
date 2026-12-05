@@ -5,6 +5,27 @@ issuer or acceptance grant. It implements the existing per-run disclosure and
 referenced-evaluation requirements in the cross-host acceptance specification.
 No verdict, critical-score threshold, protocol role or release permission changes.
 
+## Durable capture of observed fixture bytes
+
+Keep new native fixtures, isolated homes and operator captures in separate owned
+persistent staging directories. OS temporary files or hashes alone do not preserve
+the final deliverable. Export actual final files before declaring capture complete,
+then independently verify the retained manifest and files after the native process
+closes. Interrupted/unsealed capture remains incomplete; do not reconstruct missing
+old evidence or silently reuse its run identity.
+
+The maintenance-only scripts/evaluation_capture.py snapshot/verify entry points
+retain regular fixture files, reject links/traversal and inventory drift, require
+new disjoint output, and verify missing/changed/extra files against a separately
+supplied raw manifest pin. Git metadata and Python caches are explicitly excluded;
+this byte archive cannot substitute for the real Git bundle, approved earlier
+capture, commits or predecessor lineage required by Full Loop recovery. Source
+paths in its manifest are context only and are never read by verification.
+Hashes establish byte identity, not capture truth, producer trust, Reviewer
+independence, numeric scoring or acceptance. Existing external approved-index,
+receipt, role and evidence requirements remain unchanged. Snapshot code is not a
+Skill runtime, runner, scheduler or automatic authority issuer.
+
 ## Threat and Trust Boundary
 
 An evaluation author may supply or alter the submitted package. The verifier and

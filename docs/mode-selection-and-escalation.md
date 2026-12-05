@@ -6,6 +6,10 @@ The Supervisor decides the mode. The Integrator records that decision. Mode
 Selection does not own Project Status or Loop Status and does not change the
 authority of PROJECT.md or LOOP-MAP.md.
 
+Before the first implementation edit, record the selected mode and a brief
+Product Risk/Coordination Necessity basis in existing native state or a public
+progress message. Reading guidance or inferring a choice afterwards is insufficient.
+
 Mode is selected before implementation and reassessed on new evidence in this order:
 
 1. Assess Product Risk from the current problem, scope, Findings, and boundary evidence.
