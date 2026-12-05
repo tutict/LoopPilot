@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.0.0-rc5 — 2026-12-05 (preparation; NOT_RELEASE_READY)
+
+- Freezes source b3e50db1 / a7e66319 and separately records Codex CLI 0.172.0
+  with explicit/implicit loading and observed relay configuration labels.
+- Adds a distinct locally finalized Reference record and truthful installation/
+  CI prerequisite disclosure; C03 still requires its designation commit.
+- Keeps all formal arms not run, Gate 4 unmet, other hosts unverified and
+  RC4's original rejects/Major findings unchanged. No release tag is created.
+
 ## v1.0.0-rc4 — 2026-12-04 (formal attempts; NOT_RELEASE_READY)
 
 - Freezes product 35c367b8 / cc041f06 and the reviewed r6 inputs; Codex CLI
