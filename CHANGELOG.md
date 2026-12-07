@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.0-rc6 preparation — 2026-12-07
+
+- Locally fix the unchanged product and corrected input/controller/native bridge
+  combination for a distinct RC6 boundary, with current no-model isolation and
+  fresh prospective blind Reviewer evidence. Preserve RC4/RC5 history and exhaustion.
+- Exact role/key/index approval and C03 designation commit are pending. No formal
+  run, Host Acceptance, numeric/index outcome or release readiness is inferred.
+
+
 All notable changes to this project will be documented in this file.
 
 The project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
