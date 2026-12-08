@@ -49,6 +49,11 @@ removes only this named private inbox; never clear it as routine cleanup.
 
 ## Prepare and test a candidate
 
+In a LoopPilot source checkout, maintainers running the calibration pilot
+start at `docs/calibration/README.md`. Pilot candidate criteria apply to this
+repository experiment.
+
+
 Prepare a candidate only after the task's requested outcome has reached its stop
 boundary. Use the host's isolated Git worktree mechanism on the current repository state;
 do not edit the active checkout or loaded Skill. Capture the starting commit and
