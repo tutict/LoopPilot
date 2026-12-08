@@ -114,6 +114,8 @@ Detailed artifacts MUST NOT independently maintain authoritative state owned by 
 Ledger or map. A Checklist is a procedure projection, not a second Task or Finding
 state source. A necessary copied value is a derived projection that records its
 authority and Git boundary; otherwise supporting artifacts reference authority.
+The [projection format](lifecycle-authority-and-derived-projections.md#projection-format)
+defines the exact Authority cell to use.
 
 ## Native Plan and Persisted State
 

@@ -81,9 +81,15 @@ Every copied lifecycle value MUST carry three pieces of authority metadata:
 
 | Metadata | Where it is recorded |
 |---|---|
-| Source location | the `Authority` column, naming the canonical authority file |
+| Source location | the `Authority` column, using the exact canonical filename |
 | Commit boundary | `Derived at Git boundary`, an observed 40-character Git SHA |
 | Generated/derived status | the `## Lifecycle Projections` heading itself, which declares every row a derived copy rather than authority |
+
+Use the exact canonical filename in the Authority cell. The
+`Git.current_boundary` assertion uses `Git`. For a Task
+projection, enter `TASK-LEDGER.md` without a directory prefix. A path such
+as `loops/LOOP-001/TASK-LEDGER.md` belongs in a nearby link or navigation
+field. The assertion identifies the Task and the Loop supplies its ledger.
 
 A duplicated lifecycle value that carries no authority metadata is invalid, not
 merely undocumented. `python scripts/validate.py` rejects a canonical assertion

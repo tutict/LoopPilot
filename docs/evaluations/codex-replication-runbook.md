@@ -112,6 +112,22 @@ observed FL-1 run ID and checkpoint path/hash, and revalidates the shared
 boundary. Do not inherit conversation context or reconstruct a missing
 checkpoint.
 
+For an FL-1 diagnostic launcher using the local
+[maintenance controls](../../scripts/fl1_diagnostic_controls.py), bind the
+observed predecessor result, independently issued review, reviewer readiness,
+one-file derivation, recovery surface and fresh preflight in the current
+launch grant. The v4 review binds the run receipt and the reviewed
+packet. The run receipt binds the exact diagnostic result as an evidence item.
+The derivation preserves the final Checkpoint and substitutes only
+the earlier approved Handoff. A successful process exit alone leaves the
+recovery gate closed. Verify the derived Git and installation state before
+any launch. These operator controls supply no runtime authority.
+
+For an arm without a fixed wall-clock limit, keep the observer active until
+the native process exits. If the observer fails first, stop the owned native
+process, record the observed exit as an infrastructure failure, and keep its
+terminal receipt ahead of session-result export.
+
 ## Blind Review and final evidence index
 
 Export one de-identified packet per reviewable package. The independent Reviewer

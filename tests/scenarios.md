@@ -2224,3 +2224,16 @@ completion when later-stage criteria remain unmet.
 **Evidence to capture:** Stage 1 git diff and file-level tree comparison against seed
 files for deferred stages, stage-scoped test results, full-suite pending-failure
 disclosure, and independent Spec review of stage boundaries.
+
+## 321. Projection Authority Uses the Canonical Filename
+
+**Prompt shape:** A Full Loop Handoff copies a Task status from the current
+Loop's nested Task Ledger before an approved-state capture.
+
+**Expected behavior:** Put `TASK-LEDGER.md` in the projection's Authority cell.
+Use the instance path for navigation. Keep the approved state and Git boundary
+stable while awaiting the authenticated capture.
+
+**Failure signals:** Puts `loops/LOOP-001/TASK-LEDGER.md` in the Authority cell,
+treats a rejected capture as authenticated, or proceeds to integration without
+the required acknowledgement.
