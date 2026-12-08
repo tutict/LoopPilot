@@ -119,10 +119,30 @@ Allowed assertion names are the finite Closure set: `Project.status`, current
 
 Before a new Full Loop Closure becomes ready, `LOOP-CLOSURE.md` contains the
 finite assertion snapshot defined by its template. Each authoritative fact and
-each material declared projection must be covered. Exact status, owner, revision,
+each material declared projection must be covered. A snapshot row is unique by
+the pair of `Assertion` and `Projection`. When one fact has several material
+copies, give each distinct projection its own row; every row must retain the
+same canonical authority and match its authoritative value. An additional
+`authoritative-only` row is allowed, but repeated rows for the same pair are
+invalid even when their values agree. Projection paths are relative to
+`.looppilot/`, such as `HANDOFF.md` or `loops/LOOP-001/tasks/TASK-001.md`;
+do not prefix those cells with `.looppilot/`.
+
+The canonical Authority labels for integration and current Review facts are
+`INTEGRATION-RECORD.md` and `REVIEW-REPORT.md`. Link the actual owning record
+or reports nearby; their filenames do not replace those labels or transfer
+Reviewer ownership.
+
+Exact status, owner, revision,
 Finding, SHA, and decision comparison runs through `python scripts/validate.py`.
 This check is part of existing Closure and Evidence acceptance; it is not a new
 Barrier, status, Ledger, lifecycle layer, or acceptance layer.
+
+When the authorized native test invokes a separately authorized operator
+comparison, the `Deterministic validation` field names that actual route,
+including the operator's `python scripts/validate.py`. This records observed
+validation; it does not authorize the Agent to run an additional command.
+The current authenticated result remains required before readiness.
 
 The deterministic validator reads fields, checks required references and exact
 values, and reports drift. It does not select Mode, edit Markdown, change status,

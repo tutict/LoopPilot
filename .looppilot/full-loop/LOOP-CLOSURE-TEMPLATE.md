@@ -88,6 +88,13 @@ Allowed Closure Status values are `inactive`, `draft`, `ready-for-acceptance`,
 | None | none | authoritative-only | none | none | no |
 
 This finite snapshot covers current Closure facts and material declared projections.
+Use one row for each distinct Assertion/Projection pair, retaining one
+canonical authority and checking every copied value. Repeating a pair is
+invalid. Projection paths are relative to `.looppilot/`; Authority cells use
+canonical labels, including `INTEGRATION-RECORD.md` and `REVIEW-REPORT.md`,
+with links to the actual owning reports nearby.
+For an operator-mediated comparison, record its actual public
+`python scripts/validate.py` route without authorizing another native command.
 It is an existing Closure check, not a new Barrier, Ledger, status, or acceptance
 layer. Exact values are deterministic; semantic contradictions remain Reviewer
 judgment.

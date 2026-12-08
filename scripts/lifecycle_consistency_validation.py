@@ -375,10 +375,15 @@ def _validate_closure_snapshot(root: Path, closure_path: Path, closure_text: str
         elif not _known_boundary(root, head, boundary): errors.append(f"{location}: closure snapshot Git boundary drift")
     rows = _table(closure_text, "## Lifecycle Consistency", ("Assertion", "Authority", "Projection", "Expected", "Observed", "Consistent"), location, errors)
     covered: set[str] = set(); referenced: set[tuple[str, str]] = set(); drift = False
+    seen_rows: set[tuple[str, str]] = set()
     for row in rows:
         assertion = row["Assertion"]
         if not _valid_assertion(assertion): errors.append(f"{location}: invalid lifecycle assertion {assertion!r}"); continue
-        if assertion in covered: errors.append(f"{location}: duplicate lifecycle assertion row {assertion!r}"); continue
+        row_key = (assertion, row["Projection"])
+        if row_key in seen_rows:
+            errors.append(f"{location}: duplicate lifecycle assertion row {assertion!r} for projection {row['Projection']!r}")
+            continue
+        seen_rows.add(row_key)
         fact = facts.get(assertion)
         if fact is None:
             if assertion == "Git.current_boundary" and head is None:
