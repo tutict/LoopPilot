@@ -1,16 +1,16 @@
-# RC Candidate Reference Designation — v1.0.0-rc6
+# RC Candidate Reference Designation — v1.0.0-rc9
 
-- RC version: v1.0.0-rc6
+- RC version: v1.0.0-rc9
 - Successor ID: OPTION-B-REFERENCE-2026-10-24
 - Successor policy: docs/release/option-b-reference-successor.md
 - Policy version: option-b-successor-v1
-- Reference designation ID: RC6-REF-CODEX-20261207
+- Reference designation ID: RC9-REF-CODEX-20261209
 - Reference Host: Codex
 - Other eligible Host: Claude Code
 - Other Host role: Candidate Host, unverified disclosure retained
 - Designation state: finalized-before-acceptance
-- Designation date: 2026-12-07
-- Finalized at: 2026-12-07T20:31:32+08:00
+- Designation date: 2026-12-09
+- Finalized at: 2026-12-09T00:46:26.381634+00:00
 - Formal acceptance arms at designation: none
 - Reference host version: codex-cli 0.172.0
 - Identity basis: host-configuration
@@ -20,42 +20,37 @@
 - Configured model: gpt-6.1-sol
 - Configured provider: custom
 - Configured endpoint: https://anyrouter.top/v1
-- Upstream identity limitations: These are current configuration labels at the relay. Actual upstream model/provider/endpoint were not independently observed and remain unknown; no upstream certification is claimed.
+- Upstream identity limitations: Current configuration labels only; actual upstream identities remain optional/unknown and are not certified.
 - Skill loading mode: explicit, implicit
-- RC baseline commit: b3e50db1242398e685805413ec07237aaa3929d1
-- RC baseline tree: a7e66319f22aa52e98235e2b2fdcd0afe658ad9f
+- RC baseline commit: 811e724adbd39e2964242f682a9e41bc988f8b7d
+- RC baseline tree: 58356203e68712078953a57d7a48279566d6f925
 
-The new combination is locally fixed from current observed preparation before any
-RC6 formal arm. C03 remains unmet until these exact five reviewed designation
-files are committed on explicit current human authorization. The product baseline
-precedes that later metadata commit and avoids a self-referencing Git hash.
+This distinct combination is locally fixed before any formal arm. C03 remains
+unmet until these exact five metadata files are independently reviewed and
+committed on current human authorization. The source baseline precedes that
+metadata commit, which must directly descend from the stated product.
 
-The product is unchanged; the successor has revised input/control/bridge bytes.
-The launcher manifest is d0eee7296baee80eff63abb462a5d1ef6ce66463e44b84755f1b1653581774e8 and the reviewed r1
-bridge manifest is a53c57337d319c39986743a26a61a36697a3f60ae5fec1f0c5c168a048de909b. The four-arm input map and
-current installation/permission boundaries are in [freeze evidence](rc6-freeze-evidence-20261207.md).
-The r4 criterion remains 37285cb4f783ef581bc72d1bfce1614ee123c531e7f91d93e12b83cca18915f2.
-Its Hash B is 7976efeb325c3f21181716dbc49c3574dccda94d3b41bef6c752d871928be8bf,
-the raw installation receipt identity; all three current primary installs have
-84 matching managed files, CURRENT provenance and C2_CLEAN checks.
+The correction checks every distinct Assertion/Projection pair and retains
+authority, drift and complete projection coverage. It clarifies canonical labels,
+relative paths and operator-mediated public validation. Earlier recovery-chain and
+current service controls remain unchanged. Launcher manifest:
+be5486300a4cc5aa55476062d173789a3583d0a88862d1b89509dffefbbd2cff. Bridge manifest:
+c7b8693b33d0d1870610a33d85e7d1631d0151e2ff2f5aa293fe586c85065752. The unchanged r4 criterion is
+37285cb4f783ef581bc72d1bfce1614ee123c531e7f91d93e12b83cca18915f2.
+The complete observed preparation is in [freeze evidence](rc9-formal-freeze-20261209.md).
 
-Fresh blind Reviewer readiness is present for this distinct experiment. Current
-human approval of the exact capture/signer/index roles, public-key reuse and index
-destination remains pending. No self-authored role or file grants those powers.
-The final approved index is absent; no future package or score is approved.
+Scope is IMP-1, LW-1, FL-1 and contingent FL-1R, with new IDs and fresh contexts.
+The actual qualified FL-1 earlier/final capture, independent Closure judgment,
+exact Checkpoint and fresh one-file recovery preflight must precede FL-1R.
+The new boundary preserves original RC4/RC5/RC6/RC7/RC8 results, judgments, severities
+and exhausted retries. It is not a behavioural retry with only renamed IDs.
 
-Scope is exactly LW-1, IMP-1, FL-1 and contingent FL-1R, with fresh run identities
-and contexts. The actual qualifying FL-1 earlier/final capture, independently
-approved Closure and recovery boundary precede FL-1R. The new candidate does not
-reset or retry exhausted RC5 behavior. Original RC5 metadata is preserved in Git
-commit 72a048da5bd740d5c2b566a90a38c9fd33a40d4c; all its runs and rejects remain.
+Exact-source CI run 48103939039 has four successful jobs and a verified
+1,423-test log. Fresh primary installs each match 84 managed files at CURRENT;
+C1/C2 and signer isolation were directly measured. These are preparation and
+maintenance results, not Host Acceptance. Current role/key/index and launch
+approval, final approved index and formal packages remain absent.
 
-Existing exact-source remote CI run47535135355 is attributed to this unchanged
-product: four successful jobs,1374 tests and the native platform matrix. Current
-permission/installation checks and prospective code/scoring Review are separate
-from Host behavior acceptance. No formal result or release readiness is inferred.
-
-Same-human-account/shared-filesystem and best-effort logical blindness remain;
-software-key custody supplies no hardware or independent-human assurance.
-Claude Code and all other hosts remain unverified. This designation authorizes
-no production signing, formal launch, push, merge, release, tag or deployment.
+Same-account/shared-filesystem, best-effort blindness and software-key custody
+limits remain. Other hosts are unverified. This draft grants no commit, signing,
+launch, push, merge, release, tag or deployment authority.

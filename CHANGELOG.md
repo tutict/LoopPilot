@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.0.0-rc9 preparation — 2026-12-09
+
+- Fixed multi-projection Closure validation and clarified existing Authority labels and operator route.
+- Source 811e724adbd39e2964242f682a9e41bc988f8b7d passed exact four-file readback and four-job remote CI.
+- Prepared three fresh native 84-file CURRENT installs and measured C1/C2/key isolation.
+- Four-arm operator preparation retains 600s IMP-1/LW-1 bounds and unlimited observed
+  FL-1/FL-1R arms; original rubric, gates, failures and retries are unchanged.
+- C03/current roles/signing/index/launch approval and formal Host Acceptance remain pending;
+  RC9 is NOT_RELEASE_READY. No release, tag or deployment was performed.
+
+
 ## v1.0.0-rc6 preparation — 2026-12-07
 
 - Locally fix the unchanged product and corrected input/controller/native bridge
