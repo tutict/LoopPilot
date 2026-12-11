@@ -58,6 +58,8 @@ redefine authoritative status. They store content, evidence, rationale,
 deliverables, and review conclusions. A Checklist MAY guide procedure but MUST NOT override an authoritative Ledger.
 Supporting artifacts SHOULD reference lifecycle facts. A necessary copy is a
 derived projection that identifies its authority and observed Git boundary.
+Follow the [projection format](../../docs/lifecycle-authority-and-derived-projections.md#projection-format)
+when writing the Authority cell in a supporting file.
 
 The responsible role supplies the decision or evidence for a transition. The
 Integrator records that transition in the authoritative source. Observable Git,

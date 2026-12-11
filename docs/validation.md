@@ -381,6 +381,15 @@ Git histories and operator indexes, including later RC choices and preserved
 older snapshots. `tests/test_option_b_successor.py` checks policy/designation
 constraints. These are structural regressions, not actual Host Acceptance.
 
+New version-3 RC receipts bind host configuration and allow null actual upstream
+identities with an explicit limitations disclosure. The public-entry tests retain
+historical version-2 behavior and check accepted records without upstream proof,
+captured host/configuration identity, source-event hashes, and projection consistency.
+Contributors may use their own hosts, models, providers or relays; upstream matching
+is not a contribution or maintenance requirement. Only a named controlled comparison
+pins the environment variables it needs. See the
+[version-3 evidence contract](evaluation-evidence-integrity.md#version-3-host-configuration-optional-upstream-observations).
+
 The Cross-Host Acceptance checks validate record structure and verdict
 constraints from repository files only. They do not execute an evaluation on any
 host, observe activation, measure rubric scores, verify reviewer independence,

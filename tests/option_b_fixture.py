@@ -57,7 +57,7 @@ def _write_preflight_designation(root):
     (root / REFERENCE).write_text(text, encoding="utf-8", newline="\n")
 
 
-def initialize(root, source, *, loading_mode="explicit"):
+def initialize(root, source, *, loading_mode="explicit", identity_basis=None, configured=None):
     shutil.copytree(source, root, ignore=shutil.ignore_patterns(".git", ".tmp", "verification-temp", ".four-axis-test-tmp", "__pycache__"))
     _write_preflight_designation(root)
     (root / "docs/release/rc-candidate-decision.md").write_text(RC1_DECISION, encoding="utf-8", newline="\n")
@@ -82,6 +82,14 @@ def initialize(root, source, *, loading_mode="explicit"):
         "Configured endpoint": "https://configured.example.invalid", "Skill loading mode": loading_mode,
         "RC baseline commit": baseline, "RC baseline tree": tree,
     }
+    if identity_basis == "host-configuration":
+        configuration = configured or dict(model="fixture-request-alias", provider="fixture-provider-label",
+                                           endpoint="https://configured.example.invalid")
+        fields.update({"Identity basis": identity_basis,
+                       "Upstream identity limitations": "Upstream model, provider and endpoint are not independently observed; acceptance covers this host configuration only."})
+        for name, value in configuration.items():
+            fields["Configured " + name] = value
+            fields[name.title() + " identity"] = value
     (root / REFERENCE).write_text("# RC Candidate Reference Designation — synthetic fixture\n\n" +
         "".join(f"- {key}: {value}\n" for key, value in fields.items()), encoding="utf-8")
     git(root, "add", REFERENCE)
@@ -152,6 +160,72 @@ def summary(root, authority, packages, *, role="reference", host="Codex"):
     text = text.replace("## Dimension Results", f"- RC evidence role: {role}\n\n## Dimension Results")
     text = text.replace("trace reference", f"[trace]({packages[0].name}/evidence/events.jsonl#result-1)")
     path = packages[0].parent / "host-acceptance.md"
+    path.write_text(text, encoding="utf-8")
+    approve_record(root, path, authority)
+    return path
+
+
+def configuration_package(root, authority, boundary, *, configured=None, **kwargs):
+    """New receipt specimen: real host/config capture, optional upstream identity."""
+    package = rc_package(root, authority, boundary, **kwargs)
+    run = json.loads((package / "run.json").read_text(encoding="utf-8"))
+    designation = dict(line[2:].split(": ", 1) for line in (root / REFERENCE).read_text(encoding="utf-8").splitlines()
+                       if line.startswith("- ") and ": " in line)
+    configured = configured or {name: designation["Configured " + name] for name in ("model", "provider", "endpoint")}
+    run.update(schema_version=3, model=configured["model"])
+    identity = run["runtime_identity"]
+    original_configuration = identity["configured"]
+    identity["configured"] = configured
+    identity["observed"].update(model=None, provider=None, endpoint=None)
+    identity["event_ids"] = dict(host_version="identity-1", configuration="configuration-1",
+                                  model=None, provider=None, endpoint=None)
+    identity["limitations"] = designation["Upstream identity limitations"]
+    payload_path = package / "evidence/runtime.json"
+    payload = json.loads(payload_path.read_text(encoding="utf-8"))
+    payload["identity"] = {"host": run["host"], **identity["observed"]}
+    save_json(payload_path, payload)
+    config_source = package / "evidence/configuration-source.txt"
+    config_source.write_text("Synthetic allowlisted host configuration capture; no upstream certification.\n", encoding="utf-8")
+    config_path = package / "evidence/configuration.json"
+    save_json(config_path, dict(schema_version=1, kind="host-configuration", run_id=run["run_id"],
+        observed_at=START, basis="configuration-capture", identity={"host": run["host"], "host_version": run["host_version"], **configured},
+        source_artifact="evidence/configuration-source.txt", source_sha256=digest(config_source)))
+    for path in (payload_path, config_source, config_path):
+        run["evidence"][path.relative_to(package).as_posix()] = digest(path)
+    trace_path = package / run["trace_path"]
+    events = [json.loads(line) for line in trace_path.read_text(encoding="utf-8").splitlines()]
+    events[-1]["sha256"] = digest(payload_path)
+    events.append(dict(id="configuration-1", run_id=run["run_id"], kind="observation",
+                       artifact="evidence/configuration.json", sha256=digest(config_path)))
+    trace_path.write_text("".join(json.dumps(event) + "\n" for event in events), encoding="utf-8")
+    run["trace_sha256"] = digest(trace_path)
+    save_json(package / "run.json", run)
+    for name in ("environment.md", "score.md"):
+        path = package / name
+        text = path.read_text(encoding="utf-8").replace("- Model: fixture-upstream-model", "- Model: " + run["model"])
+        if name == "environment.md":
+            for key, value in configured.items():
+                text = text.replace("- Configured " + key + ": " + original_configuration[key],
+                                    "- Configured " + key + ": " + value)
+            for label in ("Model", "Provider", "Endpoint"):
+                text = text.replace(f"- {label} identity evidence: [runtime observation](evidence/events.jsonl#identity-1)",
+                                    f"- {label} identity evidence: not observed")
+            text += ("- Identity basis: host-configuration\n- Upstream identity limitations: " + identity["limitations"] +
+                     "\n- Configuration identity evidence: [configuration capture](evidence/events.jsonl#configuration-1)\n")
+        path.write_text(text, encoding="utf-8")
+    reseal_for_schema_test(package, authority)
+    return package
+
+
+def configuration_summary(root, authority, packages, **kwargs):
+    path = summary(root, authority, packages, **kwargs)
+    run = json.loads((packages[0] / "run.json").read_text(encoding="utf-8"))
+    identity = run["runtime_identity"]
+    text = path.read_text(encoding="utf-8")
+    text = text.replace("- Provider identity: fixture-provider\n", "- Provider identity: " + identity["configured"]["provider"] + "\n")
+    text = text.replace("- Endpoint identity: https://runtime.example.invalid\n", "- Endpoint identity: " + identity["configured"]["endpoint"] + "\n")
+    text = text.replace("## Dimension Results", "- Identity basis: host-configuration\n- Upstream identity limitations: " +
+                        identity["limitations"] + "\n\n## Dimension Results")
     path.write_text(text, encoding="utf-8")
     approve_record(root, path, authority)
     return path

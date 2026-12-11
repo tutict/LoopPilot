@@ -1,8 +1,37 @@
 # Changelog
 
+## v1.0.0-rc6 preparation — 2026-12-07
+
+- Locally fix the unchanged product and corrected input/controller/native bridge
+  combination for a distinct RC6 boundary, with current no-model isolation and
+  fresh prospective blind Reviewer evidence. Preserve RC4/RC5 history and exhaustion.
+- Exact role/key/index approval and C03 designation commit are pending. No formal
+  run, Host Acceptance, numeric/index outcome or release readiness is inferred.
+
+
 All notable changes to this project will be documented in this file.
 
 The project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## v1.0.0-rc5 — 2026-12-05 (preparation; NOT_RELEASE_READY)
+
+- Freezes source b3e50db1 / a7e66319 and separately records Codex CLI 0.172.0
+  with explicit/implicit loading and observed relay configuration labels.
+- Adds a distinct locally finalized Reference record and truthful installation/
+  CI prerequisite disclosure; C03 still requires its designation commit.
+- Keeps all formal arms not run, Gate 4 unmet, other hosts unverified and
+  RC4's original rejects/Major findings unchanged. No release tag is created.
+
+## v1.0.0-rc4 — 2026-12-04 (formal attempts; NOT_RELEASE_READY)
+
+- Freezes product 35c367b8 / cc041f06 and the reviewed r6 inputs; Codex CLI
+  0.172.0 was designated before formal attempts at commit a7b7967b.
+- Records actual LW-1, IMP-1 and FL-1 attempts, preserved independent rejections,
+  passing scoped code/r4 defense judgments, and FL-1R not run for missing
+  predecessor evidence. Original captures and historical RC3 verdicts are unchanged.
+- Discloses open mode/stopping, Reviewer-authority, Closure/recovery and numeric
+  scoring/index gaps. RC4 Host Acceptance remains unverified and Gate 4 unmet.
+  No release tag, publication or deployment is declared.
 
 ## v1.0.0-rc3 — 2026-11-22 (preflight candidate; NOT_RELEASE_READY)
 

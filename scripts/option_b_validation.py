@@ -9,6 +9,7 @@ from datetime import datetime
 from pathlib import Path
 
 from behavior_validation import EXPECTED_CURRENT_ARMS
+from evaluation_disclosure_validation import disclosure_error
 
 
 OPTION_B_FILES = (
@@ -283,13 +284,26 @@ def validate_option_b(root: Path, errors: list[str]) -> None:
         except ValueError:
             errors.append(f"{REFERENCE_PATH}: finalized designation requires a timezone-aware ISO timestamp")
         _require(arms == "none", f"{REFERENCE_PATH}: no formal arms may have started at finalization", errors)
-        for field in ("Reference host version", "Model identity", "Provider identity", "Endpoint identity", "Skill loading mode",
-                      "Configured model", "Configured provider", "Configured endpoint"):
+        configuration_basis = fields.get("Identity basis") == "host-configuration"
+        identity_fields = ("Model identity", "Provider identity", "Endpoint identity",
+                           "Configured model", "Configured provider", "Configured endpoint")
+        for field in ("Reference host version", "Skill loading mode", *identity_fields):
+            excluded = {"not observed", "none", "todo", ""}
+            if not configuration_basis or field not in identity_fields:
+                excluded.add("unknown")
             _require(
-                fields.get(field, "").casefold() not in {"unknown", "not observed", "none", "todo", ""},
+                fields.get(field, "").casefold() not in excluded,
                 f"{REFERENCE_PATH}: finalized designation requires observed {field}",
                 errors,
             )
+        if configuration_basis:
+            _require(disclosure_error(fields.get("Upstream identity limitations")) is None,
+                     f"{REFERENCE_PATH}: upstream identity limitations require substantive disclosure", errors)
+            for name in ("model", "provider", "endpoint"):
+                _require(fields.get(name.title() + " identity") == fields.get("Configured " + name),
+                         f"{REFERENCE_PATH}: host-configuration {name} must match its configured label", errors)
+        elif "Identity basis" in fields:
+            _require(False, f"{REFERENCE_PATH}: unknown Identity basis", errors)
         for field in ("RC baseline commit", "RC baseline tree"):
             _require(
                 bool(SHA1.fullmatch(fields.get(field, ""))),
@@ -337,6 +351,69 @@ def _time(value, label):
     instant = datetime.fromisoformat(value)
     _check(instant.tzinfo is not None, f"{label} timestamp requires a timezone")
     return instant
+
+
+def _identity_capture(run, events, evidence, event_id, *, kind, basis, identity, label):
+    """Bind a declared capture without certifying what its source actually proves."""
+    _check(isinstance(event_id, str) and event_id, f"{label} observation event ID invalid")
+    event = events.get(event_id)
+    _check(isinstance(event, dict) and event.get("kind") == "observation",
+           f"{label} observation event missing")
+    _check(event.get("artifact") in evidence, f"{label} observation is not in the run evidence map")
+    payload = event.get("payload")
+    keys = {"schema_version", "kind", "run_id", "observed_at", "basis", "identity", "source_artifact", "source_sha256"}
+    _check(isinstance(payload, dict) and set(payload) == keys, f"{label} observation artifact schema invalid")
+    _check(type(payload["schema_version"]) is int and payload["schema_version"] == 1
+           and payload["kind"] == kind, f"{label} observation schema version/kind invalid")
+    _check(payload["basis"] == basis, f"{label} requires {basis} basis")
+    _check(payload["run_id"] == run.get("run_id"), f"{label} observation run mismatch")
+    _check(payload["identity"] == identity, f"{label} observation identity mismatch")
+    captured = _time(payload["observed_at"], label + " observation")
+    _check(_time(run.get("started_at"), "formal arm") <= captured <= _time(run.get("ended_at"), "formal arm end"),
+           f"{label} observation time outside formal arm")
+    source = payload["source_artifact"]
+    _check(isinstance(source, str) and source != event["artifact"] and source in evidence
+           and evidence[source] == payload["source_sha256"], f"{label} observation source missing or digest mismatch")
+
+
+def _validate_configuration_identity(run, fields, binding, events, evidence):
+    identity = run.get("runtime_identity")
+    _check(isinstance(identity, dict) and set(identity) == {"configured", "observed", "event_ids", "limitations"},
+           "RC host-configuration identity schema keys invalid")
+    configured, observed, event_ids = (identity[name] for name in ("configured", "observed", "event_ids"))
+    names = {"model", "provider", "endpoint"}
+    _check(isinstance(configured, dict) and set(configured) == names, "RC configured identity fields invalid")
+    _check(isinstance(observed, dict) and set(observed) == names | {"host_version"}, "RC observed identity fields invalid")
+    _check(isinstance(event_ids, dict) and set(event_ids) == names | {"host_version", "configuration"},
+           "RC identity observation events fields invalid")
+    for name, value in configured.items():
+        _check(isinstance(value, str) and value.strip() == value and value
+               and value.casefold() not in {"not observed", "none", "todo", "n/a"},
+               f"RC configured {name} requires a label or explicit unknown")
+    _check(disclosure_error(identity["limitations"]) is None,
+           "upstream identity limitations require substantive disclosure")
+    _check(run.get("model") == configured["model"], "RC receipt/configured model mismatch")
+    _check(run.get("host_version") == observed["host_version"], "RC receipt/observed host_version mismatch")
+    for name, value in observed.items():
+        if value is None and name != "host_version":
+            _check(event_ids[name] is None, f"unknown {name} must not claim an observation event")
+            continue
+        _check(isinstance(value, str) and value.strip() == value and value
+               and value.casefold() not in {"unknown", "not observed", "none", "todo", "n/a"},
+               f"RC observed {name} requires an observation or null for unknown upstream identity")
+        _identity_capture(run, events, evidence, event_ids[name], kind="runtime-identity",
+                          basis="actual-runtime-observation", identity={"host": run.get("host"), **observed}, label="runtime " + name)
+    _identity_capture(run, events, evidence, event_ids["configuration"], kind="host-configuration",
+                      basis="configuration-capture", identity={"host": run.get("host"), "host_version": run.get("host_version"), **configured},
+                      label="configuration")
+    _check(fields.get("Identity basis") == "host-configuration", "RC designation Identity basis mismatch")
+    if binding["evidence_role"] == "reference":
+        for label, value in (("Reference host version", observed["host_version"]),
+                             *((name.title() + " identity", value) for name, value in configured.items()),
+                             *(("Configured " + name, value) for name, value in configured.items())):
+            _check(fields.get(label) == value, f"RC designation {label} mismatch")
+        _check(fields.get("Upstream identity limitations") == identity["limitations"],
+               "RC designation upstream identity limitations mismatch")
 
 
 def validate_option_b_run_binding(root, run, events, evidence, errors, read_bytes=None):
@@ -397,7 +474,7 @@ def _validate_rc_binding(root, run, events, evidence, read_bytes):
     frozen_keys = ("Reference Host", "Reference designation ID", "Successor ID", "Policy version",
                    "Reference host version", "Model identity", "Provider identity", "Endpoint identity",
                    "Configured model", "Configured provider", "Configured endpoint", "Skill loading mode",
-                   "RC baseline commit", "RC baseline tree", "Finalized at")
+                   "RC baseline commit", "RC baseline tree", "Finalized at", "Identity basis", "Upstream identity limitations")
     for commit in history:
         prior_errors = []
         prior = _metadata(_git(root, "show", commit + ":" + REFERENCE_PATH).decode("utf-8"), REFERENCE_PATH, prior_errors)
@@ -435,9 +512,15 @@ def _validate_rc_binding(root, run, events, evidence, read_bytes):
                        cwd=root, capture_output=True, timeout=15).returncode == 0 for name in boundary_files)
         _check(not complete, "effective boundary is not the first synchronized successor commit")
     policy = _git(root, "show", effective + ":" + SUCCESSOR_PATH)
-    _check(hashlib.sha256(policy).hexdigest() == binding["policy_sha256"], "effective successor policy digest mismatch")
     baseline_policy = _git(root, "show", binding["run_commit"] + ":" + SUCCESSOR_PATH)
-    _check(policy == baseline_policy, "RC baseline uses a different successor policy")
+    if run.get("schema_version") == 3:
+        _check(hashlib.sha256(baseline_policy).hexdigest() == binding["policy_sha256"], "RC baseline policy digest mismatch")
+        policy_fields = _metadata(baseline_policy.decode("utf-8"), SUCCESSOR_PATH, policy_errors := [])
+        _check(not policy_errors and policy_fields.get("Identity policy") == "host-configuration-v1",
+               "RC baseline must declare the host-configuration identity policy")
+    else:
+        _check(hashlib.sha256(policy).hexdigest() == binding["policy_sha256"], "effective successor policy digest mismatch")
+        _check(policy == baseline_policy, "RC baseline uses a different successor policy")
     started = _time(run.get("started_at"), "formal arm")
     finalized = _time(fields.get("Finalized at"), "designation")
     committed = _time(_git(root, "show", "-s", "--format=%cI", binding["designation_commit"]).decode().strip(), "designation commit")
@@ -445,6 +528,19 @@ def _validate_rc_binding(root, run, events, evidence, read_bytes):
     _check(effective_time <= finalized <= committed < started,
            "RC designation must be finalized and committed before the formal arm")
 
+    if run.get("schema_version") == 3:
+        _validate_configuration_identity(run, fields, binding, events, evidence)
+        if binding["evidence_role"] == "reference":
+            _check(run.get("host") == binding["reference_host"], "RC run host is not the designated Reference Host")
+            declared = parse_loading_mode_set(fields.get("Skill loading mode"))
+            _check(bool(declared) and not declared - LOADING_MODE_VOCABULARY,
+                   "RC designation Skill loading mode combination invalid")
+            _check(run.get("loading_mode") in declared, "RC designation Skill loading mode mismatch")
+        else:
+            _check(run.get("host") != binding["reference_host"], "selected Reference cannot be relabelled Candidate")
+        return
+
+    _check("Identity basis" not in fields, "version-2 receipt cannot claim the host-configuration identity basis")
     identity = run.get("runtime_identity")
     _check(isinstance(identity, dict) and set(identity) == {"configured", "observed", "event_ids"},
            "RC runtime identity schema keys invalid")

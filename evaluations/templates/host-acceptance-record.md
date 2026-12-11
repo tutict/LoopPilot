@@ -25,6 +25,8 @@
 - Provider identity:
 - Endpoint identity:
 - RC evidence role:
+- Identity basis:
+- Upstream identity limitations:
 
 ## Dimension Results
 
@@ -70,5 +72,9 @@ A structurally valid template is not a completed run or an acceptance decision.
 
 For an RC-bound accepted or accepted-with-residuals record, the Option B fields
 must identify the active successor, the RC designation record, the designated
-Reference Host, and observed provider/endpoint identity evidence. Older
-unverified records may omit these fields and remain historical disclosures.
+Reference Host, and declared environment. New version-3 records use
+`Identity basis: host-configuration`; Model, Provider identity and Endpoint identity
+repeat configured labels, including `unknown` if unavailable. `Upstream identity
+limitations` matches the receipts. Actual upstream identity is optional and unknown
+identity alone does not prevent acceptance. Older version-2 receipts keep their
+observed-identity contract; older unverified records remain historical disclosures.

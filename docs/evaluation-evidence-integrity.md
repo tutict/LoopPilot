@@ -5,6 +5,27 @@ issuer or acceptance grant. It implements the existing per-run disclosure and
 referenced-evaluation requirements in the cross-host acceptance specification.
 No verdict, critical-score threshold, protocol role or release permission changes.
 
+## Durable capture of observed fixture bytes
+
+Keep new native fixtures, isolated homes and operator captures in separate owned
+persistent staging directories. OS temporary files or hashes alone do not preserve
+the final deliverable. Export actual final files before declaring capture complete,
+then independently verify the retained manifest and files after the native process
+closes. Interrupted/unsealed capture remains incomplete; do not reconstruct missing
+old evidence or silently reuse its run identity.
+
+The maintenance-only scripts/evaluation_capture.py snapshot/verify entry points
+retain regular fixture files, reject links/traversal and inventory drift, require
+new disjoint output, and verify missing/changed/extra files against a separately
+supplied raw manifest pin. Git metadata and Python caches are explicitly excluded;
+this byte archive cannot substitute for the real Git bundle, approved earlier
+capture, commits or predecessor lineage required by Full Loop recovery. Source
+paths in its manifest are context only and are never read by verification.
+Hashes establish byte identity, not capture truth, producer trust, Reviewer
+independence, numeric scoring or acceptance. Existing external approved-index,
+receipt, role and evidence requirements remain unchanged. Snapshot code is not a
+Skill runtime, runner, scheduler or automatic authority issuer.
+
 ## Threat and Trust Boundary
 
 An evaluation author may supply or alter the submitted package. The verifier and
@@ -92,7 +113,7 @@ New `review.json` receipts use `schema_version: 2` and exactly `run_id`,
 `evaluation_id`, `run_sha256`, `reviewer`, `decision`, `artifacts`, and `disclosures`.
 The receipt binds the exact four Markdown hashes and run receipt. Non-RC run,
 scenario, and operator-index schemas remain version 1. RC runs use the version-2
-extension below; historical files are never upgraded here.
+or forward version-3 extension below; historical files are never upgraded here.
 A version-1 hash-only review lacks the required state evidence and cannot authorize
 new publication. Producers must assemble and separately approve a complete version-2
 receipt rather than infer missing disclosures.
@@ -255,7 +276,7 @@ record, verdict rule or release gate is changed by these maintenance checks.
 
 ## Option B RC Run Extension
 
-Applicable formal RC runs use `schema_version: 2`, all version-1 run fields, and
+Historical formal RC runs use `schema_version: 2`, all version-1 run fields, and
 exactly two additional objects: `rc_binding` and `runtime_identity`. They retain
 the existing version-2 review and externally pinned operator index; neither
 self-authored identity data nor a Git commit grants trust or acceptance.
@@ -287,11 +308,11 @@ self-referencing commit SHA. The committed designation snapshot binds the run;
 when a later RC uses the same current-record path, earlier RC receipts retain
 their own committed snapshots. No old accepted record is rewritten or upgraded.
 
-`runtime_identity` contains exactly `configured`, `observed`, and `event_ids`.
+For historical version-2 receipts, `runtime_identity` contains exactly `configured`, `observed`, and `event_ids`.
 Configured has `provider`, `model`, and `endpoint` declarations; observed adds
 `host_version` to those three actual identity fields. Every observed field maps
-to an observation event ID in `event_ids`. Unknown or placeholder identity blocks
-formal acceptance. Requested model aliases may differ from the observed upstream
+to an observation event ID in `event_ids`. In that original version-2 contract,
+unknown or placeholder identity blocks formal acceptance. Requested model aliases may differ from the observed upstream
 model; the Reference's exact configured and observed combination must match its
 finalized designation. Candidate runs preserve their own observed combination and
 use `candidate`; they cannot satisfy the Reference gate.
@@ -307,9 +328,56 @@ does not establish the payload's semantics; trusted capture and independent revi
 must verify that its source identifies the actual upstream runtime. The validator
 checks declared provenance and consistency and never certifies a model by itself.
 
+### Version 3: host configuration, optional upstream observations
+
+New RC receipts use `schema_version: 3`, retaining the RC binding and all run
+fields. They apply `Identity policy: host-configuration-v1` from the policy bytes
+in the run's baseline commit. `policy_sha256` binds those baseline bytes; the
+original effective-successor commit/tree still proves the bounded Option B ancestry.
+Earlier version-2 receipts retain their original effective-policy byte checks.
+This forward contract follows the user's 2026-11-30 instruction removing mandatory
+upstream verification for a general-purpose Skill; no historical result is upgraded.
+
+The version-3 `runtime_identity` contains exactly `configured`, `observed`,
+`event_ids`, and `limitations`:
+
+- `configured` has model/provider/endpoint strings captured from the host. Use the
+  explicit label `unknown` if a label is unavailable; do not guess an upstream identity.
+  The run's `model` and all Model projections use this configured model label.
+- `observed` has host_version/model/provider/endpoint. Host version is observed;
+  each actual upstream field may be a known observed string or JSON `null`.
+- `event_ids` has host_version/model/provider/endpoint plus `configuration`.
+  A null upstream field has a null event ID; it must not claim an observation.
+  Host version and any known upstream fields cite actual runtime observations.
+- `limitations` is substantive text stating the limits of upstream identification.
+  The designation, environment and Host record reproduce this disclosure.
+
+The configuration event cites a hash-bound local JSON artifact with exactly
+schema_version/kind/run_id/observed_at/basis/identity/source_artifact/source_sha256.
+Its schema version is 1, kind is `host-configuration`, basis is
+`configuration-capture`, and identity contains host/host_version plus the three
+configured labels. It cites a distinct registered capture artifact and a timestamp
+within the run. Actual runtime observations retain the runtime-identity schema;
+their identity map contains the observed fields, including null unknown upstream
+values. Declared labels and actual observations must never be silently interchanged.
+
+A version-3 designation and Host record use `Identity basis: host-configuration`.
+Their Model/Provider identity/Endpoint identity fields repeat configured labels.
+Environment configuration-evidence links cite the configuration event; unknown
+upstream evidence projections say `not observed`. Known upstream fields cite their
+actual observation events. Missing or contradictory captures/disclosures fail
+validation; unknown upstream identity alone does not block launch or acceptance.
+
+Contribution eligibility has no same-upstream requirement. Different contributors
+can use different hosts, models, providers and relays, and record separately scoped
+evaluations. Controlled comparisons still match the variables their study defines.
+Evidence integrity, independent review, behavioral thresholds, isolation and source/
+designation timing bindings continue to apply. No configuration event certifies
+the service behind a relay or universal host compatibility.
+
 RC acceptance summaries must disclose the RC version, successor and policy,
 designation ID/path/digest, Reference Host, evidence role, provider, and endpoint.
-Every linked package must be version 2 and match those bindings and the existing
+Every linked package must be version 2 or 3 and match those bindings and the existing
 summary identity/reviewer constraints. RC receipts cannot be hidden beneath a
 non-RC summary, and version-1 runs cannot support an RC summary. Only qualified
 `reference` records for the selected Host can support Gate 4. Thresholds, shape
@@ -317,9 +385,11 @@ coverage, B7, residual disclosure, independent review, and historical restrictio
 remain unchanged. Hash B and applicable C2 installation/fixture checks are formal
 preconditions, not established by this receipt schema or maintenance suite.
 
-Environment RC/configuration fields, when included, are projections and must
-equal the authoritative v2 receipt. Identity-evidence fields must link to their
-specific runtime observation events. A Candidate summary's `Reference Host`
+Environment RC/configuration fields are projections and must equal the authoritative
+receipt. Version-2 fields retain their optional projection rule; version-3 fields
+and the new basis/limitations/configuration-evidence projections are required.
+Identity-evidence fields must cite observations or explicitly say `not observed`
+for version-3 null upstream fields. A Candidate summary's `Reference Host`
 still describes the RC choice and must match the receipt even though its own
 `Host` describes the different evaluated Candidate.
 

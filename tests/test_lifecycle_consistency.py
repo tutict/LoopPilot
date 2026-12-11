@@ -83,6 +83,7 @@ CASES = (
     Case("undeclared_copy_invalid_without_full_loop", "undeclared_lightweight", expected_error="copied without authority metadata"),
     Case("declared_projection_metadata_is_accepted", "projection", "Task[TASK-001].owner", "worker-a"),
     Case("fenced_format_example_is_not_a_copy", "undeclared_fenced"),
+    Case("task_status_rejects_directory_prefixed_authority", "projection", "Task[TASK-001].status", "integrated", authority="loops/LOOP-001/TASK-LEDGER.md", expected_error="must reference TASK-LEDGER.md"),
 )
 
 
@@ -522,6 +523,13 @@ class LifecycleConsistencyTests(unittest.TestCase):
             "a real paragraph\n    ## Lifecycle Projections\nTask[TASK-001].status is integrated.",
             rejected=True,
         )
+
+    def test_projection_authority_uses_exact_canonical_filename(self) -> None:
+        protocol = (REPOSITORY_ROOT / "docs/lifecycle-authority-and-derived-projections.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("exact canonical filename", protocol)
+        self.assertIn("directory prefix", protocol)
 
     def test_literal_authority_declaration_is_code_example(self) -> None:
         for marker in ("```", "~~~"):

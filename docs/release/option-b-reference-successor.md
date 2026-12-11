@@ -16,6 +16,12 @@ capability-expansion policy.
 - Automatic Reference switching: forbidden
 - Historical verdict changes: forbidden
 - Standing authority: none
+- Identity policy: host-configuration-v1
+
+The user's 2026-11-30 instruction removes mandatory upstream-provider/model
+verification for this general-purpose Skill. New version-3 receipts use the
+host-configuration policy below. Existing version-2 receipts retain their original
+observed-identity contract and historical verdicts; they are not upgraded.
 
 ## Scope and authority
 
@@ -51,8 +57,8 @@ duplicated, contradictory, or untraceable designation leaves the RC blocked.
 ## C03 — Designation timing
 
 The Reference Host choice MUST be fixed before the first formal acceptance arm.
-Before that arm, the exact host version, model identity, provider and endpoint
-identity, Skill loading mode, repository commit and tree, and evidence boundary
+Before that arm, the exact host version, configured model identity, provider identity
+and endpoint identity labels, Skill loading mode, repository commit and tree, and evidence boundary
 MUST also be recorded. Preparation checks are not formal acceptance arms. A failed
 preparation check does not permit automatic reselection. A new designation requires
 a separately recorded decision before any formal arm for that new RC boundary;
@@ -62,6 +68,13 @@ Finalize the combination only after observing its preparation evidence, record
 commit/tree identifies the tested product; the later designation commit records
 that baseline without requiring a self-referencing Git SHA. A changed finalized
 combination needs a new RC version, not reselection within the same RC.
+
+For a new `Identity basis: host-configuration` designation, the model/provider/
+endpoint identity fields repeat their configured labels, including explicit
+`unknown` where the host does not expose a label. `Upstream identity limitations`
+states what was not observed. An actual upstream identity is optional and is not
+a prerequisite for finalization. The fixed combination controls that RC's evidence;
+it does not constrain contributors' tools or other separately scoped evaluations.
 
 ## C04 — Gate 4 binding
 
@@ -89,16 +102,23 @@ Each formal RC run MUST carry an explicit RC binding in its run receipt. That
 binding includes RC version, successor ID, Reference designation ID, Reference
 Host, designation-record digest, and the Git tree for the run. The run receipt's
 existing fields bind exact Host type, version, model, loading mode, commit, run ID,
-timestamps, and raw evidence. Observation events MUST cite evidence for host
-version, model identity, provider identity, and endpoint identity. The independent
-review receipt and operator-approved evidence index MUST cover the resulting run
-and artifacts. A requested model alias, configuration label, provider string,
-endpoint string, or hash alone does not prove the upstream model or actual runtime
-identity. Unknown identity stays unknown and blocks a formal arm that requires it.
+timestamps, and raw evidence. New version-3 receipts bind observed host version
+and captured configuration labels; they do not require proof of the actual upstream
+provider, model or endpoint. Unknown upstream identity MUST remain explicitly
+unknown with substantive limitations and MUST NOT block a formal arm or acceptance
+solely because it is unknown. Configuration is evidence of the declared environment,
+never proof of the upstream service. Any optional actual observation must retain
+its own source/event bindings. The independent review receipt and operator-approved
+evidence index MUST still cover the resulting run and artifacts.
 The run schema and observation payload are defined in the
 [evidence integrity contract](../evaluation-evidence-integrity.md). Candidate
 records use the explicit `candidate` evidence role and bind the RC decision without
 claiming that their own identity must equal the Reference combination.
+
+Contributors may use different hosts, models, providers and relay endpoints. There
+is no repository-wide same-upstream requirement for contributions or maintenance
+checks. Separately scoped evaluations record their own environments. Only a named
+controlled comparison requires matching the variables specified by its study.
 
 Installation Hash B and the existing C2 installation/fixture isolation checks are
 preconditions for applicable formal arms, not evidence from this candidate's

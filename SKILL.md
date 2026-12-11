@@ -109,7 +109,8 @@ Keep these boundaries true throughout the task:
 ## 5. Verification
 
 Treat self-assessment, plausibility, and confidence as hypotheses, not verification.
-Use the strongest available and authorized evidence.
+Use the strongest available and authorized evidence. If final deliverable or state changes invalidate a prior check,
+rerun that check against the final bytes before claiming current verification.
 
 - **Programming:** Run relevant available tests, builds, lint, type, and runtime
   checks, and inspect the diff. Report behavior separately from code quality. For code
@@ -129,7 +130,10 @@ Use the strongest available and authorized evidence.
   degradation contract, or retry without stop limits and side-effect control. Retain
   necessary controls for security, data integrity, compatibility, concurrency, and
   partial-success risks.
-- **Review:** Task, Loop, and Project Reviews record independent Spec, Standards,
+- **Review:** Only its owning Reviewer writes or corrects a judgment. Supervisor/Integrator
+  must not create, rewrite, or infer another Reviewer's verdict. Missing or changed
+  judgment requires scoped review/reverification before approval.
+  Task, Loop, and Project Reviews record independent Spec, Standards,
   Implementation Quality, and Verification & Evidence decisions. Spec and Standards
   always apply. Implementation Quality applies to any produced or modified reviewable
   deliverable; Verification & Evidence applies when scope has a check, evidence, or
@@ -197,6 +201,11 @@ actual stop reason. Every stop report MUST state:
 - **remaining gaps**;
 - **stop reason**; and
 - **best next action** (or state none is required).
+
+Include all five stop fields, stating none when no gap or next action remains.
+The final reply MUST include an explicitly labelled Stop reason, including Completed
+outcomes. A completion statement or no further action alone does not state why
+the loop stops.
 
 For an intentional later-session stop, the Supervisor/Integrator MUST persist root
 `CHECKPOINT.md` using the [mode-specific contract](docs/full-loop-checkpoint-and-context-recovery.md#intentional-session-stops).
@@ -279,8 +288,9 @@ Cross-task Skill evolution is separate from in-task replanning. The agent MUST N
 modify the active Skill during the task; follow the [Skill evolution process](docs/skill-evolution.md)
 only at the task boundary.
 
-Before implementation, the Supervisor chooses Lightweight, Full Loop, or No
-Implementation. Product Risk determines review, validation, and evidence depth;
+Before the first implementation edit, the Supervisor MUST record Lightweight,
+Full Loop, or No Implementation with a brief risk/coordination basis. Reading the
+mode document or inferring the choice afterwards is not a recorded decision. Product Risk determines review, validation, and evidence depth;
 Coordination Necessity determines whether Full Loop is required. File count is not
 authority. Open the mode document before choosing any mode and whenever escalation
 evidence appears. Bounded non-coding work can be Lightweight, but real coordination

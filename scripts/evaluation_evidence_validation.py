@@ -630,6 +630,8 @@ def current_acceptance_boundary_errors(boundary, run, *, repository_root=None):
         _keys(boundary, CURRENT_BOUNDARY_KEYS, "current validation boundary")
         _require(boundary["kind"] == "current-validation-boundary", "current validation boundary kind invalid")
         for key in ("boundary_id", "host", "host_version", "model", "provider", "endpoint", "permission_mode", "fixture_root"):
+            if run.get("schema_version") == 3 and key in {"model", "provider", "endpoint"} and boundary[key] == "unknown":
+                continue
             _real(boundary[key], f"current boundary {key}")
         observed_at = datetime.fromisoformat(boundary["observed_at"])
         _require(observed_at.tzinfo is not None, "current boundary observed_at must include timezone")
@@ -645,6 +647,10 @@ def current_acceptance_boundary_errors(boundary, run, *, repository_root=None):
         _require(boundary["permission_preflight"] == "pass", "current acceptance permission preflight did not pass")
         for key in ("host", "host_version", "model", "commit"):
             _require(boundary[key] == run[key], f"current boundary/run {key} mismatch")
+        if run.get("schema_version") == 3:
+            configured = run.get("runtime_identity", {}).get("configured", {})
+            for key in ("model", "provider", "endpoint"):
+                _require(boundary[key] == configured.get(key), f"current boundary/configured {key} mismatch")
         if repository_root is not None:
             fixture_root = Path(boundary["fixture_root"])
             _require(fixture_root.is_absolute(), "current boundary fixture_root must be absolute")
@@ -1030,7 +1036,7 @@ def _package(package, index, reader, repository_root=None):
     run_version = run.get("schema_version")
     if run_version == 1:
         expected_keys = RUN_KEYS
-    elif run_version == 2:
+    elif run_version in (2, 3):
         expected_keys = RUN_RC_KEYS
     else:
         raise EvidenceError("run schema version invalid")
@@ -1046,6 +1052,8 @@ def _package(package, index, reader, repository_root=None):
     else:
         raise EvidenceError("review schema version invalid")
     for name in ("run_id", "evaluation_id", "scenario_id", "host", "host_version", "model", "loading_mode", "trace_author"):
+        if name == "model" and run_version == 3 and run[name] == "unknown":
+            continue
         _require(_real(run[name], name) == run[name], f"{name} identity whitespace is not canonical")
     for name in ("run_id", "evaluation_id"):
         _require(IDENTIFIER.fullmatch(run[name]), f"invalid {name}")
@@ -1107,7 +1115,7 @@ def _package(package, index, reader, repository_root=None):
                 event["payload"] = None
         events[event["id"]] = event
         kinds.add(event["kind"])
-    if run_version == 2:
+    if run_version in (2, 3):
         validate_option_b_run_binding(
             repository_root or package.parent.parent.parent,
             run,
@@ -1275,7 +1283,7 @@ def _package(package, index, reader, repository_root=None):
     else:
         _require(review_version == 2, "review schema version 3 or 4 is reserved for replay and current acceptance packages")
     environment = fields["environment.md"]
-    if run_version == 2:
+    if run_version in (2, 3):
         binding = run["rc_binding"]
         identity = run["runtime_identity"]
         projections = {
@@ -1286,14 +1294,23 @@ def _package(package, index, reader, repository_root=None):
             **{"Configured " + name: value for name, value in identity["configured"].items()},
         }
         for label, expected in projections.items():
-            if label in environment:
-                _require(environment[label] == expected, f"environment {label} mismatch")
+            if run_version == 3 or label in environment:
+                _require(environment.get(label) == expected, f"environment {label} mismatch")
+        if run_version == 3:
+            _require(environment.get("Identity basis") == "host-configuration", "environment Identity basis mismatch")
+            _require(environment.get("Upstream identity limitations") == identity["limitations"],
+                     "environment upstream identity limitations mismatch")
+            expected = run["trace_path"] + "#" + identity["event_ids"]["configuration"]
+            _require(LINK.findall(environment.get("Configuration identity evidence", "")) == [expected],
+                     "environment Configuration identity evidence must cite its configuration observation")
         for label, name in (("Host version", "host_version"), ("Provider", "provider"),
                             ("Endpoint", "endpoint"), ("Model", "model")):
             label += " identity evidence"
-            if label in environment:
+            if run_version == 3 and identity["observed"][name] is None:
+                _require(environment.get(label) == "not observed", f"environment {label} must disclose not observed")
+            elif run_version == 3 or label in environment:
                 expected = run["trace_path"] + "#" + identity["event_ids"][name]
-                _require(LINK.findall(environment[label]) == [expected],
+                _require(LINK.findall(environment.get(label, "")) == [expected],
                          f"environment {label} must cite its runtime observation event")
     for label in ("Available tools and state", "Granted authority", "Material environment constraints"):
         _real(environment.get(label), label)
@@ -1457,8 +1474,8 @@ def _record_links(root, path, text, packages, index, reader):
         _require(package["eligible"], f"evaluation {identifier} is not eligible for accepted record")
         run = package["run"]
         if summary_is_rc:
-            _require(run.get("schema_version") == 2,
-                     "RC accepted summary requires version-2 RC receipts")
+            _require(run.get("schema_version") in (2, 3),
+                     "RC accepted summary requires version-2 RC receipts or version-3 host-configuration receipts")
             binding = run.get("rc_binding")
             _require(isinstance(binding, dict), "RC accepted summary requires an RC binding")
             for label, key in (("RC version", "rc_version"), ("Successor ID", "successor_id"),
@@ -1467,17 +1484,24 @@ def _record_links(root, path, text, packages, index, reader):
                                ("Reference designation record", "designation_record"),
                                ("Reference designation SHA-256", "designation_sha256")):
                 _require(fields.get(label) == binding.get(key), f"record/run {label} mismatch")
-            observed = run.get("runtime_identity", {}).get("observed", {})
-            _require(fields.get("Provider identity") == observed.get("provider"),
+            identity = run.get("runtime_identity", {})
+            declared = identity.get("configured" if run["schema_version"] == 3 else "observed", {})
+            if run["schema_version"] == 3:
+                _require(fields.get("Identity basis") == "host-configuration", "record/run Identity basis mismatch")
+                _require(fields.get("Upstream identity limitations") == identity.get("limitations"),
+                         "record/run upstream identity limitations mismatch")
+            else:
+                _require(_none(fields.get("Identity basis")), "version-2 record cannot claim host-configuration identity")
+            _require(fields.get("Provider identity") == declared.get("provider"),
                      "record/run Provider identity mismatch")
-            _require(fields.get("Endpoint identity") == observed.get("endpoint"),
+            _require(fields.get("Endpoint identity") == declared.get("endpoint"),
                      "record/run Endpoint identity mismatch")
             role = fields.get("RC evidence role", "reference").casefold()
             _require(role == binding.get("evidence_role"), "record/run RC evidence role mismatch")
             if role == "reference":
                 _require(fields.get("Reference Host") == run.get("host"),
                          "record/run Reference Host mismatch")
-        elif run.get("schema_version") == 2:
+        elif run.get("schema_version") in (2, 3):
             raise EvidenceError("RC receipts cannot support a non-RC accepted summary")
         pairs = [("Host", "host"), ("Host version", "host_version"), ("Model", "model"), ("LoopPilot commit", "commit")]
         if not summary_is_rc:

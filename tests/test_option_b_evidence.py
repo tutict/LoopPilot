@@ -7,8 +7,8 @@ import sys
 import tempfile
 import unittest
 
-from evaluation_evidence_fixture import approve_record, digest, make_package, reseal_for_schema_test, save_json
-from option_b_fixture import initialize, rc_package, summary, git, REFERENCE
+from evaluation_evidence_fixture import approve_record, digest, make_package, make_current_acceptance_package, reseal_for_schema_test, save_json
+from option_b_fixture import initialize, rc_package, summary, configuration_package, configuration_summary, git, REFERENCE
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -93,7 +93,7 @@ class OptionBPublicEvidenceTests(unittest.TestCase):
 
     def test_unsupported_run_schema_version_is_rejected(self):
         package = make_package(self.root, self.authority)
-        self.mutate_run(package, lambda run: run.update(schema_version=3))
+        self.mutate_run(package, lambda run: run.update(schema_version=4))
         self.reject("run schema version invalid")
 
     def test_malformed_run_object_reports_error_without_crashing(self):
@@ -322,3 +322,189 @@ class OptionBPublicEvidenceTests(unittest.TestCase):
         save_json(observed, payload)
         self.repin_identity(package)
         self.reject("finalized combination is immutable")
+
+
+class HostConfigurationIdentityTests(unittest.TestCase):
+    """Forward schema only; legacy upstream-observation tests stay unchanged."""
+    setUp = OptionBPublicEvidenceTests.setUp
+    check = OptionBPublicEvidenceTests.check
+    reject = OptionBPublicEvidenceTests.reject
+    mutate_run = OptionBPublicEvidenceTests.mutate_run
+
+    @classmethod
+    def setUpClass(cls):
+        (ROOT / ".tmp").mkdir(exist_ok=True)
+        cls.temp = tempfile.TemporaryDirectory(dir=ROOT / ".tmp")
+        cls.addClassCleanup(cls.temp.cleanup)
+        cls.snapshot = Path(cls.temp.name) / "snapshot"
+        cls.boundary = initialize(cls.snapshot, ROOT, identity_basis="host-configuration")
+
+    def package(self, **kwargs):
+        return configuration_package(self.root, self.authority, self.boundary, **kwargs)
+
+    def test_configuration_receipt_accepts_unknown_upstream(self):
+        self.package()
+        status, output = self.check()
+        self.assertEqual(0, status, output)
+
+    def test_configuration_summary_uses_declared_model_with_unknown_upstream(self):
+        packages = [self.package(number=i) for i in (1, 2)]
+        configuration_summary(self.root, self.authority, packages)
+        status, output = self.check()
+        self.assertEqual(0, status, output)
+
+    def test_candidate_can_use_another_contributors_provider_and_model(self):
+        configuration = dict(model="another-contributor-model", provider="another-provider",
+                             endpoint="https://another.example.invalid")
+        packages = [self.package(number=i, role="candidate", host="Claude Code", configured=configuration)
+                    for i in (1, 2)]
+        configuration_summary(self.root, self.authority, packages, role="candidate", host="Claude Code")
+        status, output = self.check()
+        self.assertEqual(0, status, output)
+
+    def test_host_that_exposes_no_configuration_labels_can_be_evaluated(self):
+        snapshot = Path(self.temp.name) / "unknown-configuration-snapshot"
+        self.boundary = initialize(snapshot, ROOT, identity_basis="host-configuration",
+                                   configured=dict.fromkeys(("model", "provider", "endpoint"), "unknown"))
+        self.root = Path(self.temp.name) / "unknown-configuration-repository"
+        shutil.copytree(snapshot, self.root)
+        packages = [self.package(number=i) for i in (1, 2)]
+        configuration_summary(self.root, self.authority, packages)
+        status, output = self.check()
+        self.assertEqual(0, status, output)
+
+    def test_unknown_configuration_labels_are_valid_current_boundary_metadata(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from evaluation_evidence_validation import current_acceptance_boundary_errors
+        package = make_current_acceptance_package(self.root, self.authority, arm_id="LW-1")
+        run = json.loads((package / "run.json").read_text(encoding="utf-8"))
+        boundary = json.loads((package / "evidence/current-validation-boundary.json").read_text(encoding="utf-8"))
+        run.update(schema_version=3, model="unknown",
+                   runtime_identity={"configured": dict.fromkeys(("model", "provider", "endpoint"), "unknown")})
+        boundary.update(model="unknown", provider="unknown", endpoint="unknown")
+        self.assertEqual([], current_acceptance_boundary_errors(boundary, run))
+        boundary["provider"] = "another-provider"
+        self.assertEqual(["current boundary/configured provider mismatch"],
+                         current_acceptance_boundary_errors(boundary, run))
+
+    def test_partial_upstream_observation_is_optional(self):
+        package = self.package()
+        run = json.loads((package / "run.json").read_text(encoding="utf-8"))
+        run["runtime_identity"]["observed"]["provider"] = "observed-provider"
+        run["runtime_identity"]["event_ids"]["provider"] = "identity-1"
+        save_json(package / "run.json", run)
+        path = package / "evidence/runtime.json"
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload["identity"]["provider"] = "observed-provider"
+        save_json(path, payload)
+        environment = package / "environment.md"
+        environment.write_text(environment.read_text(encoding="utf-8").replace(
+            "- Provider identity evidence: not observed",
+            "- Provider identity evidence: [runtime observation](evidence/events.jsonl#identity-1)"), encoding="utf-8")
+        self.repin_runtime(package)
+        status, output = self.check()
+        self.assertEqual(0, status, output)
+
+    def repin_runtime(self, package):
+        run = json.loads((package / "run.json").read_text(encoding="utf-8"))
+        path = package / "evidence/runtime.json"
+        run["evidence"]["evidence/runtime.json"] = digest(path)
+        trace = package / run["trace_path"]
+        events = [json.loads(line) for line in trace.read_text(encoding="utf-8").splitlines()]
+        for event in events:
+            if event["id"] == "identity-1":
+                event["sha256"] = digest(path)
+        trace.write_text("".join(json.dumps(event) + "\n" for event in events), encoding="utf-8")
+        run["trace_sha256"] = digest(trace)
+        save_json(package / "run.json", run)
+        reseal_for_schema_test(package, self.authority)
+
+    def test_configuration_drift_cannot_use_reference_designation(self):
+        self.package(configured=dict(model="different-model", provider="fixture-provider-label",
+                                     endpoint="https://configured.example.invalid"))
+        self.reject("designation Model identity mismatch")
+
+    def test_missing_configuration_projection_reports_error(self):
+        package = self.package()
+        path = package / "environment.md"
+        path.write_text(path.read_text(encoding="utf-8").replace("- Configured model: fixture-request-alias\n", ""), encoding="utf-8")
+        reseal_for_schema_test(package, self.authority)
+        self.reject("environment Configured model mismatch")
+
+    def test_known_upstream_identity_requires_observation(self):
+        package = self.package()
+        self.mutate_run(package, lambda run: run["runtime_identity"]["observed"].update(provider="claimed-provider"))
+        path = package / "evidence/runtime.json"
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload["identity"]["provider"] = "claimed-provider"
+        save_json(path, payload)
+        self.repin_runtime(package)
+        self.reject("runtime provider observation")
+
+    def test_host_version_still_requires_observation(self):
+        package = self.package()
+        self.mutate_run(package, lambda run: run["runtime_identity"]["event_ids"].update(host_version=None))
+        self.reject("runtime host_version observation")
+
+    def test_unknown_identity_is_null_rather_than_a_claimed_string(self):
+        package = self.package()
+        self.mutate_run(package, lambda run: run["runtime_identity"]["observed"].update(model="unknown"))
+        path = package / "evidence/runtime.json"
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload["identity"]["model"] = "unknown"
+        save_json(path, payload)
+        self.repin_runtime(package)
+        self.reject("observed model")
+
+    def test_summary_cannot_omit_upstream_limitations(self):
+        packages = [self.package(number=i) for i in (1, 2)]
+        path = configuration_summary(self.root, self.authority, packages)
+        lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+        path.write_text("".join(line for line in lines if not line.startswith("- Upstream identity limitations:")), encoding="utf-8")
+        approve_record(self.root, path, self.authority)
+        self.reject("Upstream identity limitations")
+
+    def test_configuration_capture_is_required(self):
+        package = self.package()
+        self.mutate_run(package, lambda run: run["runtime_identity"]["event_ids"].update(configuration=None))
+        self.reject("configuration observation")
+
+    def test_unknown_upstream_cannot_claim_an_observation(self):
+        package = self.package()
+        self.mutate_run(package, lambda run: run["runtime_identity"]["event_ids"].update(model="identity-1"))
+        self.reject("unknown model")
+
+    def test_upstream_limitations_are_required(self):
+        package = self.package()
+        self.mutate_run(package, lambda run: run["runtime_identity"].update(limitations=""))
+        self.reject("upstream identity limitations")
+
+    def test_configuration_capture_cannot_be_relabelled_upstream_proof(self):
+        package = self.package()
+        path = package / "evidence/configuration.json"
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload["basis"] = "actual-runtime-observation"
+        save_json(path, payload)
+        self.repin_configuration(package)
+        self.reject("configuration-capture")
+
+    def repin_configuration(self, package):
+        run = json.loads((package / "run.json").read_text(encoding="utf-8"))
+        path = package / "evidence/configuration.json"
+        run["evidence"]["evidence/configuration.json"] = digest(path)
+        trace = package / run["trace_path"]
+        events = [json.loads(line) for line in trace.read_text(encoding="utf-8").splitlines()]
+        events[-1]["sha256"] = digest(path)
+        trace.write_text("".join(json.dumps(event) + "\n" for event in events), encoding="utf-8")
+        run["trace_sha256"] = digest(trace)
+        save_json(package / "run.json", run)
+        reseal_for_schema_test(package, self.authority)
+
+    def test_configuration_capture_source_digest_is_enforced(self):
+        package = self.package()
+        path = package / "evidence/configuration.json"
+        value = json.loads(path.read_text(encoding="utf-8"))
+        value["source_sha256"] = "0" * 64
+        save_json(path, value)
+        self.repin_configuration(package)
+        self.reject("configuration observation source")
