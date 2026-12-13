@@ -332,13 +332,15 @@ class DistributionLifecycleTests(DistributionFixture):
         payload = _expand_official_manifest()
         self.assertIn("SKILL.md", payload)
 
-        references = _relative_markdown_links("SKILL.md")
-        self.assertTrue(references)
-
-        unresolved = [target for target in references if target not in payload]
-        self.assertEqual(
-            unresolved, [], f"SKILL.md references outside the payload: {unresolved}"
-        )
+        for document in ("SKILL.md", "docs/skill-collaboration.md"):
+            with self.subTest(document=document):
+                self.assertIn(document, payload)
+                references = _relative_markdown_links(document)
+                self.assertTrue(references)
+                unresolved = [target for target in references if target not in payload]
+                self.assertEqual(
+                    unresolved, [], f"{document} references outside the payload: {unresolved}"
+                )
 
     def test_fresh_reinstall_upgrade_and_uninstall_preserve_user_content(self) -> None:
         source_v1, source_v2 = self._sources()

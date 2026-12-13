@@ -303,6 +303,14 @@ temporary fixtures. Its JSON is maintenance evidence with no trust authority.
 
 ## Validation Boundary
 
+Skill collaboration's runtime references are covered by the managed-payload
+regression in `tests/test_distribution.py`, including the collaboration document's
+own links. `COLLAB-001` through `COLLAB-003` in `tests/scenarios.md` specify combined
+task, authority, availability, and recovery observations. These scenarios require
+real host execution and preserved evidence; maintenance PASS or a written example
+does not establish interoperability. Changed payloads still require the native
+installation matrix before a release claim.
+
 These checks do not measure implicit activation accuracy, completion behavior,
 replanning quality, or compatibility with a named host. Record such results only
 from observed evaluation traces. Static checks also do not prove real Agent

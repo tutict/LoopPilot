@@ -130,6 +130,12 @@ See the illustrative [coding](examples/coding-task.md),
 
 ## Working with Your Agent
 
+LoopPilot can be combined with another available Skill in the same task: the domain
+Skill supplies its method, while LoopPilot carries execution, verification, and
+stopping through the existing Plan. Keep both Skills' applicable checks and current
+authority boundaries. This is intended behavior; interoperability remains unverified.
+See [working with other Skills](docs/skill-collaboration.md).
+
 Small, bounded tasks use Lightweight Mode. Full Loop is a documented protocol for
 work with real coordination or recovery needs. Product risk sets the depth of review
 and verification; coordination needs determine the mode.
@@ -168,40 +174,44 @@ runtime, isolation service, or automatic merge engine.
 
 ## Current RC Status
 
-The development candidate is **`v1.0.0-rc3` — `NOT_RELEASE_READY`**.
+The prepared source candidate is **`v1.0.0-rc10` — `NOT_RELEASE_READY`**.
 
 | Item | Recorded status |
 | --- | --- |
-| Reference Host | Codex; designation finalized before the formal sessions |
-| Formal execution | Four sessions recorded on November 23, 2026 |
-| Host Acceptance | `unverified`; Gate 4 remains unmet |
+| Source | RC10 version and collaboration changes prepared; C1 source commit pending |
+| Reference | Codex CLI 0.172.0 in the existing plan; distinct RC10 C03 designation pending |
+| Verification | Two bounded pre-arm coding/writing demonstrations passed scoped independent review |
+| Current CI/native matrix | Required on the new committed RC10 source; unverified |
+| Formal Host Acceptance | Four arms, current scoring/index and Reference acceptance remain unverified |
 | Release | No release tag created |
 
-The four sessions have recorded execution and independent packet reviews. FL-1's
-review rejected a stage-order deviation; that finding remains open. Passing native
-tests did not establish Host Acceptance.
+The bounded demonstrations used the unversioned, uncommitted collaboration
+payload before this version metadata change. They apply only to their recorded
+Windows/Codex/model/Skill-content combination and do not establish general
+interoperability or current committed-source acceptance.
 
-Upstream provider/model identity, per-arm relay response identity, and independent
-approval of the final evidence index remain unverified. The records preserve those
-limits alongside the observed results.
+Frozen RC9 product, original judgments and exhausted attempts retain their own
+boundaries. The RC10 source change does not retag those results. The formal-version
+goal remains checked collaboration with other available Skills through one Goal
+and Plan, retaining domain methods and required verification.
 
-See the [candidate decision](docs/release/rc-candidate-decision.md),
-[Reference record](docs/release/rc-candidate-reference.md),
-[formal execution evidence](docs/release/rc3-formal-execution-20261123.md),
-and [RC checklist](docs/release/v1.0-rc-checklist.md).
+See [RC10 source preparation](docs/release/rc10-source-preparation-20261213.md),
+the [RC checklist](docs/release/v1.0-rc-checklist.md), and the historical
+[RC9 Reference](docs/release/rc-candidate-reference.md) and
+[frozen preparation](docs/release/rc9-formal-freeze-20261209.md).
 
 ## Evidence and Limits
 
 - **Implemented:** Markdown instructions, supporting protocols, installers, maintenance
   validators, and inactive templates. The v1 core is feature frozen after Phase 11.
-- **Observed:** bounded archived experiments and the recorded RC3 sessions. Each result
+- **Observed:** bounded archived experiments and recorded candidate preparation. Each result
   applies to its own fixture, runtime, and evidence boundary.
 - **Unverified:** compatibility with Claude Code, Codex, Gemini CLI, GitHub Copilot,
   and other hosts; production reliability and general automatic compliance.
 
-The [RC3 Host Acceptance Record](evaluations/codex/host-acceptance-record-rc3.md)
-is `unverified`. Installation checks, static tests, and rendered diagrams establish
-packaging or syntax results, not host behavior.
+The historical [RC3 Host Acceptance Record](evaluations/codex/host-acceptance-record-rc3.md)
+is `unverified`; it supplies no RC9 or collaboration acceptance. Installation checks,
+static tests, and rendered diagrams establish packaging or syntax results, not host behavior.
 
 LoopPilot provides no independent runtime, planner, memory service, scheduler, or
 background recovery. It cannot add capabilities that the host lacks.
@@ -218,6 +228,7 @@ records why earlier packages cannot qualify as current acceptance evidence.
 | [Installation](docs/installation.md) | Install, update, status, backup, and uninstall |
 | [Safety and stopping](docs/safety-and-stopping.md) | Authority, progress, and stop conditions |
 | [Host capabilities](docs/host-capabilities.md) | How available tools and persistence affect use |
+| [Skill collaboration](docs/skill-collaboration.md) | Domain methods, one Plan, checks, and authority |
 | [Shared state](.looppilot/README.md) / [AGENTS.md](AGENTS.md) | Continuity files and stable repository rules |
 | [Validation](docs/validation.md) / [Evaluations](evaluations/README.md) | Maintenance checks and behavior evidence |
 | [Contributing](CONTRIBUTING.md) / [Changelog](CHANGELOG.md) | Contribution requirements and changes |

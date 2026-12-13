@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.0.0-rc10 source preparation — 2026-12-13 (NOT_RELEASE_READY)
+
+- Adds explicit composition with other available Skills through one Goal and Plan,
+  retaining domain methods, required checks, scope, and action-specific authority.
+- Ships the collaboration reference, extends runtime-link packaging coverage, and
+  defines three behavioral scenarios. Two bounded coding/writing demonstrations
+  passed independent four-axis review on their uncommitted source combination.
+  Current RC10 committed-source CI/native matrix, C03 and formal acceptance remain
+  required; frozen RC9 product, original results and exhausted budgets are unchanged.
+
 ## v1.0.0-rc9 preparation — 2026-12-09
 
 - Fixed multi-projection Closure validation and clarified existing Authority labels and operator route.

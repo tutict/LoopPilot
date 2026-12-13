@@ -149,36 +149,38 @@ Project Closure 的关系。这些协议不提供调度器、Agent 运行时、�
 
 ## 当前 RC 状态
 
-开发候选版本为 **`v1.0.0-rc3`，`NOT_RELEASE_READY`**。
+当前源准备候选为 **`v1.0.0-rc10`，`NOT_RELEASE_READY`**。
 
 | 项目 | 记录状态 |
 | --- | --- |
-| Reference Host | Codex；已在正式会话前完成指定 |
-| 正式执行 | 2026 年 11 月 23 日的四个会话已有记录 |
-| Host Acceptance | `unverified`；Gate 4 尚未满足 |
-| 发布 | 未创建 release tag |
+| 源码 | RC10 版本与协同修改已准备，C1 源提交待完成 |
+| Reference | 既有计划选择 Codex CLI 0.172.0；独立 RC10 C03 指定待完成 |
+| 观察结果 | 两项有界编码、写作探索通过其范围内的独立四轴评审 |
+| 当前 CI/原生矩阵 | 必须绑定新 RC10 提交，尚未验证 |
+| 正式 Host Acceptance | 四臂、当前评分/索引及 Reference 验收仍未验证 |
+| 发布 | 未创建发布标签 |
 
-四个会话已有执行记录与独立材料审查。FL-1 因阶段顺序偏差被审查拒绝，该问题仍未关闭。
-原生测试通过没有构成 Host Acceptance。
+有界探索使用版本元数据变更前的未提交协同分发内容，只适用于记录中的
+Windows、Codex、模型及 Skill 内容组合，不能证明通用协同或当前提交的正式验收。
 
-上游 provider/model 身份、逐运行 relay 响应身份，以及最终证据索引的独立批准仍未验证。
-记录将这些限制与已观察结果一并保留。
+冻结 RC9 产品、原判断和已消耗尝试保留原边界。RC10 源变更不会重标这些结果。
+正式版目标仍是在同一 Goal 和 Plan 中与其他可用 Skill 协同，保留领域方法及必需验证。
 
-详见[候选决定](docs/release/rc-candidate-decision.md)、
-[Reference 记录](docs/release/rc-candidate-reference.md)、
-[正式执行证据](docs/release/rc3-formal-execution-20261123.md)和
-[RC 清单](docs/release/v1.0-rc-checklist.md)。
+参见 [RC10 源准备](docs/release/rc10-source-preparation-20261213.md)、
+[RC 清单](docs/release/v1.0-rc-checklist.md)，以及历史
+[RC9 Reference](docs/release/rc-candidate-reference.md)和
+[冻结准备](docs/release/rc9-formal-freeze-20261209.md)。
 
 ## 实现、观察与未验证内容
 
 - **已实现：** Markdown 指令、配套协议、安装器、维护验证器和非活动模板。
   v1 核心协议在 Phase 11 后进入 feature freeze。
-- **已观察：** 有边界的归档实验和 RC3 会话。各项结果只适用于其实际 fixture、运行环境与证据范围。
+- **已观察：** 有边界的归档实验和候选准备。各项结果只适用于其实际 fixture、运行环境与证据范围。
 - **未验证：** Claude Code、Codex、Gemini CLI、GitHub Copilot 及其他宿主的兼容性，
   生产可靠性和普遍的自动遵循能力。
 
-[RC3 Host Acceptance 记录](evaluations/codex/host-acceptance-record-rc3.md)仍为 `unverified`。
-安装检查、静态测试和图表渲染验证的是分发或语法，不能证明宿主行为。
+历史 [RC3 Host Acceptance 记录](evaluations/codex/host-acceptance-record-rc3.md)仍为 `unverified`，
+不能作为 RC9 或协同验收。安装检查、静态测试和图表渲染验证的是分发或语法，不能证明宿主行为。
 
 LoopPilot 不附带独立运行时、计划器、内存服务、调度器或后台恢复服务，
 也无法补上宿主本身没有的能力。
@@ -194,6 +196,7 @@ LoopPilot 不附带独立运行时、计划器、内存服务、调度器或后�
 | [安装指南](docs/installation.md) | 安装、更新、状态、备份与卸载 |
 | [安全与停止](docs/safety-and-stopping.md) | 授权、进展与停止条件 |
 | [宿主能力](docs/host-capabilities.md) | 工具与持久状态如何影响使用 |
+| [Skill 协同](docs/skill-collaboration.md) | 领域方法、同一计划、检查与授权 |
 | [共享状态](.looppilot/README.md) / [AGENTS.md](AGENTS.md) | 连续工作记录与稳定仓库规则 |
 | [验证说明](docs/validation.md) / [评估指南](evaluations/README.md) | 维护检查与行为证据 |
 | [贡献指南](CONTRIBUTING.md) / [变更记录](CHANGELOG.md) | 参与要求与历史变化 |

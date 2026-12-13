@@ -40,6 +40,10 @@ engine, retry script, runtime, or replacement planner.
 Apply bounded initiative within scope. Persistence never grants extra authority,
 excuses weak verification, or justifies continuing when no useful safe action remains.
 
+When another Skill applies, retain its domain method and required checks within
+the same Goal and Plan. Selection grants no authority. Read
+[Skill collaboration](docs/skill-collaboration.md) when combining Skills.
+
 ## 3. Initialize
 
 Read the latest user request, supplied context, available evidence, and current host
@@ -279,6 +283,7 @@ in its owning document; read it only when that concern applies.
 | Choosing Lightweight, Full Loop, or no implementation | [mode selection](docs/mode-selection-and-escalation.md) |
 | Which file owns a lifecycle fact | [mode and state sources](docs/protocol-modes-and-state-sources.md) |
 | Delegation, review, or integration | [coordination protocol](docs/multi-agent-coordination.md) |
+| Working with another Skill | [Skill collaboration](docs/skill-collaboration.md) |
 | External facts that can change the work | [Research Brief](.looppilot/RESEARCH-TEMPLATE.md) |
 | Context pressure, an intentional session stop, a Checkpoint, or resume | [recovery protocol](docs/full-loop-checkpoint-and-context-recovery.md) |
 | Project completion or release readiness | [Project Closure protocol](docs/project-closure-and-final-delivery.md) |

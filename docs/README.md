@@ -19,6 +19,8 @@ source links below when a source-only document is needed.
 
 ## Protocol support
 
+- [Skill collaboration](skill-collaboration.md) — combine domain methods with one
+  Plan while preserving verification, scope, and action-specific authority.
 - [Mode selection and escalation](mode-selection-and-escalation.md) — the canonical
   ordered Product Risk, review-depth, Coordination Necessity, and mode sequence.
 - [Coordination necessity and delegation fallback](coordination-necessity-and-delegation-fallback.md)
