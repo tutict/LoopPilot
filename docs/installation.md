@@ -20,12 +20,11 @@ The current repository separates distribution concerns from protocol content:
 | `distribution/loop-pilot.sh` | Shared Bash implementation |
 | `SKILL.md`, `AGENTS.md`, `docs/`, `.looppilot/` | Protocol instructions and supporting material |
 | `examples/`, `evaluations/`, `scripts/`, `tests/` | Supporting examples, evidence, maintenance tools, and tests |
-| `.github/workflows/validate.yml` | Workflow definition required by the existing repository validator |
+| `.github/workflows/validate.yml`, `CHANGELOG.md`, `CONTRIBUTING.md` | Repository-only CI, release history, and contributor guides (excluded from runtime install) |
 
-The local `.git/`, `.claude/`, `.codex/`, `.tmp/`, caches, and other files not
-named by `distribution/managed-files.txt` are not part of the installed payload.
-The only managed `.github/` file is `.github/workflows/validate.yml`; other
-`.github/` material remains repository-only unless the manifest names it. In a Git
+The local `.git/`, `.claude/`, `.codex/`, `.tmp/`, `.github/`, caches, repository
+release/contributor/calibration history files, and other paths not named by
+`distribution/managed-files.txt` are not part of the installed runtime payload. In a Git
 release, a manifest directory expands only inside the validated export of the
 pinned Git commit. Working-tree payload files are not copied. Explicit archive
 mode separately snapshots its declared manifest and requires a caller-supplied
@@ -43,11 +42,8 @@ the supporting documents:
 |-- AGENTS.md
 |-- README.md
 |-- README.zh-CN.md
-|-- CHANGELOG.md
-|-- CONTRIBUTING.md
 |-- LICENSE
 |-- INSTALLATION-VALIDATION.md
-|-- .github/workflows/validate.yml
 |-- .looppilot/
 |-- agents/
 |-- distribution/
@@ -86,13 +82,12 @@ Missing manifest sources stop installation before destination writes begin.
 - `distribution/commit.txt` is publisher metadata used only in explicit archive
   mode; it is not verified Git identity. Release mode never falls back to it. A
   conflicting marker in a pinned Git export is rejected.
-- `requirements-dev.txt`, `scripts/`, and `tests/` are development/maintenance-only
-  and are not installed by the official managed manifest. `evaluations/`,
-  `docs/release/`, `docs/evaluations/`, and `docs/cross-host-acceptance.md` are also
-  excluded from that payload; repository presence is not installation authority.
-- `.github/workflows/validate.yml` is included because the existing repository
-  validator requires it. Its presence in an installation does not install or run
-  GitHub Actions.
+- `requirements-dev.txt`, `scripts/`, `tests/`, `.github/`, `CHANGELOG.md`,
+  `CONTRIBUTING.md`, and historical calibration/migration/behavioral-evidence docs
+  are repository development/maintenance assets and are excluded from the pure
+  runtime managed payload. `evaluations/`, `docs/release/`, `docs/evaluations/`, and
+  `docs/cross-host-acceptance.md` are also excluded from that payload; repository
+  presence is not installation authority.
 - `examples/` is managed illustrative material, not observed acceptance evidence.
   `evaluations/` stores evaluation preparation/history separately and is not shipped.
   A temporary source export may contain tracked development/evaluation files; only

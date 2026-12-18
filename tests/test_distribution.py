@@ -298,12 +298,26 @@ class DistributionLifecycleTests(DistributionFixture):
         )
         return source_v1, source_v2
 
-    def test_official_manifest_includes_validator_workflow(self) -> None:
-        entries = set(_official_manifest_entries())
+    def test_official_manifest_excludes_development_and_history_assets(self) -> None:
+        payload = set(_expand_official_manifest())
 
-        workflow = ".github/workflows/validate.yml"
-        self.assertIn(workflow, entries)
-        self.assertTrue((ROOT / workflow).is_file())
+        repo_only = (
+            ".github/workflows/validate.yml",
+            "CHANGELOG.md",
+            "CONTRIBUTING.md",
+            "docs/baseline-evidence-and-verification-surface.md",
+            "docs/design-rationale.md",
+            "docs/evaluation-synthesis-and-protocol-calibration.md",
+            "docs/final-assignment-behavioral-evidence.md",
+            "docs/final-protocol-calibration.md",
+            "docs/full-loop-migration-plan.md",
+            "docs/mmgh-behavioral-evidence.md",
+            "docs/phase9-second-protocol-calibration.md",
+        )
+        for path in repo_only:
+            with self.subTest(path=path):
+                self.assertTrue((ROOT / path).is_file())
+                self.assertNotIn(path, payload)
 
     def test_official_manifest_excludes_acceptance_corpus(self) -> None:
         """The installed payload must not carry the acceptance corpus.

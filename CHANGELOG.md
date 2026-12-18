@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.0.0-rc11 source preparation (A2 evolution) — 2026-12-17 (NOT_RELEASE_READY)
+
+- Opens a distinct RC11 boundary after RC10 Stage 2 independent review (`TASK-226`)
+  returned `rejected` (6/8 passing, 2/8 rejected: `RC10-COLLAB-02` behavioral 600s
+  timeout and `RC10-COLLAB-07A` GBK mojibake factual distortion), with zero waivers
+  and zero Stage 3 model starts on RC10.
+- Slims `distribution/managed-files.txt` to a pure runtime payload (74 tracked files),
+  excluding repository CI, contributor, changelog, and historical calibration/migration
+  assets while preserving all runtime links from `SKILL.md` and `docs/skill-collaboration.md`.
+- Compresses and orthogonalizes `SKILL.md` from 2,492 words / 321 lines down to
+  1,857 words / 227 lines, adding a deterministic mode-selection table, single-file
+  sandbox self-sufficiency for Lightweight mode, an Encoding & Readability Guard, and
+  an anti-redundant-recheck stop rule (mirrored in `docs/skill-collaboration.md`).
+- Preserves frozen RC10 Reference/Decision snapshots and requires fresh RC11 CI/native
+  matrix, C03 designation, Stage 2/3 acceptance runs, blind scoring, external index,
+  and Reference Host Acceptance before any release.
+
 ## v1.0.0-rc10 source preparation — 2026-12-13 (NOT_RELEASE_READY)
 
 - Adds explicit composition with other available Skills through one Goal and Plan,

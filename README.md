@@ -174,31 +174,24 @@ runtime, isolation service, or automatic merge engine.
 
 ## Current RC Status
 
-The prepared source candidate is **`v1.0.0-rc10` — `NOT_RELEASE_READY`**.
+The prepared source candidate is **`v1.0.0-rc11` — `NOT_RELEASE_READY`**.
 
 | Item | Recorded status |
 | --- | --- |
-| Source | RC10 version and collaboration changes prepared; C1 source commit pending |
-| Reference | Codex CLI 0.172.0 in the existing plan; distinct RC10 C03 designation pending |
-| Verification | Two bounded pre-arm coding/writing demonstrations passed scoped independent review |
-| Current CI/native matrix | Required on the new committed RC10 source; unverified |
-| Formal Host Acceptance | Four arms, current scoring/index and Reference acceptance remain unverified |
+| Source | RC11 A2 changes prepared (pure runtime payload, compressed orthogonal `SKILL.md`, RC10 behavioral guards); C1 source commit pending |
+| Reference | Codex proposed in preflight designation (`RC11-REF-CODEX-20261217`); finalized C03 designation pending |
+| Prior RC10 outcome | Stage 2 independent review (`TASK-226`) returned `rejected` (6/8 pass, 2/8 rejected); Stage 3 not started; preserved unchanged |
+| Current CI/native matrix | Required on committed RC11 source; unverified |
+| Formal Host Acceptance | Stage 2 collaboration, Stage 3 four arms, blind scoring/index, and Reference acceptance remain unverified |
 | Release | No release tag created |
 
-The bounded demonstrations used the unversioned, uncommitted collaboration
-payload before this version metadata change. They apply only to their recorded
-Windows/Codex/model/Skill-content combination and do not establish general
-interoperability or current committed-source acceptance.
+Frozen RC10 and RC9 records, original judgments, and exhausted attempts retain their
+own boundaries. RC11 source changes do not promote earlier evidence.
 
-Frozen RC9 product, original judgments and exhausted attempts retain their own
-boundaries. The RC10 source change does not retag those results. The formal-version
-goal remains checked collaboration with other available Skills through one Goal
-and Plan, retaining domain methods and required verification.
-
-See [RC10 source preparation](docs/release/rc10-source-preparation-20261213.md),
-the [RC checklist](docs/release/v1.0-rc-checklist.md), and the historical
-[RC9 Reference](docs/release/rc-candidate-reference.md) and
-[frozen preparation](docs/release/rc9-formal-freeze-20261209.md).
+See [RC11 source preparation](docs/release/rc11-source-preparation-20261217.md),
+the [RC checklist](docs/release/v1.0-rc-checklist.md),
+[RC11 Reference preflight](docs/release/rc-candidate-reference.md), and preserved
+[RC10 Reference snapshot](docs/release/rc10-reference-preserved-20261217.md).
 
 ## Evidence and Limits
 

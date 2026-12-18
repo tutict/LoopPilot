@@ -149,27 +149,23 @@ Project Closure 的关系。这些协议不提供调度器、Agent 运行时、�
 
 ## 当前 RC 状态
 
-当前源准备候选为 **`v1.0.0-rc10`，`NOT_RELEASE_READY`**。
+当前源准备候选为 **`v1.0.0-rc11`，`NOT_RELEASE_READY`**。
 
 | 项目 | 记录状态 |
 | --- | --- |
-| 源码 | RC10 版本与协同修改已准备，C1 源提交待完成 |
-| Reference | 既有计划选择 Codex CLI 0.172.0；独立 RC10 C03 指定待完成 |
-| 观察结果 | 两项有界编码、写作探索通过其范围内的独立四轴评审 |
-| 当前 CI/原生矩阵 | 必须绑定新 RC10 提交，尚未验证 |
-| 正式 Host Acceptance | 四臂、当前评分/索引及 Reference 验收仍未验证 |
+| 源码 | RC11 A2 演进改动已准备（纯运行时分发载荷、`SKILL.md` 精简正交化、RC10 行为防护）；C1 源提交待完成 |
+| Reference | 预检指定 Codex（`RC11-REF-CODEX-20261217`）；最终 C03 指定待完成 |
+| 上一版 RC10 结果 | 阶段 2 独立审阅（`TASK-226`）裁决为 `rejected`（6/8 通过、2/8 被拒）；阶段 3 未启动；原记录完整保留 |
+| 当前 CI/原生矩阵 | 必须绑定新 RC11 提交，尚未验证 |
+| 正式 Host Acceptance | 阶段 2 协同、阶段 3 四臂、盲审评分/索引及 Reference 验收仍未验证 |
 | 发布 | 未创建发布标签 |
 
-有界探索使用版本元数据变更前的未提交协同分发内容，只适用于记录中的
-Windows、Codex、模型及 Skill 内容组合，不能证明通用协同或当前提交的正式验收。
+冻结 RC10 与 RC9 产品、原判断和已消耗尝试保留原边界。RC11 源变更不会沿用或升级此前证据。
 
-冻结 RC9 产品、原判断和已消耗尝试保留原边界。RC10 源变更不会重标这些结果。
-正式版目标仍是在同一 Goal 和 Plan 中与其他可用 Skill 协同，保留领域方法及必需验证。
-
-参见 [RC10 源准备](docs/release/rc10-source-preparation-20261213.md)、
-[RC 清单](docs/release/v1.0-rc-checklist.md)，以及历史
-[RC9 Reference](docs/release/rc-candidate-reference.md)和
-[冻结准备](docs/release/rc9-formal-freeze-20261209.md)。
+参见 [RC11 源准备](docs/release/rc11-source-preparation-20261217.md)、
+[RC 清单](docs/release/v1.0-rc-checklist.md)、
+[RC11 Reference 预检](docs/release/rc-candidate-reference.md) 及保留的
+[RC10 Reference 快照](docs/release/rc10-reference-preserved-20261217.md)。
 
 ## 实现、观察与未验证内容
 

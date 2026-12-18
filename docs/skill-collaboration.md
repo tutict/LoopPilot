@@ -23,7 +23,7 @@ Keep the existing host Goal, Plan, Todo, and task status authoritative. Map the
 domain Skill's actions, prerequisites, and verification to the relevant Plan step.
 Reuse completed evidence that still applies to the current deliverable and rerun
 checks invalidated by a change. Create a Plan only when none exists and work needs
-one, following [initialization](../SKILL.md#3-initialize).
+one, following [initialization](../SKILL.md#3-initialize-and-mode-selection).
 
 The domain Skill determines its applicable method, format, and quality checks.
 LoopPilot supplies the execution loop and evidence and stopping requirements.
@@ -57,8 +57,13 @@ material change that justifies repeating a failed action.
 
 Verify the deliverable against the user's criteria, the domain Skill's applicable
 checks, and LoopPilot's evidence and stopping requirements. Preserve actual
-outputs and failures. Report completed work, observed verification, remaining
-gaps, an explicit Stop reason, and the next action.
+outputs and failures. When terminal rendering garbles non-ASCII source text, read
+exact UTF-8 bytes before drafting or checking; never guess, reconstruct, or
+paraphrase unreadable numbers, terms, or qualifiers, and block affected work if
+lossless reading is unavailable. Once final deliverable bytes pass all required
+checks, stop promptly and report rather than re-running equivalent checks on
+unchanged files. Report completed work, observed verification, remaining gaps, an
+explicit Stop reason, and the next action.
 
 A successful combined task supports only its observed host/model/loading and
 Skill-content boundary. It does not certify all Skills, other hosts, independent
