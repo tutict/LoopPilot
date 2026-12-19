@@ -2,192 +2,160 @@
 
 [English](README.md) | 简体中文
 
-**让 AI 把活做完，把结果验明白。**
+**一个零运行时的 Markdown Skill：让 AI Agent 把多步任务真正做完，并把结果验明白。**
 
-LoopPilot 是一个 Markdown Skill，指导 AI Agent 从目标出发，执行任务、检查结果，
-再说明完成了什么、还有什么没解决。它直接使用 Agent 已有的计划和工具，无需另起运行服务。
+很多时候，AI Agent 写完一份漂亮的计划就停在原地，或者刚改完代码就急着喊“已完成”却没跑测试，甚至对着同一个报错死循环重试。**LoopPilot** 用一套轻量的执行纪律，直接复用 Agent 已有的计划与工具，帮你把任务闭环跑稳——不需要后台服务，不需要 Python 运行时，也没有额外调度框架。
 
-- **持续推进：** 有用、有权执行的步骤还没做完，就继续行动。
-- **拿出证据：** 用实际测试、文件或来源检查结果，再报告完成。
-- **遇错调整：** 根据证据换办法；遇到真正的阻塞，就说明缺什么。
+- **持续推进：** 只要范围内还有有价值、获授权的步骤，就继续行动，不半途而废。
+- **先验再报：** 宣称完成前必须跑实际测试、核对真实文件与 diff，拿观测证据说话。
+- **遇错转向、诚实止损：** 失败先诊断再换策略；每次结束都明确交代状态（`Completed`、`Partially Completed`、`Blocked` 或 `Budget Stop`）。
+- **严守权限：** 提交、推送、发布、部署和破坏性操作，必须获得你的明确授权。
 
-[试一试](#最小使用示例) · [安装](#安装与更新) ·
-[工作方式](#循环如何推进) · [文档导航](#文档导航)
+[快速上手](#快速上手) · [工作方式](#工作方式) · [适用场景](#适用场景) · [边界与兼容性](#边界与兼容性) · [文档导航](#文档导航)
 
-目前为开发候选版本，宿主兼容性仍是 `unverified`。[查看当前状态](#当前-rc-状态)。
+---
 
-## 最小使用示例
+## 快速上手
 
-加载 Skill 后，给 Agent 一个任务，并写清楚怎样才算做完：
+### 1. 一键安装
 
-```text
-使用 LoopPilot 修复这项构建问题。
-运行构建和相关测试，再检查修改差异。
-持续推进，直到检查通过，或遇到真正的阻塞或预算限制。
-最后告诉我：改了什么、验证了什么、还有哪些缺口。
-```
+克隆本仓库后运行安装脚本，指定你的 Agent skills 目录（仅需 PowerShell 或 Bash，使用者无需安装 Python）：
 
-下面是预期流程示意，不是实际运行记录：
-
-```text
-检查失败原因 → 修改 → 运行检查
-                       ↓
-                  通过：报告证据
-                  失败：诊断原因，调整下一步
-                  阻塞：说明缺少的前置条件
-```
-
-在支持相应调用方式的宿主中，也可以使用 `/loop-pilot` 或 `$loop-pilot`。
-受管理的 `/lp` 或 `$lp` 短别名读取同一份已安装 Skill。
-详见[别名绑定](docs/installation.md#short-alias-binding)。
-
-## 安装与更新
-
-在完整、干净的 Git 源码检出目录中运行安装器，并指定目标位置。
-下面使用 Codex 的 skills 目录；安装路径可用不代表宿主行为已经通过兼容性验收。
-
-Windows：
-
-```powershell
-.\install.ps1 -Destination "$HOME\.codex\skills\loop-pilot"
-```
-
-macOS / Linux：
+**macOS / Linux：**
 
 ```bash
+# 安装到 Codex
 ./install.sh --destination "$HOME/.codex/skills/loop-pilot"
+
+# 安装到 Claude Code
+./install.sh --destination "$HOME/.claude/skills/loop-pilot"
 ```
 
-安装器复制 Skill 和配套文件。使用 Skill 无需配置 Python 环境或后台服务。
-也可以复制完整仓库，通过宿主自己的指令加载机制读取 [SKILL.md](SKILL.md)。
+**Windows（PowerShell）：**
 
-更新使用较新源码包中的 `update.ps1` / `update.sh`。卸载脚本只移除有安装记录、
-未被修改的受管理文件；默认保留本地修改、无关文件和备份。
+```powershell
+# 安装到 Codex
+.\install.ps1 -Destination "$HOME\.codex\skills\loop-pilot"
 
-其他安装位置、目录自动检测、状态查询、归档安装及冲突处理，见[安装指南](docs/installation.md)。
+# 安装到 Claude Code
+.\install.ps1 -Destination "$HOME\.claude\skills\loop-pilot"
+```
 
-## 它解决什么问题
+> 也可以直接复制仓库，通过任意支持 Markdown 指令的 Agent 加载 [`SKILL.md`](SKILL.md)。关于更新、状态检查、备份和无损卸载，请参阅[安装指南](docs/installation.md)。
 
-LoopPilot 为常见的任务卡点提供明确的工作规则：
+### 2. 在任务中调用
 
-| 任务卡点 | Skill 要求 Agent 做什么 |
+在支持的宿主中使用 `/loop-pilot`、`$loop-pilot` 或短别名 `/lp` / `$lp`（详见[别名绑定](docs/installation.md#short-alias-binding)），也可以让 Agent 在多步任务中自动触发：
+
+```text
+使用 $loop-pilot 修复当前仓库的失败测试。
+先定位根因，做最小修复，跑完相关测试并检查 diff。
+最后报告：改了什么、实际验证了什么、还有哪些缺口。
+```
+
+---
+
+## 它解决什么痛点？
+
+| 常见的 Agent 翻车场景 | LoopPilot 给出的工作纪律 |
 | --- | --- |
-| 列完计划就停了 | 继续执行范围内有价值、已获授权的下一步 |
-| 文件生成了，结果没检查 | 用可用证据核对实际结果是否满足要求 |
-| 同一个失败动作反复重试 | 先诊断，再改变输入、方法或策略 |
-| 一句“完成了”掩盖剩余问题 | 交代已完成内容、验证缺口和停止原因 |
+| 写完计划就停下来等你催 | 在授权范围内持续推进有价值的下一步，直到闭环或遇到阻塞 |
+| 改完文件就说“已修好”，根本没验 | 对最终文件执行可证伪检查，只汇报真实观测到的结果 |
+| 对着同一个错误无脑重试 | 先诊断根因，改变输入、方法或策略后再行动 |
+| 一句“完成了”掩盖遗漏和跳过项 | 明确列出已完成工作、实测证据、剩余缺口、停止原因与下一步 |
+| 擅自提交、推送或扩大修改范围 | 重要操作逐项按明确授权执行，绝不越界 |
 
-这些是协议要求。Agent 是否遵循，取决于实际宿主、模型、工具和加载方式；
-这张表不代表已测得的性能提升。
+---
 
-## 循环如何推进
+## 工作方式
 
-每轮都应带来实际进展、新证据、新阻塞，或有依据的计划调整。
-只有还存在有用且安全的下一步，Agent 才继续。
+LoopPilot 直接融入宿主原生的 Goal、Plan、Todo 与工具调用循环，不另造第二套计划系统。
 
-执行顺序：**目标与已有计划 → 行动 → 检查结果 → 继续、调整或报告。**
+```mermaid
+flowchart LR
+    GOAL["目标与原生计划"] --> ACT["执行有价值的下一步"]
+    ACT --> CHECK["验证实际结果"]
+    CHECK -->|"还有工作 / 需要调整"| GOAL
+    CHECK -->|"验证通过或必须停止"| REPORT["诚实汇报证据与缺口"]
+```
 
-LoopPilot 复用宿主原生的 Goal、Plan、Todo、工具和任务状态。
-新证据改变下一步选择时，更新已有计划，保持一份计划来源。
+每一轮迭代都必须带来真实进展、新证据、明确阻塞或有依据的计划调整。任务结束时，Agent 必须给出一个主状态：
 
-任务最终报告一个主要结果：
+- **`Completed`** — 全部交付物已就绪，且必检项在最终状态上实际通过。
+- **`Partially Completed`** — 已产出有价值的进展，但仍有未完成或未验证部分（需逐项说明）。
+- **`Blocked`** — 缺少必要前置条件、依赖或授权，无法安全继续。
+- **`Budget Stop`** — 触及预算上限或继续投入收益递减而主动停止。
 
-| 结果 | 含义 |
-| --- | --- |
-| **Completed** | 完整目标已满足，所需检查已实际观察 |
-| **Partially Completed** | 已有有用成果，还有未完成或未验证的部分 |
-| **Blocked** | 缺少前置条件，无法继续有用的工作 |
-| **Budget Stop** | 达到资源限制，或继续投入已不值得其成本 |
+---
 
-## 什么时候启用
+## 适用场景
 
-适用于有依赖步骤、需要检查结果的任务：
+LoopPilot 会按任务复杂度自动匹配投入深度，覆盖编程与**多步骤非编程**任务：
 
-- **开发：** 排查失败、修复、运行相关检查、核对差异。
-- **研究：** 对比来源、处理冲突、披露不确定性。
-- **写作：** 按要求检查草稿，修补遗漏。
-- **恢复：** 先核对保存的上下文与当前状态，再继续未完成的工作。
+- **开发与排障：** 复现失败、最小改动修复、运行测试与 diff 核查。
+- **调研与分析：** 交叉比对一手来源、消解冲突信息、清晰区分实测事实与推断。
+- **技术写作与审校：** 逐条对照写作需求核验终稿与事实细节。
+- **跨会话恢复：** 先读保存的 Checkpoint 并核对当前真实工作区，再安全续做。
+- **多 Skill 协同：** 与 TDD、架构设计、文案编辑等领域 Skill 配合，在同一计划下分工协作——详见 [Skill 协同指南](docs/skill-collaboration.md)。
 
-事实问答、单句改写、闲聊、纯头脑风暴和仅需建议的请求，不必启动执行循环。
-即使为小任务显式调用，计划和状态记录也应保持适度。
+简单的事实问答、单句润色、闲聊或纯咨询请求，无需启动执行循环。
 
-可参考[开发](examples/coding-task.md)、[研究](examples/research-task.md)和
-[写作](examples/writing-task.md)的说明性轨迹；它们不是实际执行证据。
+### 两种按需缩放的模式
 
-## 怎样配合你的 Agent
-
-有边界的小任务使用 Lightweight Mode。Full Loop 面向确有协作或恢复需求的工作。
-风险决定审查和验证的深度，协作需求决定模式。
-
-可选共享文件只保存紧凑的事实、证据、阻塞和恢复入口。接手 Agent 需要重新核对当前指令、
-文件、工具与权限。交接提供上下文，每项重要操作仍需相应授权。
-
-提交、推送、发布、部署、发送外部消息和破坏性操作，分别需要明确授权。
-持续推进始终限于用户要求的范围。
+| 模式 | 适用场景 | 流程开销 |
+| --- | --- | --- |
+| **Lightweight**（默认） | 单人可闭环的有边界日常任务 | 极轻——只用宿主原生计划，无多余模板负担 |
+| **Full Loop** | 跨阶段、需要契约/台账、独立审阅或跨会话恢复的复杂工程 | 结构化——按需启用 [`.looppilot/`](.looppilot/README.md) 下的模板 |
 
 <details>
-<summary>进阶协议：委派、审查、恢复与交付</summary>
+<summary><strong>进阶协议：多 Agent 委派、四轴审阅、恢复与交付闭环</strong></summary>
 
-只有宿主支持任务分配时才考虑委派。Supervisor 对目标负责，Worker 遵守 Task Contract，
-独立 Reviewer 审查交付，Integrator 合并通过审查的工作并验证父结果。
+当宿主支持子代理或多 Agent 委派时：
 
-Task、Loop 和 Project Review 使用四轴：Spec、Standards、Implementation Quality、
-Verification & Evidence。所有适用轴都必须通过；子任务获批后，还需集成与检查才能记为已纳入结果。
+- **清晰分工：** Supervisor 统筹目标，Worker 按 Task Contract 在限定范围内实现，独立 Reviewer 做出评判，Integrator 合并通过审阅的成果并跑父级集成验证。
+- **四轴审阅：** Task、Loop 与 Project 级审阅统一覆盖 `Spec`、`Standards`、`Implementation Quality` 与 `Verification & Evidence` 四轴，所有适用轴全部通过才算批准。
+- **安全交接：** 可选共享文件只记录紧凑的事实、阻塞和唯一恢复点（Resume Point），不保存私密推理过程或密钥；接手方必须重新核查当前文件与权限。
 
-Full Loop 模板保持非活动状态，定义合约、Ledger、交付、返工、审查、Checkpoint 恢复和
-Project Closure 的关系。这些协议不提供调度器、Agent 运行时、隔离服务或自动合并引擎。
+深入了解：
 
-- [模式与状态来源](docs/protocol-modes-and-state-sources.md)
-- [委派与审查](docs/multi-agent-coordination.md)
-- [Full Loop 合约与 Ledger](docs/full-loop-contracts-and-ledgers.md)
-- [交付、审查与关闭](docs/full-loop-delivery-review-and-closure.md)
-- [Checkpoint 与恢复](docs/full-loop-checkpoint-and-context-recovery.md)
+- [模式选择与升级](docs/mode-selection-and-escalation.md)
+- [协议模式与状态来源](docs/protocol-modes-and-state-sources.md)
+- [多 Agent 协作与审阅](docs/multi-agent-coordination.md)
+- [Full Loop 契约与台账](docs/full-loop-contracts-and-ledgers.md)
+- [交付、审阅、返工与关闭](docs/full-loop-delivery-review-and-closure.md)
+- [Checkpoint 与上下文恢复](docs/full-loop-checkpoint-and-context-recovery.md)
 - [Project Closure 与最终交付](docs/project-closure-and-final-delivery.md)
 - [Skill 自进化](docs/skill-evolution.md)
 
 </details>
 
-## 正式发布状态（`v1.0.0`）
+---
 
-**LoopPilot `v1.0.0`** 现已作为轻量、无运行时依赖的开源 Skill 正式发布（74
-个纯运行时受管文件），提供跨平台安装脚本（Windows PowerShell 5.1/7、macOS、
-Linux）、确定性模式决策表、四轴 Review 纪律、Full Loop 契约/台账/恢复模板，
-以及精简流畅的自动化 CI 验证。
+## 边界与兼容性
 
-- **CI 自动化验证：** 静态协议/链接/YAML/Mermaid 校验（`scripts/validate.py`）、
-  核心单元测试套件，以及 Ubuntu、macOS 与 Windows（PowerShell 5.1 & 7）四平台原生
-  安装/状态/更新/卸载生命周期验证。
-- **已观察行为测试（Codex）：** 发布前的 Codex（`codex-cli 0.172.0`）受控实测
-  验证了 Lightweight 显式/隐式激活与 Skill 协同能力（独立盲审 `31/33`–`33/33`）；
-  Full Loop 长程多 Agent 治理效果仍受具体宿主与模型长程指令遵循稳定性影响，欢迎
-  社区共同实测与持续改进。
-- **未验证 / 欢迎社区反馈：** Claude Code、Codex、Gemini CLI、GitHub Copilot
-  及其他宿主的广泛兼容性与生产可靠性。安装检查、静态测试和图表渲染验证的是打包与
-  结构一致性，不代表普遍的宿主行为承诺。
+LoopPilot **`v1.0.0`** 的运行时分发包仅包含 74 个纯文本/脚本文件，无任何运行时依赖。使用前请了解以下真实边界：
 
-LoopPilot 不附带独立运行时、计划器、内存服务、调度器或后台恢复服务，
-也无法补上宿主本身没有的能力。
+- **是指令纪律，不是魔法引擎：** LoopPilot 不自带独立运行时、调度器或沙箱，它完全依托宿主已有能力发挥作用，无法凭空补齐宿主缺失的工具。
+- **CI 自动化验证：** 每次提交都会运行静态协议/YAML/链接/Mermaid 校验（`scripts/validate.py`）、核心单元测试，以及 Ubuntu、macOS 和 Windows（PowerShell 5.1 & 7）四平台原生安装/状态/更新/卸载生命周期测试。
+- **行为实测与社区共建：** 发布前的 Codex（`codex-cli 0.172.0`）受控测试中，Lightweight 显式/隐式激活与 Skill 协同表现出色（独立盲审 `31/33`–`33/33`）；Full Loop 长程多 Agent 治理效果则较依赖底层模型与宿主的长程遵循能力。Claude Code、Codex、Gemini CLI、GitHub Copilot 及其他宿主的广泛兼容性欢迎社区共同实测与提 PR 改进。
 
-参见 [CHANGELOG.md](CHANGELOG.md)（发布说明）、[CONTRIBUTING.md](CONTRIBUTING.md)
-（精简后的开源协作指南）和 [evaluations/README.md](evaluations/README.md)
-（可选行为评估模板）。
+---
 
 ## 文档导航
 
-| 从这里开始 | 内容 |
+| 文档 | 内容说明 |
 | --- | --- |
-| [SKILL.md](SKILL.md) | Agent 要遵循的核心指令 |
-| [安装指南](docs/installation.md) | 安装、更新、状态、备份与卸载 |
-| [安全与停止](docs/safety-and-stopping.md) | 授权、进展与停止条件 |
-| [宿主能力](docs/host-capabilities.md) | 工具与持久状态如何影响使用 |
-| [Skill 协同](docs/skill-collaboration.md) | 领域方法、同一计划、检查与授权 |
-| [共享状态](.looppilot/README.md) / [AGENTS.md](AGENTS.md) | 连续工作记录与稳定仓库规则 |
-| [验证说明](docs/validation.md) / [评估指南](evaluations/README.md) | 维护检查与行为证据 |
-| [贡献指南](CONTRIBUTING.md) / [变更记录](CHANGELOG.md) | 参与要求与历史变化 |
+| [`SKILL.md`](SKILL.md) | Agent 实际加载的核心指令 |
+| [安装指南](docs/installation.md) | 安装、更新、状态查询、备份、卸载与 `/lp` 短别名 |
+| [安全与停止](docs/safety-and-stopping.md) | 授权边界与停止状态分类 |
+| [Skill 协同](docs/skill-collaboration.md) | 与其他领域 Skill 在同一计划下协作 |
+| [宿主能力](docs/host-capabilities.md) | 工具与持久化能力对执行方式的影响 |
+| [示例轨迹](examples/coding-task.md) | [开发](examples/coding-task.md)、[调研](examples/research-task.md)与[写作](examples/writing-task.md)流程示意 |
+| [共享状态](.looppilot/README.md) 与 [`AGENTS.md`](AGENTS.md) | 连续工作模板与仓库长期规则 |
+| [验证说明](docs/validation.md) 与 [评估模板](evaluations/README.md) | 本地维护校验与可选行为评估模板 |
+| [贡献指南](CONTRIBUTING.md) 与 [变更记录](CHANGELOG.md) | 精简后的开源贡献流程与版本记录 |
 
-[源码文档总索引](https://github.com/tutict/LoopPilot/blob/main/docs/README.md)和
-[归档索引](https://github.com/tutict/LoopPilot/blob/main/docs/archive/README.md)
-提供完整协议与历史资料入口；这两个索引不随安装器复制。
+源码仓库总索引（不随安装器分发）：[文档总索引](https://github.com/tutict/LoopPilot/blob/main/docs/README.md) · [历史归档](https://github.com/tutict/LoopPilot/blob/main/docs/archive/README.md)
 
 ## 许可证
 
