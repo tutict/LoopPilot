@@ -241,7 +241,7 @@ implementation under review.
 Record Repository, Environment-Corrected, and Scope-Focused Baselines before
 claiming a regression. A passing command proves only the tests it actually selected;
 record its includes, excludes, unreached tests, prerequisites, and focused versus
-full validation. See [baseline evidence](baseline-evidence-and-verification-surface.md).
+full validation. See [validation](validation.md).
 
 ## Architecture Selection
 

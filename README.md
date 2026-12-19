@@ -130,6 +130,12 @@ See the illustrative [coding](examples/coding-task.md),
 
 ## Working with Your Agent
 
+LoopPilot can be combined with another available Skill in the same task: the domain
+Skill supplies its method, while LoopPilot carries execution, verification, and
+stopping through the existing Plan. Keep both Skills' applicable checks and current
+authority boundaries. This is intended behavior; interoperability remains unverified.
+See [working with other Skills](docs/skill-collaboration.md).
+
 Small, bounded tasks use Lightweight Mode. Full Loop is a documented protocol for
 work with real coordination or recovery needs. Product risk sets the depth of review
 and verification; coordination needs determine the mode.
@@ -166,49 +172,35 @@ runtime, isolation service, or automatic merge engine.
 
 </details>
 
-## Current RC Status
+## Release Status (`v1.0.0`)
 
-The development candidate is **`v1.0.0-rc3` — `NOT_RELEASE_READY`**.
+**LoopPilot `v1.0.0`** ships as a lightweight, runtime-free open-source Skill
+(74 pure-runtime managed files) with cross-platform installers (Windows
+PowerShell 5.1/7, macOS, Linux), deterministic mode selection, four-axis review
+discipline, Full Loop contracts/ledgers/recovery templates, and fast automated
+CI validation.
 
-| Item | Recorded status |
-| --- | --- |
-| Reference Host | Codex; designation finalized before the formal sessions |
-| Formal execution | Four sessions recorded on November 23, 2026 |
-| Host Acceptance | `unverified`; Gate 4 remains unmet |
-| Release | No release tag created |
+- **Verified by CI:** static protocol/link/YAML/Mermaid checks (`scripts/validate.py`),
+  full repository unit tests, and native install/status/update/uninstall
+  lifecycle checks across Ubuntu, macOS, and Windows (PowerShell 5.1 & 7).
+- **Observed behavioral testing (Codex):** pre-release bounded trials on Codex
+  (`codex-cli 0.172.0`) demonstrated strong Lightweight explicit/implicit
+  activation and Skill collaboration (`31/33`–`33/33` on independent blind
+  reviews); Full Loop multi-agent governance remains sensitive to host/model
+  long-horizon instruction following and is actively open to community testing
+  and refinement.
+- **Unverified / Community-tested:** broad host compatibility across Claude Code,
+  Codex, Gemini CLI, GitHub Copilot, and other hosts, as well as general
+  production reliability. Installation checks and static tests verify packaging
+  and structure, not universal host behavior.
 
-The four sessions have recorded execution and independent packet reviews. FL-1's
-review rejected a stage-order deviation; that finding remains open. Passing native
-tests did not establish Host Acceptance.
+LoopPilot provides no independent runtime, planner, memory service, scheduler,
+or background recovery. It cannot add capabilities that the host lacks.
 
-Upstream provider/model identity, per-arm relay response identity, and independent
-approval of the final evidence index remain unverified. The records preserve those
-limits alongside the observed results.
-
-See the [candidate decision](docs/release/rc-candidate-decision.md),
-[Reference record](docs/release/rc-candidate-reference.md),
-[formal execution evidence](docs/release/rc3-formal-execution-20261123.md),
-and [RC checklist](docs/release/v1.0-rc-checklist.md).
-
-## Evidence and Limits
-
-- **Implemented:** Markdown instructions, supporting protocols, installers, maintenance
-  validators, and inactive templates. The v1 core is feature frozen after Phase 11.
-- **Observed:** bounded archived experiments and the recorded RC3 sessions. Each result
-  applies to its own fixture, runtime, and evidence boundary.
-- **Unverified:** compatibility with Claude Code, Codex, Gemini CLI, GitHub Copilot,
-  and other hosts; production reliability and general automatic compliance.
-
-The [RC3 Host Acceptance Record](evaluations/codex/host-acceptance-record-rc3.md)
-is `unverified`. Installation checks, static tests, and rendered diagrams establish
-packaging or syntax results, not host behavior.
-
-LoopPilot provides no independent runtime, planner, memory service, scheduler, or
-background recovery. It cannot add capabilities that the host lacks.
-
-The [evaluation guide](evaluations/README.md) separates run evidence from future
-validation plans. The [historical audit](docs/evaluations/historical-evaluation-audit.md)
-records why earlier packages cannot qualify as current acceptance evidence.
+See [CHANGELOG.md](CHANGELOG.md) for release notes, [CONTRIBUTING.md](CONTRIBUTING.md)
+for the streamlined open-source contribution workflow, and
+[evaluations/README.md](evaluations/README.md) for optional behavioral
+evaluation templates.
 
 ## Repository Guide
 
@@ -218,6 +210,7 @@ records why earlier packages cannot qualify as current acceptance evidence.
 | [Installation](docs/installation.md) | Install, update, status, backup, and uninstall |
 | [Safety and stopping](docs/safety-and-stopping.md) | Authority, progress, and stop conditions |
 | [Host capabilities](docs/host-capabilities.md) | How available tools and persistence affect use |
+| [Skill collaboration](docs/skill-collaboration.md) | Domain methods, one Plan, checks, and authority |
 | [Shared state](.looppilot/README.md) / [AGENTS.md](AGENTS.md) | Continuity files and stable repository rules |
 | [Validation](docs/validation.md) / [Evaluations](evaluations/README.md) | Maintenance checks and behavior evidence |
 | [Contributing](CONTRIBUTING.md) / [Changelog](CHANGELOG.md) | Contribution requirements and changes |

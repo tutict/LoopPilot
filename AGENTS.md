@@ -38,7 +38,7 @@ instruction hierarchy and current authorization.
 - Git status: before editing, and preserve unrelated changes.
 - `.looppilot/STATE.md` and `.looppilot/HANDOFF.md`: only when their status is
   active.
-- Another protocol document: only for the concern named in `SKILL.md` section 11.
+- Another protocol document: only for the concern named in `SKILL.md` section 10.
 - A shared claim: re-check the file or test it cites before repeating it.
 
 A simple one-step task SHOULD NOT create or update shared state.

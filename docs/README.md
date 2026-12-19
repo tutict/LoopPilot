@@ -1,61 +1,46 @@
 # LoopPilot Documentation Index
 
-This is the source repository index. The official installation payload does not
-include this index or `docs/archive/`; shipped READMEs use the explicit GitHub
-source links below when a source-only document is needed.
+This is the source repository documentation index. Shipped Skill installations
+include only the 74 pure-runtime files listed in
+[`distribution/managed-files.txt`](../distribution/managed-files.txt).
 
-## Current use
+## Core Guides
 
-- [Installation and distribution guide](installation.md) — managed files, source
-  verification, status, update, backup, and uninstall behavior.
-- [Validation guide](validation.md) — repeatable maintenance checks and their
-  evidence boundary.
+- [Installation and distribution guide](installation.md) — managed files,
+  install, status, update, backup, and uninstall behavior.
+- [Validation guide](validation.md) — fast static, unit-test, Mermaid, and
+  cross-platform installation checks.
 - [Validate CI](https://github.com/tutict/LoopPilot/actions/workflows/validate.yml?query=branch%3Amain)
-  — select the run for the relevant commit, then inspect its Ubuntu and Windows
-  PowerShell 5.1/7 and macOS jobs and their named installation artifacts.
-- [Host capabilities](host-capabilities.md) — capability levels and compatibility
-  limits.
-- [Safety and stopping](safety-and-stopping.md) — authorization and outcome rules.
+  — automated checks across Ubuntu, macOS, and Windows (PowerShell 5.1 & 7).
+- [Host capabilities](host-capabilities.md) — capability levels and
+  compatibility boundaries.
+- [Safety and stopping](safety-and-stopping.md) — authorization and stop rules.
 
-## Protocol support
+## Protocol Support
 
-- [Mode selection and escalation](mode-selection-and-escalation.md) — the canonical
-  ordered Product Risk, review-depth, Coordination Necessity, and mode sequence.
+- [Skill collaboration](skill-collaboration.md) — combine domain Skills with
+  one Plan while preserving verification, scope, and action-specific authority.
+- [Mode selection and escalation](mode-selection-and-escalation.md) — Product
+  Risk, review depth, Coordination Necessity, and mode selection.
 - [Coordination necessity and delegation fallback](coordination-necessity-and-delegation-fallback.md)
-  — coordination criteria, deterministic cases, specialist-reviewed Lightweight,
-  Worker failure budget, and ownership collapse.
+  — delegation criteria, deterministic cases, and fallback rules.
 - [Multi-Agent coordination](multi-agent-coordination.md) — Supervisor, Worker,
-  Reviewer, and Integrator responsibilities, review, conflict, and integration.
-- [Protocol modes and state sources](protocol-modes-and-state-sources.md) — mode
-  boundaries and lifecycle authority.
-- [Loop Engineering model](loop-engineering-model.md) — bounded Loop structure and
-  inactive Full Loop target.
+  Reviewer, and Integrator responsibilities.
+- [Protocol modes and state sources](protocol-modes-and-state-sources.md) —
+  mode boundaries and lifecycle authority.
+- [Lifecycle authority and derived projections](lifecycle-authority-and-derived-projections.md)
+  — single-authority rules and Closure consistency extraction.
+- [Loop Engineering model](loop-engineering-model.md) — bounded Loop structure.
 - [Full Loop delivery](full-loop-delivery-review-and-closure.md) and
   [recovery](full-loop-checkpoint-and-context-recovery.md) — delivery, review,
   rework, closure, Checkpoint, and resume contracts.
+- [Project Closure and final delivery](project-closure-and-final-delivery.md) —
+  multi-Loop completion and release-readiness separation.
+- [Installation validation](../INSTALLATION-VALIDATION.md) — executable
+  installation lifecycle scenarios.
 
-## Acceptance preparation
+## Historical Archive
 
-- [v1.0 RC checklist](release/v1.0-rc-checklist.md) — gates and required evidence.
-- [Qoder RC execution harness](release/qoder-rc-harness.md) — operator instructions,
-  Qoder-owned identity verification, other-Agent installation checks, and RC evidence.
-- [RC candidate decision](release/rc-candidate-decision.md) — current candidate
-  facts and status boundary.
-- [RC maintenance verification](release/rc-maintenance-verification-20261025.md)
-  — later packaging maintenance evidence, separate from formal acceptance.
-- [Option B successor](release/option-b-reference-successor.md) — bounded Reference
-  designation and successor rules.
-- [Installation validation](../INSTALLATION-VALIDATION.md) — lifecycle scenarios
-  and historical distribution observations.
-
-## Historical archive
-
-- [Archive index](archive/README.md) — original paths, moved paths, dates, Git
-  boundaries, phases, and scopes for the five reports moved out of the repository
-  root.
-- [Release-readiness reports](archive/release-readiness/)
-- [Distribution reports](archive/distribution/)
-
-Historical reports preserve their original wording and conclusions. The archive
-index supplies path mapping; it does not make historical observations current or
-change any acceptance, Gate, or release decision.
+- [Archive index](archive/README.md) — historical pre-v1.0 design and
+  distribution reports. Pre-release RC1–RC13 records remain preserved in Git
+  history.

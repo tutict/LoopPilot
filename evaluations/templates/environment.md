@@ -37,10 +37,9 @@ limitations` names what this environment could not establish, such as an
 unavailable tool, an unobservable host feature, or a state the evaluator could
 not inspect.
 
-`Limitation state` and `Unverified limitations` project the same approved
-version-2 review receipt. Use `unverified`, `unresolved`, or `resolved` explicitly;
-do not replace an unresolved receipt with a resolved prose claim. See the
-[evidence integrity contract](../../docs/evaluation-evidence-integrity.md).
+`Limitation state` and `Unverified limitations` disclose what the recorded
+environment did or did not establish (`unverified`, `unresolved`, or `resolved`).
+See the [evaluation guide](../README.md).
 
 The RC fields apply only to successor-bound runs. New version-3 receipts use
 `Identity basis: host-configuration`: Model and configured labels identify the

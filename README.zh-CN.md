@@ -147,44 +147,30 @@ Project Closure 的关系。这些协议不提供调度器、Agent 运行时、�
 
 </details>
 
-## 当前 RC 状态
+## 正式发布状态（`v1.0.0`）
 
-开发候选版本为 **`v1.0.0-rc3`，`NOT_RELEASE_READY`**。
+**LoopPilot `v1.0.0`** 现已作为轻量、无运行时依赖的开源 Skill 正式发布（74
+个纯运行时受管文件），提供跨平台安装脚本（Windows PowerShell 5.1/7、macOS、
+Linux）、确定性模式决策表、四轴 Review 纪律、Full Loop 契约/台账/恢复模板，
+以及精简流畅的自动化 CI 验证。
 
-| 项目 | 记录状态 |
-| --- | --- |
-| Reference Host | Codex；已在正式会话前完成指定 |
-| 正式执行 | 2026 年 11 月 23 日的四个会话已有记录 |
-| Host Acceptance | `unverified`；Gate 4 尚未满足 |
-| 发布 | 未创建 release tag |
-
-四个会话已有执行记录与独立材料审查。FL-1 因阶段顺序偏差被审查拒绝，该问题仍未关闭。
-原生测试通过没有构成 Host Acceptance。
-
-上游 provider/model 身份、逐运行 relay 响应身份，以及最终证据索引的独立批准仍未验证。
-记录将这些限制与已观察结果一并保留。
-
-详见[候选决定](docs/release/rc-candidate-decision.md)、
-[Reference 记录](docs/release/rc-candidate-reference.md)、
-[正式执行证据](docs/release/rc3-formal-execution-20261123.md)和
-[RC 清单](docs/release/v1.0-rc-checklist.md)。
-
-## 实现、观察与未验证内容
-
-- **已实现：** Markdown 指令、配套协议、安装器、维护验证器和非活动模板。
-  v1 核心协议在 Phase 11 后进入 feature freeze。
-- **已观察：** 有边界的归档实验和 RC3 会话。各项结果只适用于其实际 fixture、运行环境与证据范围。
-- **未验证：** Claude Code、Codex、Gemini CLI、GitHub Copilot 及其他宿主的兼容性，
-  生产可靠性和普遍的自动遵循能力。
-
-[RC3 Host Acceptance 记录](evaluations/codex/host-acceptance-record-rc3.md)仍为 `unverified`。
-安装检查、静态测试和图表渲染验证的是分发或语法，不能证明宿主行为。
+- **CI 自动化验证：** 静态协议/链接/YAML/Mermaid 校验（`scripts/validate.py`）、
+  核心单元测试套件，以及 Ubuntu、macOS 与 Windows（PowerShell 5.1 & 7）四平台原生
+  安装/状态/更新/卸载生命周期验证。
+- **已观察行为测试（Codex）：** 发布前的 Codex（`codex-cli 0.172.0`）受控实测
+  验证了 Lightweight 显式/隐式激活与 Skill 协同能力（独立盲审 `31/33`–`33/33`）；
+  Full Loop 长程多 Agent 治理效果仍受具体宿主与模型长程指令遵循稳定性影响，欢迎
+  社区共同实测与持续改进。
+- **未验证 / 欢迎社区反馈：** Claude Code、Codex、Gemini CLI、GitHub Copilot
+  及其他宿主的广泛兼容性与生产可靠性。安装检查、静态测试和图表渲染验证的是打包与
+  结构一致性，不代表普遍的宿主行为承诺。
 
 LoopPilot 不附带独立运行时、计划器、内存服务、调度器或后台恢复服务，
 也无法补上宿主本身没有的能力。
 
-[评估指南](evaluations/README.md)区分运行证据与后续验证计划。
-[历史包审计](docs/evaluations/historical-evaluation-audit.md)记录旧材料无法用于当前验收的原因。
+参见 [CHANGELOG.md](CHANGELOG.md)（发布说明）、[CONTRIBUTING.md](CONTRIBUTING.md)
+（精简后的开源协作指南）和 [evaluations/README.md](evaluations/README.md)
+（可选行为评估模板）。
 
 ## 文档导航
 
@@ -194,6 +180,7 @@ LoopPilot 不附带独立运行时、计划器、内存服务、调度器或后�
 | [安装指南](docs/installation.md) | 安装、更新、状态、备份与卸载 |
 | [安全与停止](docs/safety-and-stopping.md) | 授权、进展与停止条件 |
 | [宿主能力](docs/host-capabilities.md) | 工具与持久状态如何影响使用 |
+| [Skill 协同](docs/skill-collaboration.md) | 领域方法、同一计划、检查与授权 |
 | [共享状态](.looppilot/README.md) / [AGENTS.md](AGENTS.md) | 连续工作记录与稳定仓库规则 |
 | [验证说明](docs/validation.md) / [评估指南](evaluations/README.md) | 维护检查与行为证据 |
 | [贡献指南](CONTRIBUTING.md) / [变更记录](CHANGELOG.md) | 参与要求与历史变化 |

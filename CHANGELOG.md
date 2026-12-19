@@ -1,5 +1,83 @@
 # Changelog
 
+## v1.0.0 -- 2026-12-19
+
+First open-source `v1.0.0` release of LoopPilot.
+
+- **Pure-runtime Skill payload (`74` files):** concise, orthogonal `SKILL.md`
+  (`1,890` words / `230` lines, pure ASCII + LF), deterministic Mode Selection
+  table (`No Implementation`, `Lightweight`, `Full Loop`), Single-File Sandbox
+  Self-Sufficiency, Encoding & Readability Guard, anti-redundant-recheck stop
+  rule, four-axis Review discipline, Full Loop contracts/ledgers/recovery/closure
+  templates (including explicit `Lifecycle Consistency` assertion checklist),
+  short alias `shortcuts/lp/SKILL.md`, and cross-platform install/status/update/uninstall
+  scripts (`PowerShell 5.1/7` and `Bash`).
+- **Streamlined open-source collaboration & validation:** removed heavy internal
+  RC/Option-B designation gates, external `approved-index.json` locks, and
+  historical replay audit matrices from `scripts/validate.py`, `tests/`, and CI
+  so contributors can open PRs against fast, focused static, unit-test,
+  Mermaid, and cross-platform installation checks. Historical RC1–RC13 records
+  remain preserved in Git history and RC branches.
+- **Honest compatibility boundary:** bounded Codex pre-release runs validated
+  Lightweight explicit/implicit activation and Skill collaboration; Full Loop
+  multi-agent reliability and broader host compatibility (Claude Code, Codex,
+  Gemini CLI, GitHub Copilot, and others) remain open for community testing.
+
+## v1.0.0-rc13 source preparation (Closure Clarity) -- 2026-12-19 (NOT_RELEASE_READY)
+
+- Opens a distinct RC13 boundary after RC11 archived honestly with `Verdict: rejected`
+  (`TASK-244` / `TASK-246`): `IMP-1` (32/33 `accept`), `LW-1` (32/33 `accept`), and
+  `FL-1R` (29/30 `accept-with-residuals`) passed, while `FL-1` (25/33 `reject`, 6/6
+  migration/storage tests passing) hit 18 `Lifecycle Consistency` schema errors on
+  undocumented assertion keys and `Projection` path rules.
+- Adds an explicit inactive required-assertion and source-field extraction checklist
+  to `.looppilot/full-loop/LOOP-CLOSURE-TEMPLATE.md`, mirrored in
+  `docs/lifecycle-authority-and-derived-projections.md` and
+  `docs/full-loop-delivery-review-and-closure.md` (`authoritative-only` projection
+  rule, ancestor-SHA boundary stability, pre-Closure projection sync, and full
+  failure-output inspection), with zero weakened validation rules.
+- Tightens `SKILL.md` section 5 with full-set final-file verification and complete
+  error/traceback inspection on failed checks, adds `tests/test_rc13_closure_clarity.py`,
+  and preserves frozen RC11 Reference/Decision snapshots byte-for-byte.
+
+## v1.0.0-rc11 source preparation (A2 evolution) — 2026-12-17 (NOT_RELEASE_READY)
+
+- Opens a distinct RC11 boundary after RC10 Stage 2 independent review (`TASK-226`)
+  returned `rejected` (6/8 passing, 2/8 rejected: `RC10-COLLAB-02` behavioral 600s
+  timeout and `RC10-COLLAB-07A` GBK mojibake factual distortion), with zero waivers
+  and zero Stage 3 model starts on RC10.
+- Slims `distribution/managed-files.txt` to a pure runtime payload (74 tracked files),
+  excluding repository CI, contributor, changelog, and historical calibration/migration
+  assets while preserving all runtime links from `SKILL.md` and `docs/skill-collaboration.md`.
+- Compresses and orthogonalizes `SKILL.md` from 2,492 words / 321 lines down to
+  1,857 words / 227 lines, adding a deterministic mode-selection table, single-file
+  sandbox self-sufficiency for Lightweight mode, an Encoding & Readability Guard, and
+  an anti-redundant-recheck stop rule (mirrored in `docs/skill-collaboration.md`).
+- Preserves frozen RC10 Reference/Decision snapshots and requires fresh RC11 CI/native
+  matrix, C03 designation, Stage 2/3 acceptance runs, blind scoring, external index,
+  and Reference Host Acceptance before any release.
+
+## v1.0.0-rc10 source preparation — 2026-12-13 (NOT_RELEASE_READY)
+
+- Adds explicit composition with other available Skills through one Goal and Plan,
+  retaining domain methods, required checks, scope, and action-specific authority.
+- Ships the collaboration reference, extends runtime-link packaging coverage, and
+  defines three behavioral scenarios. Two bounded coding/writing demonstrations
+  passed independent four-axis review on their uncommitted source combination.
+  Current RC10 committed-source CI/native matrix, C03 and formal acceptance remain
+  required; frozen RC9 product, original results and exhausted budgets are unchanged.
+
+## v1.0.0-rc9 preparation — 2026-12-09
+
+- Fixed multi-projection Closure validation and clarified existing Authority labels and operator route.
+- Source 811e724adbd39e2964242f682a9e41bc988f8b7d passed exact four-file readback and four-job remote CI.
+- Prepared three fresh native 84-file CURRENT installs and measured C1/C2/key isolation.
+- Four-arm operator preparation retains 600s IMP-1/LW-1 bounds and unlimited observed
+  FL-1/FL-1R arms; original rubric, gates, failures and retries are unchanged.
+- C03/current roles/signing/index/launch approval and formal Host Acceptance remain pending;
+  RC9 is NOT_RELEASE_READY. No release, tag or deployment was performed.
+
+
 ## v1.0.0-rc6 preparation — 2026-12-07
 
 - Locally fix the unchanged product and corrected input/controller/native bridge

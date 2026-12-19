@@ -298,12 +298,23 @@ class DistributionLifecycleTests(DistributionFixture):
         )
         return source_v1, source_v2
 
-    def test_official_manifest_includes_validator_workflow(self) -> None:
-        entries = set(_official_manifest_entries())
+    def test_official_manifest_excludes_development_and_history_assets(self) -> None:
+        payload = set(_expand_official_manifest())
 
-        workflow = ".github/workflows/validate.yml"
-        self.assertIn(workflow, entries)
-        self.assertTrue((ROOT / workflow).is_file())
+        repo_only = (
+            ".github/workflows/validate.yml",
+            "CHANGELOG.md",
+            "CONTRIBUTING.md",
+            "docs/design-rationale.md",
+            "docs/final-protocol-calibration.md",
+            "docs/full-loop-migration-plan.md",
+            "evaluations/README.md",
+            "requirements-dev.txt",
+        )
+        for path in repo_only:
+            with self.subTest(path=path):
+                self.assertTrue((ROOT / path).is_file())
+                self.assertNotIn(path, payload)
 
     def test_official_manifest_excludes_acceptance_corpus(self) -> None:
         """The installed payload must not carry the acceptance corpus.
@@ -332,13 +343,15 @@ class DistributionLifecycleTests(DistributionFixture):
         payload = _expand_official_manifest()
         self.assertIn("SKILL.md", payload)
 
-        references = _relative_markdown_links("SKILL.md")
-        self.assertTrue(references)
-
-        unresolved = [target for target in references if target not in payload]
-        self.assertEqual(
-            unresolved, [], f"SKILL.md references outside the payload: {unresolved}"
-        )
+        for document in ("SKILL.md", "docs/skill-collaboration.md"):
+            with self.subTest(document=document):
+                self.assertIn(document, payload)
+                references = _relative_markdown_links(document)
+                self.assertTrue(references)
+                unresolved = [target for target in references if target not in payload]
+                self.assertEqual(
+                    unresolved, [], f"{document} references outside the payload: {unresolved}"
+                )
 
     def test_fresh_reinstall_upgrade_and_uninstall_preserve_user_content(self) -> None:
         source_v1, source_v2 = self._sources()

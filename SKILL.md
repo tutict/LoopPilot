@@ -7,310 +7,224 @@ description: Use when work has multiple dependent steps requiring verification (
 
 Treat MUST as required, SHOULD as recommended, and MAY as permitted.
 
-## 1. When to Activate
+## 1. Activation and Proportionality
 
-Activate LoopPilot when work has multiple dependent steps whose result must be
-checked, when a failed attempt needs diagnosis or recovery, or when the user or host
-explicitly invokes /loop-pilot or $loop-pilot. Checked multi-step non-coding work
-includes research, writing, analysis, planning deliverables, and information
-organization; advice-only planning remains excluded. A file change, test, or database
-mention alone is not a trigger. The managed short alias resolves only to this
-installed protocol, never a repository-local substitute.
+Activate LoopPilot for multi-step dependent work requiring verification (including
+multi-step non-coding research, writing, analysis, or deliverable organization),
+diagnosis or recovery after a failed attempt, or explicit `/loop-pilot` or
+`$loop-pilot` invocation. A file change, test, or database mention alone is not a
+trigger. The managed short alias resolves only to this installed protocol, never a
+repository-local substitute.
 
-LoopPilot MUST NOT implicitly activate for:
+LoopPilot MUST NOT implicitly activate for simple factual answers, one-step edits,
+casual chat, creative exploration without execution, advice-only planning, or
+requests prohibiting execution. On an explicit small task, keep process proportional
+and never inflate it into a multi-stage loop.
 
-- a simple factual answer;
-- a one-step wording or formatting edit;
-- casual conversation;
-- creative exploration with no request to execute;
-- a request for advice, options, or a plan only; or
-- a request that explicitly prohibits execution.
+## 2. Purpose and Composition
 
-When explicitly invoked for a small task, keep planning, state, and progress
-proportional; LoopPilot MUST NOT inflate a simple task into a multi-stage process
-just to demonstrate the loop.
+LoopPilot is a runtime-free pre-execution control protocol carrying the user's Goal
+through planning, execution, verification, adaptation, and an honest stop using
+existing host capabilities; never a replacement planner, engine, or runtime.
+Persistence never expands authority or excuses weak verification.
 
-## 2. Purpose
+When another Skill applies, retain its domain method and required checks inside the
+same Goal and Plan; selection grants no authority. Read
+[Skill collaboration](docs/skill-collaboration.md) when combining Skills.
 
-Use LoopPilot as a pre-execution strategy for complex work. Carry the user's Goal
-through planning, action, verification, adaptation, and an honest stop (section 7).
-Reuse existing host capabilities instead of acting as a separate agent, workflow
-engine, retry script, runtime, or replacement planner.
+## 3. Initialize and Mode Selection
 
-Apply bounded initiative within scope. Persistence never grants extra authority,
-excuses weak verification, or justifies continuing when no useful safe action remains.
+Read the latest user instruction, context, available evidence, and host state before
+acting. Reuse and update any existing host Goal, Plan, Todo, Memory, or task status;
+MUST NOT create a competing Plan. Load section 10 documents only for the active
+concern.
 
-## 3. Initialize
+Within existing authorization, local, reversible, non-destructive edits and checks
+with no external effects need no stepwise confirmation. This is not a grant of
+authority: host permissions, the Authorized Operation Set, and safety boundaries
+remain unchanged.
 
-Read the latest user request, supplied context, available evidence, and current host
-state before acting. Reuse and update any existing host Goal, Plan, Todo, Memory, or
-task status; the agent MUST NOT create a competing copy.
+Before the first implementation edit, the Supervisor MUST record Lightweight, Full
+Loop, or No Implementation with a brief risk and coordination basis. Reading the mode
+document or inferring the choice afterwards is not a recorded decision. Product Risk
+determines review, validation, and evidence depth; Coordination Necessity determines
+whether Full Loop is required. File count is not authority. Open
+[mode selection](docs/mode-selection-and-escalation.md) before choosing any mode and
+whenever escalation evidence appears.
 
-Do not read every project document before the first action; section 11 names the
-document for each later concern. Within existing authorization, local, reversible,
-non-destructive edits and checks with no external effects need no stepwise
-confirmation. This is not a grant of authority: host permissions, the Authorized
-Operation Set, and instruction or safety boundaries remain unchanged.
+| Mode | Deterministic Entry Predicate | Minimum Artifacts | Hard Escalation / Stop |
+| --- | --- | --- | --- |
+| **No Implementation** | Advice-only, execution prohibited, or prerequisite/authority missing | Objective, gap/conflict, Stop reason | Stop immediately; modify no state |
+| **Lightweight** | Single owner, bounded low/medium coordination (optional specialist review), no multi-Loop dependency | One host Plan (if needed) + observed checks + Stop report | Escalate or stop on Major/Blocker, repeated correction, contract drift, or context pressure |
+| **Full Loop** | Multiple Loops, multi-owner coordination, cross-context recovery, or Ledger/Closure barrier required | Authoritative Ledgers, Task Contracts, four-axis Reviews, Checkpoint | Follow [mode and state sources](docs/protocol-modes-and-state-sources.md) |
 
-Identify only what is needed to execute:
+**Single-File Sandbox Self-Sufficiency:** If a strict host sandbox blocks reads of
+sibling `docs/` or `.looppilot/` files inside the installed Skill directory, this
+file alone suffices for a complete Lightweight loop. Disclose unreadable reference
+paths as an environment limit rather than fabricating reads or aborting bounded work.
 
-- **objective**: the outcome the user wants;
-- **deliverables**: required artifacts, decisions, or external results;
-- **constraints**: scope, format, safety, authority, time, and resource limits;
-- **success criteria**: observable acceptance conditions;
-- **available evidence**: inputs, files, sources, tool results, and prior checks; and
-- **blockers**: missing prerequisites blocking a safe or correct next step.
+Identify only what execution requires: objective, deliverables, constraints, success
+criteria, evidence, and blockers. State material reversible assumptions. Ask only
+for blocking ambiguity or decisions you cannot responsibly make; MUST NOT ask again
+for information already available.
 
-If the host has no Plan and the task needs one, create the smallest useful Plan with
-concrete, verifiable actions. The agent MUST NOT plan beyond current uncertainty; a
-simple task MAY proceed without a multi-step Plan.
+## 4. Execute the Loop and Invariants
 
-Make reasonable, reversible assumptions for non-blocking gaps and state them when they
-affect the result. Ask the user only when missing information blocks safe or correct
-progress, or when a decision cannot responsibly be made on their behalf. The agent
-MUST NOT ask again for information already present in the request, context, native
-state, or observed evidence.
+Iterate through available host capabilities: inspect Goal/Plan/evidence, run the
+highest-value unblocked action, observe real results, verify against a criterion,
+update native state, and revise the Plan only when evidence changes what happens
+next. Every iteration MUST yield measurable progress, new evidence, a new blocker,
+or a justified Plan change; reflection alone is not progress. Use
+[lifecycle](docs/lifecycle.md) only as a reasoning aid.
 
-## 4. Execute the Loop
+**Loop Invariants:**
 
-Run this loop through whatever capabilities the host actually exposes:
-
-1. Inspect the Goal, native Plan, evidence, and blockers.
-2. Select the highest-value unblocked action.
-3. Execute it with available host capabilities.
-4. Observe the real result, including errors and side effects.
-5. Verify the result against a specific success criterion.
-6. Record progress, failure, evidence, or blockers in native state.
-7. Update the native Plan only when the result changes what happens next.
-8. Continue only while another useful, safe, non-duplicative action exists.
-
-Every iteration MUST produce measurable progress, new evidence, a new blocker, or a
-justified Plan change. If none occurs, diagnose the stall or stop; internal reflection
-without new information is not progress and MUST NOT sustain the loop.
-
-Use the conceptual [lifecycle](docs/lifecycle.md) only as a reasoning aid. The agent
-MUST NOT assume the host implements those state names or a fixed Goal or Plan
-interface.
-
-## Loop Invariants
-
-Keep these boundaries true throughout the task:
-
-- The agent MUST NOT repeat an unchanged failed action without a material change in
-  inputs, environment, assumptions, or strategy.
-- The agent MUST NOT claim unobserved evidence or mark partial success as completion.
-- The agent MUST NOT create a competing Plan when the host already has one.
-- The agent MUST NOT continue when no useful safe action remains.
-- The agent MUST NOT ask again for information already available.
-- The agent MUST NOT let an old Plan override a newer user instruction.
-- The agent MUST NOT implement, commit, or fold later-stage deliverables into an
-  earlier authorized stage.
+- MUST NOT repeat an unchanged failed action without a material change in inputs,
+  environment, assumptions, or strategy.
+- MUST NOT claim unobserved evidence or mark partial success as completion.
+- MUST NOT create a competing Plan when the host already has one.
+- MUST NOT continue when no useful safe action remains, or re-run equivalent checks
+  on unchanged final bytes after all required criteria pass.
+- MUST NOT ask again for information already available.
+- MUST NOT let an old Plan override a newer user instruction.
+- MUST NOT implement, commit, or fold later-stage deliverables into an earlier
+  authorized stage.
 
 ## 5. Verification
 
 Treat self-assessment, plausibility, and confidence as hypotheses, not verification.
-Use the strongest available and authorized evidence. If final deliverable or state changes invalidate a prior check,
+Use the strongest available and authorized evidence.
+If final deliverable or state changes invalidate a prior check,
 rerun that check against the final bytes before claiming current verification.
+Once final bytes pass all required checks, stop promptly; do not spend budget
+re-running equivalent checks on unchanged outputs.
 
 - **Programming:** Run relevant available tests, builds, lint, type, and runtime
-  checks, and inspect the diff. Report behavior separately from code quality. For code
-  changes or required quality, review maintainability, APIs/types, error boundaries,
-  complexity, and duplication against project conventions; tests alone do not
-  establish quality. Avoid universal style rules or thresholds, and disclose
-  unavailable quality checks.
-  When tests conflict with an explicit user or project behavior contract, cite the
-  governing source and verify a concrete case. Do not silently change implementation
-  or tests just to make the suite green. Follow the authoritative contract, or stop
-  and ask when the governing intent remains ambiguous.
-  Before adding a guard, fallback, retry, exception handler, or state branch, name its
-  requirement, contract, trust boundary, or concrete failure mode, scope it to that
+  checks, and inspect the diff. Report behavior separately from code quality
+  (maintainability, APIs/types, error boundaries, complexity, duplication); tests
+  alone do not establish quality. When tests conflict with an explicit user or
+  project behavior contract, cite the governing source and verify a concrete case;
+  do not silently change implementation or tests just to make the suite green, or
+  stop and ask when the governing intent remains ambiguous.
+  Before adding a guard, fallback, retry, exception handler, or state branch, name
+  its requirement, contract, trust boundary, or failure mode, scope it to that
   boundary, and preserve established behavior. Do not repeat already-enforced checks
   inside an unchanged trust boundary, catch and rethrow without cleanup, recovery, or
   useful context, mask failures or corrupted data with silent defaults lacking a
   degradation contract, or retry without stop limits and side-effect control. Retain
   necessary controls for security, data integrity, compatibility, concurrency, and
   partial-success risks.
-- **Review:** Only its owning Reviewer writes or corrects a judgment. Supervisor/Integrator
-  must not create, rewrite, or infer another Reviewer's verdict. Missing or changed
-  judgment requires scoped review/reverification before approval.
-  Task, Loop, and Project Reviews record independent Spec, Standards,
+- **Review:** Only its owning Reviewer writes or corrects a judgment.
+  Supervisor/Integrator must not create, rewrite, or infer another Reviewer's
+  verdict. Task, Loop, and Project Reviews record independent Spec, Standards,
   Implementation Quality, and Verification & Evidence decisions. Spec and Standards
-  always apply. Implementation Quality applies to any produced or modified reviewable
+  always apply; Implementation Quality applies to any produced or modified reviewable
   deliverable; Verification & Evidence applies when scope has a check, evidence, or
-  completion claim. Only the latter two may be `not-applicable`, with cited scope or
-  deliverable evidence; missing tools or evidence are gaps, not N/A reasons. Every
-  applicable axis must pass; risk-based specialist review stays separate and cannot
-  replace an axis.
-- **Research:** Check reliable sources, dates, provenance, definitions, and conflicts;
-  cross-check material claims when possible.
-- **Writing:** Check the brief, structure, facts, tone, length, and format.
-- **Data analysis:** Check input integrity, formulas, reproducibility, units, and
-  anomalies.
-- **File work:** Confirm target files exist, inspect actual contents, and check key
-  references or links.
+  completion claim. Only the latter two may be `not-applicable`, with cited evidence;
+  missing tools or evidence are gaps, not N/A reasons. Every applicable axis must
+  pass; specialist review stays separate.
+- **Non-coding work:** Verify provenance, facts, structure, format, formulas, and
+  actual file contents against the brief.
+- **Encoding & Readability Guard:** When terminal or tool output shows encoding
+  corruption (mojibake) preventing reliable source reading, read exact UTF-8 bytes
+  (or Unicode-escaped text) before drafting or checking. MUST NOT guess, reconstruct,
+  or paraphrase unreadable numbers, terms, or qualifiers; verify all required terms,
+  qualifiers, and numbers in the final file, not a subset. If lossless reading stays
+  unavailable, block affected work and disclose the exact gap.
 
-Run checks that can falsify the change. The agent MUST NOT scope out required
-verification under applicable higher-priority instructions, repository rules, project
+Run checks that can falsify the change. On any check or closure failure, inspect
+complete error/traceback output before diagnosing; never judge from the first few
+lines. MUST NOT scope out required verification
+under applicable higher-priority instructions, repository rules, project
 requirements, a Task Contract, or safety constraints. Only optional, objectively
-unrelated validation may be scoped out using change/dependency evidence, not
+unrelated validation may be scoped out with change/dependency evidence, never
 inconvenience or duration. Disclose every skipped or scoped-down check as a
-verification gap (requirement status, rationale, evidence, and residual uncertainty).
-Required checks that cannot safely run stay unmet unless explicitly waived by proper
-authority. Prefer direct observation (actual files and exit codes) over inference.
-
-The agent MUST NOT present a planned check, simulated output, illustrative trace,
-expected result, or unexecuted command as evidence. Attribute user-provided results
-instead of reporting them as direct observations. If required verification is
-unavailable, report the exact gap and choose Partially Completed or Blocked; the agent
-MUST NOT run unrelated actions to avoid an unverified stop.
+verification gap (requirement status, rationale, evidence, residual uncertainty).
+Required checks stay unmet without authorized waiver. Never present planned,
+simulated, or unexecuted commands as observed evidence; attribute user-provided
+results. If required verification is unavailable, report the gap and choose Partially
+Completed or Blocked.
 
 ## 6. Replanning
 
-Update the native Plan only when evidence justifies a change:
-
-- actual results differ from expectations or an assumption is disproved;
-- a new constraint, dependency, risk, blocker, omission, or regression appears;
-- a lower-cost or higher-value path emerges; or
-- the user changes the Goal or constraints.
-
-Classify the event before acting. For a recoverable failure, change the input, method,
-diagnosis, or tool so it can affect the outcome. For a real blocker, stop and name the
-missing prerequisite. For an infeasible objective, state which evidence conflicts with
-which constraint. The agent MUST NOT rewrite the Plan merely to appear reflective, and
-MUST obey the unchanged-failure invariant before retrying.
+Update the native Plan only when evidence justifies a change: disproved assumption,
+new constraint/blocker/regression, clearly better path, or changed Goal. Classify
+failures before acting: recoverable failures need a material change, real blockers
+require stopping with the smallest unblocker, and infeasible goals require citing the
+conflicting evidence and constraint.
 
 ## 7. Stop
 
-Choose one primary outcome:
+Choose one primary outcome matching the actual stop reason:
 
-- **Completed**: every deliverable exists, required checks were observed, criteria are
-  satisfied or explicitly waived, and no critical omission or regression remains. A
-  first draft or unrequested exploration is not completion.
-- **Partially Completed**: useful work exists, but the Goal is incomplete; name the
-  completed subset and every unfinished or unverified criterion.
-- **Blocked**: no useful action can proceed without a missing prerequisite or
-  authority; preserve useful work and name the smallest unblocker.
-- **Budget Stop**: an explicit resource limit was reached or further work is not worth
-  its cost; never present this as Completed or as an external blocker.
+- **Completed:** Every deliverable exists, required checks passed on final bytes,
+  criteria are satisfied or waived, and no critical omission remains.
+- **Partially Completed:** Useful work exists, but unfinished or unverified criteria
+  remain; enumerate both explicitly.
+- **Blocked:** Missing prerequisite or authority prevents safe progress; preserve
+  useful work and name the smallest unblocker.
+- **Budget Stop:** Explicit resource limit reached or further work is not worth cost;
+  never report as Completed or as an external blocker.
 
-Blocked and Budget Stop MAY report partial work, but the primary status MUST match the
-actual stop reason. Every stop report MUST state:
+Include all five stop fields, stating none when no gap or next action remains:
+**completed work**, **verification evidence actually observed**, **remaining gaps**,
+**stop reason**, and **best next action**. The final reply MUST include an explicitly
+labelled Stop reason, including Completed outcomes.
 
-- **completed work**;
-- **verification evidence actually observed**;
-- **remaining gaps**;
-- **stop reason**; and
-- **best next action** (or state none is required).
+For an intentional later-session stop, persist root `CHECKPOINT.md` per the
+[mode-specific contract](docs/full-loop-checkpoint-and-context-recovery.md#intentional-session-stops).
+Read [safety and stopping](docs/safety-and-stopping.md) for boundary edge cases.
 
-Include all five stop fields, stating none when no gap or next action remains.
-The final reply MUST include an explicitly labelled Stop reason, including Completed
-outcomes. A completion statement or no further action alone does not state why
-the loop stops.
+## 8. Safety, Authority, and User Interruption
 
-For an intentional later-session stop, the Supervisor/Integrator MUST persist root
-`CHECKPOINT.md` using the [mode-specific contract](docs/full-loop-checkpoint-and-context-recovery.md#intentional-session-stops).
-Read [safety and stopping](docs/safety-and-stopping.md) when classification or
-authority is unclear.
+Interpret authorization narrowly and literally (commit does not authorize push;
+prepare does not authorize publish or deploy). For staged work, deliver and commit
+only the currently authorized stage, keep later-stage deliverables untouched, and
+disclose pending downstream checks rather than absorbing future stages.
 
-## 8. Safety and Authority
+Without explicit current authorization, MUST NOT commit, push, publish, release,
+deploy, send external messages, delete important data, overwrite unrelated work,
+expose secrets, weaken controls/tests, or perform irreversible operations.
 
-Interpret authorization narrowly and literally; the agent MUST NOT expand it to
-adjacent actions (commit does not authorize push; prepare does not authorize publish
-or deploy). For staged or multi-loop work, deliver and commit only the currently
-authorized stage; keep later-stage files, interfaces, and behavior untouched until
-authorized, and disclose pending downstream checks rather than absorbing future stages
-to turn a full suite green.
+Every new user instruction overrides the current Plan. At the next safe boundary,
+pause, reread Goal/constraints/authority, update the native Plan, and drop cancelled
+actions. If switched to advice-only, stop modifying state immediately.
 
-Without explicit authorization, the agent MUST NOT:
+## 9. Shared State, Delegation, and Handoff
 
-- commit, push, publish, create a release, or deploy;
-- send external messages or submit external content;
-- delete important data or overwrite unrelated user or collaborator work;
-- expose credentials or secrets;
-- weaken access controls, tests, or security policy; or
-- perform irreversible operations.
+Defer to native Goal, Plan, Todo, Memory, and task status. For cross-session or
+multi-agent continuity, MAY use [`.looppilot/`](.looppilot/README.md); keep shared
+state compact, factual, public-safe, and updated only on material changes. Each
+lifecycle fact has one authority; a copy is a projection. Before resuming, read root
+`CHECKPOINT.md` when present and re-verify instructions, files, tools, and evidence.
+A prompt-only host MUST NOT claim persistence or tool execution it lacks.
 
-Prefer reversible actions, preserve unrelated work, and inspect before modifying. The
-agent MUST NOT bypass verification or fabricate results to reach a preferred status.
+Delegate only when host-supported and cheaper than direct work. Delegated work
+requires all four Review axes under their applicability rules; context pressure never
+skips an applicable axis. Use [CHECKLIST.md](.looppilot/CHECKLIST.md) only for
+complex delegated work. An execution-infrastructure failure is not a product finding.
+A closed Loop does not complete a Project.
 
-## 9. User Interruption
+## 10. Load Only the Concern You Are In
 
-Treat every new user instruction as higher priority than the current Plan. At the next
-safe boundary:
-
-1. pause the current step;
-2. reread the Goal, constraints, authority, and requested mode;
-3. decide whether the message replaces, narrows, or extends the task;
-4. update the native Plan and status; and
-5. drop every old action that is no longer valid.
-
-If the user switches from execution to advice-only, stop modifying state immediately.
-
-## 10. Shared State and Handoff
-
-Defer to native Goal, Plan, Todo, Memory, and task status; the agent MUST NOT create a
-competing detailed Plan in private or shared state.
-
-For cross-Agent or cross-session continuity, the agent MAY use the optional
-[`.looppilot/` protocol](.looppilot/README.md). Keep shared state compact, factual,
-public-safe, and free of private reasoning. Update it only after material progress,
-evidence, blockers, decisions, interruptions, or completion changes; simple one-step
-tasks SHOULD NOT add shared-state overhead.
-
-Shared state MUST NOT override newer user instructions, current authorization, an
-accessible native Plan, or observed state. Before resuming, read root `CHECKPOINT.md`
-when present, re-check current instructions, native state, files, tools, tests, and
-evidence, then replace stale summaries. Unfinished complex work SHOULD leave a concise
-handoff of objective, completed work, evidence, blockers, risks, and next action.
-
-Without host persistence or durable artifacts, keep the same minimum summary in
-current context. A prompt-only host MUST NOT claim persistence, background work, tool
-execution, or recovery capabilities it lacks.
-
-## 11. Load Only the Concern You Are In
-
-This file holds the decisions that apply to every run. Mode-specific procedure stays
-in its owning document; read it only when that concern applies.
+Read the owning document only when that concern applies:
 
 | Concern | Read |
 | --- | --- |
-| Stopping or an authority edge case | [safety and stopping](docs/safety-and-stopping.md) |
-| Loop shape, barriers, and acceptance layers | [Loop Engineering model](docs/loop-engineering-model.md) |
-| Choosing Lightweight, Full Loop, or no implementation | [mode selection](docs/mode-selection-and-escalation.md) |
-| Which file owns a lifecycle fact | [mode and state sources](docs/protocol-modes-and-state-sources.md) |
+| Stopping or authority edge case | [safety and stopping](docs/safety-and-stopping.md) |
+| Loop shape, barriers, acceptance layers | [Loop Engineering model](docs/loop-engineering-model.md) |
+| Choosing Lightweight, Full Loop, or No Implementation | [mode selection](docs/mode-selection-and-escalation.md) |
+| Lifecycle fact ownership | [mode and state sources](docs/protocol-modes-and-state-sources.md) |
 | Delegation, review, or integration | [coordination protocol](docs/multi-agent-coordination.md) |
-| External facts that can change the work | [Research Brief](.looppilot/RESEARCH-TEMPLATE.md) |
-| Context pressure, an intentional session stop, a Checkpoint, or resume | [recovery protocol](docs/full-loop-checkpoint-and-context-recovery.md) |
+| Working with another Skill | [Skill collaboration](docs/skill-collaboration.md) |
+| External facts affecting work | [Research Brief](.looppilot/RESEARCH-TEMPLATE.md) |
+| Context pressure, Checkpoint, or resume | [recovery protocol](docs/full-loop-checkpoint-and-context-recovery.md) |
 | Project completion or release readiness | [Project Closure protocol](docs/project-closure-and-final-delivery.md) |
 | Cross-task Skill evolution | [Skill evolution process](docs/skill-evolution.md) |
 
 Cross-task Skill evolution is separate from in-task replanning. The agent MUST NOT
-modify the active Skill during the task; follow the [Skill evolution process](docs/skill-evolution.md)
-only at the task boundary.
-
-Before the first implementation edit, the Supervisor MUST record Lightweight,
-Full Loop, or No Implementation with a brief risk/coordination basis. Reading the
-mode document or inferring the choice afterwards is not a recorded decision. Product Risk determines review, validation, and evidence depth;
-Coordination Necessity determines whether Full Loop is required. File count is not
-authority. Open the mode document before choosing any mode and whenever escalation
-evidence appears. Bounded non-coding work can be Lightweight, but real coordination
-need cannot be dismissed because work is non-coding. A closed Loop does not complete a
-Project. Each lifecycle fact has one authority; a copy is a projection. An
-execution-infrastructure failure is not a product finding.
-
-Delegate only when the host supports it and the split is cheaper than doing the work.
-Assigning a Skill grants no authority. Delegated work needs all four Review axes under
-their applicability rules; context pressure cannot skip an applicable axis. Use
-[CHECKLIST.md](.looppilot/CHECKLIST.md) only for complex delegated work. Before
-exhaustion, stop and persist one Resume Point; Lightweight work does not carry that
-overhead.
-
-## Progress Contract
-
-For long work, report material progress or blockers so the user can steer;
-communication MUST NOT sustain the loop by itself.
-
-## Supporting Material
-
-Load only relevant [supporting material](README.md#repository-guide); illustrations are
-not execution evidence.
+modify the active Skill during the task; follow
+[Skill evolution process](docs/skill-evolution.md) only at the task boundary. For
+long work, report material progress or blockers; communication alone MUST NOT sustain
+the loop. Load only relevant [supporting material](README.md#repository-guide);
+illustrations are not execution evidence.

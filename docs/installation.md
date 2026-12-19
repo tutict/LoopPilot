@@ -20,12 +20,11 @@ The current repository separates distribution concerns from protocol content:
 | `distribution/loop-pilot.sh` | Shared Bash implementation |
 | `SKILL.md`, `AGENTS.md`, `docs/`, `.looppilot/` | Protocol instructions and supporting material |
 | `examples/`, `evaluations/`, `scripts/`, `tests/` | Supporting examples, evidence, maintenance tools, and tests |
-| `.github/workflows/validate.yml` | Workflow definition required by the existing repository validator |
+| `.github/workflows/validate.yml`, `CHANGELOG.md`, `CONTRIBUTING.md` | Repository-only CI, release history, and contributor guides (excluded from runtime install) |
 
-The local `.git/`, `.claude/`, `.codex/`, `.tmp/`, caches, and other files not
-named by `distribution/managed-files.txt` are not part of the installed payload.
-The only managed `.github/` file is `.github/workflows/validate.yml`; other
-`.github/` material remains repository-only unless the manifest names it. In a Git
+The local `.git/`, `.claude/`, `.codex/`, `.tmp/`, `.github/`, caches, repository
+release/contributor/calibration history files, and other paths not named by
+`distribution/managed-files.txt` are not part of the installed runtime payload. In a Git
 release, a manifest directory expands only inside the validated export of the
 pinned Git commit. Working-tree payload files are not copied. Explicit archive
 mode separately snapshots its declared manifest and requires a caller-supplied
@@ -43,11 +42,8 @@ the supporting documents:
 |-- AGENTS.md
 |-- README.md
 |-- README.zh-CN.md
-|-- CHANGELOG.md
-|-- CONTRIBUTING.md
 |-- LICENSE
 |-- INSTALLATION-VALIDATION.md
-|-- .github/workflows/validate.yml
 |-- .looppilot/
 |-- agents/
 |-- distribution/
@@ -86,18 +82,13 @@ Missing manifest sources stop installation before destination writes begin.
 - `distribution/commit.txt` is publisher metadata used only in explicit archive
   mode; it is not verified Git identity. Release mode never falls back to it. A
   conflicting marker in a pinned Git export is rejected.
-- `requirements-dev.txt`, `scripts/`, and `tests/` are development/maintenance-only
-  and are not installed by the official managed manifest. `evaluations/`,
-  `docs/release/`, `docs/evaluations/`, and `docs/cross-host-acceptance.md` are also
-  excluded from that payload; repository presence is not installation authority.
-- `.github/workflows/validate.yml` is included because the existing repository
-  validator requires it. Its presence in an installation does not install or run
-  GitHub Actions.
-- `examples/` is managed illustrative material, not observed acceptance evidence.
-  `evaluations/` stores evaluation preparation/history separately and is not shipped.
-  A temporary source export may contain tracked development/evaluation files; only
-  manifest-selected files enter the installed payload. Generated installation receipts
-  are separate from committed source files and do not establish Host Acceptance.
+- `requirements-dev.txt`, `scripts/`, `tests/`, `.github/`, `CHANGELOG.md`,
+  `CONTRIBUTING.md`, `evaluations/`, and repository maintenance docs are
+  development assets and are excluded from the pure runtime managed payload;
+  repository presence is not installation authority.
+- `examples/` is managed illustrative material, not observed behavioral proof.
+  Generated installation receipts are separate from committed source files and
+  do not establish universal host compatibility.
 
 ### Generated files
 
@@ -341,13 +332,10 @@ Accordingly, Distribution-001 makes no supported-host compatibility claim.
 ### Unverified hosts
 
 Claude Code and Codex have destination auto-detection because their skills
-directories are present in the current repository's host preparation material.
-Their behavioral compatibility remains unverified. Gemini CLI, GitHub Copilot, and
-all other hosts also remain unverified and require an explicit destination unless
-one of the documented directory conventions applies.
-
-See [Cross-Host Acceptance](cross-host-acceptance.md) for the separate evidence
-requirements. Installation success must not be reported as Host Acceptance.
+directories follow documented conventions. Gemini CLI, GitHub Copilot, and
+other hosts require an explicit destination unless a documented convention
+applies. Installation success verifies packaging only, not universal host
+behavior.
 
 ## Validation
 

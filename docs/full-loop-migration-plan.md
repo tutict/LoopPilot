@@ -90,7 +90,7 @@ The Baseline, Lightweight, and Full Loop arm heads are observed. The Full Loop a
 is blocked and not delivered. The dynamic holdout remains partially unverified, and
 the inspected control archive retains pre-registration and incidents rather than a
 final comparative score report. See
-[Final-Assignment evidence](final-assignment-behavioral-evidence.md).
+historical calibration records preserved in Git history.
 
 ## Phase 9: Second Evidence-Backed Protocol Calibration
 
@@ -130,7 +130,7 @@ correctness fixes are in scope.
 
 **Status: procedure defined; every host combination remains unverified.**
 
-The [acceptance procedure](cross-host-acceptance.md) defines per-host verdicts,
+The [evaluation guide](../evaluations/README.md) defines optional per-host evaluation templates,
 evidence requirements, the Host Acceptance Record, and the Release Candidate
 checklist inside the feature freeze. No observed accepted Host Acceptance Record
 exists yet, so no host verdict has changed and the Release Candidate is not
