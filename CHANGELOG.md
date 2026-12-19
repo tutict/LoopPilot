@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.0.0-rc13 source preparation (Closure Clarity) -- 2026-12-19 (NOT_RELEASE_READY)
+
+- Opens a distinct RC13 boundary after RC11 archived honestly with `Verdict: rejected`
+  (`TASK-244` / `TASK-246`): `IMP-1` (32/33 `accept`), `LW-1` (32/33 `accept`), and
+  `FL-1R` (29/30 `accept-with-residuals`) passed, while `FL-1` (25/33 `reject`, 6/6
+  migration/storage tests passing) hit 18 `Lifecycle Consistency` schema errors on
+  undocumented assertion keys and `Projection` path rules.
+- Adds an explicit inactive required-assertion and source-field extraction checklist
+  to `.looppilot/full-loop/LOOP-CLOSURE-TEMPLATE.md`, mirrored in
+  `docs/lifecycle-authority-and-derived-projections.md` and
+  `docs/full-loop-delivery-review-and-closure.md` (`authoritative-only` projection
+  rule, ancestor-SHA boundary stability, pre-Closure projection sync, and full
+  failure-output inspection), with zero weakened validation rules.
+- Tightens `SKILL.md` section 5 with full-set final-file verification and complete
+  error/traceback inspection on failed checks, adds `tests/test_rc13_closure_clarity.py`,
+  and preserves frozen RC11 Reference/Decision snapshots byte-for-byte.
+
 ## v1.0.0-rc11 source preparation (A2 evolution) — 2026-12-17 (NOT_RELEASE_READY)
 
 - Opens a distinct RC11 boundary after RC10 Stage 2 independent review (`TASK-226`)

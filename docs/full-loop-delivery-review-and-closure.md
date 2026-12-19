@@ -167,6 +167,15 @@ assertions and compares material declared projections. Exact equality runs throu
 Drift preserves authority and enters the existing Process Finding flow. The check
 is not a sixth Barrier and does not close a Loop or mutate Markdown.
 
+Follow the required assertion checklist in `LOOP-CLOSURE-TEMPLATE.md` and
+[`docs/lifecycle-authority-and-derived-projections.md`](lifecycle-authority-and-derived-projections.md#required-closure-snapshot-extraction-rules):
+use `authoritative-only` whenever no supporting `.looppilot/` file declares that
+assertion in a `## Lifecycle Projections` table, synchronize any declared
+projections (`HANDOFF.md`) and root `CHECKPOINT.md` before committing Closure
+(recording the committed ancestor boundary SHA once to avoid HEAD-chasing commit
+churn), run final required verification on the final stable HEAD, and inspect the
+complete error or traceback output if any Closure check fails.
+
 Loop Closure summarizes the objective outcome, included and excluded work,
 completed and unintegrated Tasks, integrated boundary, review coverage, Finding
 dispositions, three-layer Acceptance, five Barriers, residual risks, deferred work,

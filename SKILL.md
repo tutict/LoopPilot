@@ -128,10 +128,13 @@ re-running equivalent checks on unchanged outputs.
 - **Encoding & Readability Guard:** When terminal or tool output shows encoding
   corruption (mojibake) preventing reliable source reading, read exact UTF-8 bytes
   (or Unicode-escaped text) before drafting or checking. MUST NOT guess, reconstruct,
-  or paraphrase unreadable numbers, terms, or qualifiers; if lossless reading remains
+  or paraphrase unreadable numbers, terms, or qualifiers; verify all required terms,
+  qualifiers, and numbers in the final file, not a subset. If lossless reading stays
   unavailable, block affected work and disclose the exact gap.
 
-Run checks that can falsify the change. MUST NOT scope out required verification
+Run checks that can falsify the change. On any check or closure failure, inspect
+complete error/traceback output before diagnosing; never judge from the first few
+lines. MUST NOT scope out required verification
 under applicable higher-priority instructions, repository rules, project
 requirements, a Task Contract, or safety constraints. Only optional, objectively
 unrelated validation may be scoped out with change/dependency evidence, never

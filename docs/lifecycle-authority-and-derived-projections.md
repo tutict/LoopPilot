@@ -133,6 +133,32 @@ The canonical Authority labels for integration and current Review facts are
 or reports nearby; their filenames do not replace those labels or transfer
 Reviewer ownership.
 
+### Required Closure Snapshot Extraction Rules
+
+Every active `LOOP-CLOSURE.md` snapshot MUST cover every applicable assertion
+below with exact canonical values from its authority:
+
+| Assertion | Canonical Authority | Extracted Source Field |
+|---|---|---|
+| `Project.status` | `PROJECT.md` | `Status:` line in `.looppilot/PROJECT.md` |
+| `Loop[LOOP-NNN].status` | `LOOP-MAP.md` | `Status` cell in `## Loops` |
+| `Task[TASK-NNN].status` / `owner` / `revision` | `TASK-LEDGER.md` | `Status`, `Worker`, and `Revision` cells in `## Task Summary` for every non-`None` task |
+| `Finding[FINDING-NNN].status` / `severity` | `FINDING-LEDGER.md` | `Status` and `Severity` cells in `## Finding Summary` for every non-`None` finding |
+| `Git.current_boundary` | `Git` | 40-character current `HEAD` or ancestor commit SHA |
+| `Integration.decision` | `INTEGRATION-RECORD.md` | `- Barrier result:` (or `- Status:`) in latest `integration/*.md` |
+| `Review.Spec` / `Standards` / `ImplementationQuality` / `VerificationEvidence` | `REVIEW-REPORT.md` | `- Decision:` under each `## ... Review Contribution` across current non-`superseded` reviews |
+| `Closure.decision` | `LOOP-CLOSURE.md` | `- Decision:` under `## Closure Decision` |
+| `Checkpoint.current_boundary` / `next_action` | `CHECKPOINT.md` | `- Verified HEAD:` and `- Resume action:` in root `CHECKPOINT.md` |
+
+Use literal `authoritative-only` in the `Projection` cell whenever no
+non-authority `.md` file under `.looppilot/` declares that assertion inside a
+`## Lifecycle Projections` table (never list `LOOP-CLOSURE.md`, `LOOP-MAP.md`,
+or a file lacking `## Lifecycle Projections` as a projection). Synchronize every
+declared projection (`HANDOFF.md`, etc.) with authority before Closure, record
+the committed code/integration boundary SHA once (ancestor SHAs remain valid,
+avoiding self-referential HEAD commit churn), and inspect the complete failure
+output whenever a comparison returns non-zero.
+
 Exact status, owner, revision,
 Finding, SHA, and decision comparison runs through `python scripts/validate.py`.
 This check is part of existing Closure and Evidence acceptance; it is not a new

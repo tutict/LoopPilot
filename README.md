@@ -174,24 +174,24 @@ runtime, isolation service, or automatic merge engine.
 
 ## Current RC Status
 
-The prepared source candidate is **`v1.0.0-rc11` — `NOT_RELEASE_READY`**.
+The prepared source candidate is **`v1.0.0-rc13` — `NOT_RELEASE_READY`**.
 
 | Item | Recorded status |
 | --- | --- |
-| Source | RC11 A2 changes prepared (pure runtime payload, compressed orthogonal `SKILL.md`, RC10 behavioral guards); C1 source commit pending |
-| Reference | Codex proposed in preflight designation (`RC11-REF-CODEX-20261217`); finalized C03 designation pending |
-| Prior RC10 outcome | Stage 2 independent review (`TASK-226`) returned `rejected` (6/8 pass, 2/8 rejected); Stage 3 not started; preserved unchanged |
-| Current CI/native matrix | Required on committed RC11 source; unverified |
+| Source | RC13 Closure-clarity changes prepared (explicit required `Lifecycle Consistency` assertion checklist/extraction table, `authoritative-only` projection rules, ancestor-SHA guidance, complete-traceback & full-set verification guards); C1 source commit pending |
+| Reference | Codex proposed in preflight designation (`RC13-REF-CODEX-20261219`); finalized C03 designation pending |
+| Prior RC11 outcome | Archived honestly with `Verdict: rejected` (`TASK-244` / `TASK-246`): `IMP-1` 32/33 `accept`, `LW-1` 32/33 `accept`, `FL-1R` 29/30 `accept-with-residuals`, `FL-1` 25/33 `reject` (`attempt=4`); preserved unchanged |
+| Current CI/native matrix | Required on committed RC13 source; unverified |
 | Formal Host Acceptance | Stage 2 collaboration, Stage 3 four arms, blind scoring/index, and Reference acceptance remain unverified |
 | Release | No release tag created |
 
-Frozen RC10 and RC9 records, original judgments, and exhausted attempts retain their
-own boundaries. RC11 source changes do not promote earlier evidence.
+Frozen RC11, RC10, and RC9 records, original judgments, and exhausted attempts retain
+their own boundaries. RC13 source changes do not promote earlier evidence.
 
-See [RC11 source preparation](docs/release/rc11-source-preparation-20261217.md),
+See [RC13 source preparation](docs/release/rc13-source-preparation-20261219.md),
 the [RC checklist](docs/release/v1.0-rc-checklist.md),
-[RC11 Reference preflight](docs/release/rc-candidate-reference.md), and preserved
-[RC10 Reference snapshot](docs/release/rc10-reference-preserved-20261217.md).
+[RC13 Reference preflight](docs/release/rc-candidate-reference.md), and preserved
+[RC11 Reference snapshot](docs/release/rc11-reference-preserved-20261219.md).
 
 ## Evidence and Limits
 

@@ -149,23 +149,23 @@ Project Closure 的关系。这些协议不提供调度器、Agent 运行时、�
 
 ## 当前 RC 状态
 
-当前源准备候选为 **`v1.0.0-rc11`，`NOT_RELEASE_READY`**。
+当前源准备候选为 **`v1.0.0-rc13`，`NOT_RELEASE_READY`**。
 
 | 项目 | 记录状态 |
 | --- | --- |
-| 源码 | RC11 A2 演进改动已准备（纯运行时分发载荷、`SKILL.md` 精简正交化、RC10 行为防护）；C1 源提交待完成 |
-| Reference | 预检指定 Codex（`RC11-REF-CODEX-20261217`）；最终 C03 指定待完成 |
-| 上一版 RC10 结果 | 阶段 2 独立审阅（`TASK-226`）裁决为 `rejected`（6/8 通过、2/8 被拒）；阶段 3 未启动；原记录完整保留 |
-| 当前 CI/原生矩阵 | 必须绑定新 RC11 提交，尚未验证 |
+| 源码 | RC13 闭环清晰度改动已准备（显式必填 `Lifecycle Consistency` 断言键清单与提取表、`authoritative-only` 投影规则、祖先 SHA 防抖动指引、完整 traceback 与全量自检护栏）；C1 源提交待完成 |
+| Reference | 预检指定 Codex（`RC13-REF-CODEX-20261219`）；最终 C03 指定待完成 |
+| 上一版 RC11 结果 | 已按 `Verdict: rejected` 诚实归档（`TASK-244` / `TASK-246`）：`IMP-1` 32/33 `accept`、`LW-1` 32/33 `accept`、`FL-1R` 29/30 `accept-with-residuals`、`FL-1` 25/33 `reject`（`attempt=4`）；原记录完整保留 |
+| 当前 CI/原生矩阵 | 必须绑定新 RC13 提交，尚未验证 |
 | 正式 Host Acceptance | 阶段 2 协同、阶段 3 四臂、盲审评分/索引及 Reference 验收仍未验证 |
 | 发布 | 未创建发布标签 |
 
-冻结 RC10 与 RC9 产品、原判断和已消耗尝试保留原边界。RC11 源变更不会沿用或升级此前证据。
+冻结 RC11、RC10 与 RC9 产品、原判断和已消耗尝试保留原边界。RC13 源变更不会沿用或升级此前证据。
 
-参见 [RC11 源准备](docs/release/rc11-source-preparation-20261217.md)、
+参见 [RC13 源准备](docs/release/rc13-source-preparation-20261219.md)、
 [RC 清单](docs/release/v1.0-rc-checklist.md)、
-[RC11 Reference 预检](docs/release/rc-candidate-reference.md) 及保留的
-[RC10 Reference 快照](docs/release/rc10-reference-preserved-20261217.md)。
+[RC13 Reference 预检](docs/release/rc-candidate-reference.md) 及保留的
+[RC11 Reference 快照](docs/release/rc11-reference-preserved-20261219.md)。
 
 ## 实现、观察与未验证内容
 
