@@ -10,6 +10,7 @@ VALIDATOR = REPOSITORY_ROOT / "scripts" / "validate.py"
 class ValidateRepositoryTests(unittest.TestCase):
     def test_temporary_markdown_is_outside_validation_boundary(self) -> None:
         temporary_file = REPOSITORY_ROOT / ".tmp" / "validator-ignore.md"
+        temporary_file.parent.mkdir(parents=True, exist_ok=True)
         temporary_file.write_text(
             "[broken](missing.md)\n",
             encoding="utf-8",

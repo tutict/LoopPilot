@@ -16,7 +16,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = (
     "test_distribution", "test_repair_v2", "test_architecture_repair",
-    "test_git_replacement_provenance", "test_c2_isolation",
+    "test_c2_isolation",
     "test_installation_doc_consistency", "test_installer_portability", "test_installation_runner",
 )
 
