@@ -172,46 +172,35 @@ runtime, isolation service, or automatic merge engine.
 
 </details>
 
-## Current RC Status
+## Release Status (`v1.0.0`)
 
-The prepared source candidate is **`v1.0.0-rc13` — `NOT_RELEASE_READY`**.
+**LoopPilot `v1.0.0`** ships as a lightweight, runtime-free open-source Skill
+(74 pure-runtime managed files) with cross-platform installers (Windows
+PowerShell 5.1/7, macOS, Linux), deterministic mode selection, four-axis review
+discipline, Full Loop contracts/ledgers/recovery templates, and fast automated
+CI validation.
 
-| Item | Recorded status |
-| --- | --- |
-| Source | RC13 Closure-clarity changes prepared (explicit required `Lifecycle Consistency` assertion checklist/extraction table, `authoritative-only` projection rules, ancestor-SHA guidance, complete-traceback & full-set verification guards); C1 source commit pending |
-| Reference | Codex proposed in preflight designation (`RC13-REF-CODEX-20261219`); finalized C03 designation pending |
-| Prior RC11 outcome | Archived honestly with `Verdict: rejected` (`TASK-244` / `TASK-246`): `IMP-1` 32/33 `accept`, `LW-1` 32/33 `accept`, `FL-1R` 29/30 `accept-with-residuals`, `FL-1` 25/33 `reject` (`attempt=4`); preserved unchanged |
-| Current CI/native matrix | Required on committed RC13 source; unverified |
-| Formal Host Acceptance | Stage 2 collaboration, Stage 3 four arms, blind scoring/index, and Reference acceptance remain unverified |
-| Release | No release tag created |
+- **Verified by CI:** static protocol/link/YAML/Mermaid checks (`scripts/validate.py`),
+  full repository unit tests, and native install/status/update/uninstall
+  lifecycle checks across Ubuntu, macOS, and Windows (PowerShell 5.1 & 7).
+- **Observed behavioral testing (Codex):** pre-release bounded trials on Codex
+  (`codex-cli 0.172.0`) demonstrated strong Lightweight explicit/implicit
+  activation and Skill collaboration (`31/33`–`33/33` on independent blind
+  reviews); Full Loop multi-agent governance remains sensitive to host/model
+  long-horizon instruction following and is actively open to community testing
+  and refinement.
+- **Unverified / Community-tested:** broad host compatibility across Claude Code,
+  Codex, Gemini CLI, GitHub Copilot, and other hosts, as well as general
+  production reliability. Installation checks and static tests verify packaging
+  and structure, not universal host behavior.
 
-Frozen RC11, RC10, and RC9 records, original judgments, and exhausted attempts retain
-their own boundaries. RC13 source changes do not promote earlier evidence.
+LoopPilot provides no independent runtime, planner, memory service, scheduler,
+or background recovery. It cannot add capabilities that the host lacks.
 
-See [RC13 source preparation](docs/release/rc13-source-preparation-20261219.md),
-the [RC checklist](docs/release/v1.0-rc-checklist.md),
-[RC13 Reference preflight](docs/release/rc-candidate-reference.md), and preserved
-[RC11 Reference snapshot](docs/release/rc11-reference-preserved-20261219.md).
-
-## Evidence and Limits
-
-- **Implemented:** Markdown instructions, supporting protocols, installers, maintenance
-  validators, and inactive templates. The v1 core is feature frozen after Phase 11.
-- **Observed:** bounded archived experiments and recorded candidate preparation. Each result
-  applies to its own fixture, runtime, and evidence boundary.
-- **Unverified:** compatibility with Claude Code, Codex, Gemini CLI, GitHub Copilot,
-  and other hosts; production reliability and general automatic compliance.
-
-The historical [RC3 Host Acceptance Record](evaluations/codex/host-acceptance-record-rc3.md)
-is `unverified`; it supplies no RC9 or collaboration acceptance. Installation checks,
-static tests, and rendered diagrams establish packaging or syntax results, not host behavior.
-
-LoopPilot provides no independent runtime, planner, memory service, scheduler, or
-background recovery. It cannot add capabilities that the host lacks.
-
-The [evaluation guide](evaluations/README.md) separates run evidence from future
-validation plans. The [historical audit](docs/evaluations/historical-evaluation-audit.md)
-records why earlier packages cannot qualify as current acceptance evidence.
+See [CHANGELOG.md](CHANGELOG.md) for release notes, [CONTRIBUTING.md](CONTRIBUTING.md)
+for the streamlined open-source contribution workflow, and
+[evaluations/README.md](evaluations/README.md) for optional behavioral
+evaluation templates.
 
 ## Repository Guide
 

@@ -83,16 +83,12 @@ Missing manifest sources stop installation before destination writes begin.
   mode; it is not verified Git identity. Release mode never falls back to it. A
   conflicting marker in a pinned Git export is rejected.
 - `requirements-dev.txt`, `scripts/`, `tests/`, `.github/`, `CHANGELOG.md`,
-  `CONTRIBUTING.md`, and historical calibration/migration/behavioral-evidence docs
-  are repository development/maintenance assets and are excluded from the pure
-  runtime managed payload. `evaluations/`, `docs/release/`, `docs/evaluations/`, and
-  `docs/cross-host-acceptance.md` are also excluded from that payload; repository
-  presence is not installation authority.
-- `examples/` is managed illustrative material, not observed acceptance evidence.
-  `evaluations/` stores evaluation preparation/history separately and is not shipped.
-  A temporary source export may contain tracked development/evaluation files; only
-  manifest-selected files enter the installed payload. Generated installation receipts
-  are separate from committed source files and do not establish Host Acceptance.
+  `CONTRIBUTING.md`, `evaluations/`, and repository maintenance docs are
+  development assets and are excluded from the pure runtime managed payload;
+  repository presence is not installation authority.
+- `examples/` is managed illustrative material, not observed behavioral proof.
+  Generated installation receipts are separate from committed source files and
+  do not establish universal host compatibility.
 
 ### Generated files
 
@@ -336,13 +332,10 @@ Accordingly, Distribution-001 makes no supported-host compatibility claim.
 ### Unverified hosts
 
 Claude Code and Codex have destination auto-detection because their skills
-directories are present in the current repository's host preparation material.
-Their behavioral compatibility remains unverified. Gemini CLI, GitHub Copilot, and
-all other hosts also remain unverified and require an explicit destination unless
-one of the documented directory conventions applies.
-
-See [Cross-Host Acceptance](cross-host-acceptance.md) for the separate evidence
-requirements. Installation success must not be reported as Host Acceptance.
+directories follow documented conventions. Gemini CLI, GitHub Copilot, and
+other hosts require an explicit destination unless a documented convention
+applies. Installation success verifies packaging only, not universal host
+behavior.
 
 ## Validation
 

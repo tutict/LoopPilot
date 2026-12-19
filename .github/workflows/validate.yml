@@ -19,17 +19,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -r requirements-dev.txt
-      - run: python -m unittest discover -s tests -p "test_*.py" -v
-      - name: Run Phase 4 checkpoint recovery regressions
-        run: python -m unittest tests.test_full_loop_checkpoint_recovery -v
-      - name: Run Phase 5 Project closure regressions
-        run: python -m unittest tests.test_project_closure_final_delivery -v
-      - name: Run Phase 7 evaluation calibration regressions
-        run: python -m unittest tests.test_evaluation_calibration -v
-      - name: Run public validator and YAML rejection checks
-        run: |
-          python scripts/validate.py
-          python -m unittest tests.test_validation_failures -v
+      - name: Run unit test suite
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Run static repository validator
+        run: python scripts/validate.py
       - name: Verify native installation lifecycle on Ubuntu
         run: python scripts/verify_installation.py --powershell "$(command -v pwsh)" --powershell-major 7 --bash "$(command -v bash)" --smoke-only --output .tmp/installation-ubuntu
       - run: python scripts/validate.py --extract-mermaid .tmp/mermaid

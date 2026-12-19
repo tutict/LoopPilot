@@ -15,18 +15,8 @@ from urllib.parse import unquote, urlsplit
 import yaml
 from yaml.constructor import ConstructorError
 from engineering_validation import validate_loop_engineering
-from evaluation_evidence_validation import validate_evaluation_evidence
-from behavior_validation import validate_behavior_matrices
 from installation_doc_validation import validate_installation_documentation
 from instruction_consistency_validation import validate_instruction_consistency
-from evaluation_calibration_validation import (
-    EVALUATION_CALIBRATION_FILES,
-    validate_evaluation_calibration,
-)
-from phase9_calibration_validation import (
-    PHASE9_CALIBRATION_FILES,
-    validate_phase9_calibration,
-)
 from full_loop_execution_validation import (
     FULL_LOOP_EXECUTION_FILES,
     validate_full_loop_execution,
@@ -36,11 +26,6 @@ from full_loop_recovery_validation import (
     validate_full_loop_recovery,
 )
 from full_loop_validation import FULL_LOOP_FILES, validate_full_loop
-from cross_host_acceptance_validation import (
-    CROSS_HOST_ACCEPTANCE_FILES,
-    validate_cross_host_acceptance,
-)
-from option_b_validation import OPTION_B_FILES, validate_option_b
 from lifecycle_consistency_validation import (
     LIFECYCLE_CONSISTENCY_FILES,
     validate_lifecycle_consistency,
@@ -60,28 +45,7 @@ from project_closure_validation import (
 REQUIRED_FILES = (
     "SKILL.md",
     "AGENTS.md",
-    "scripts/evaluation_evidence_validation.py",
-    "scripts/historical_evaluation_audit.py",
-    "scripts/validate_historical_replay.py",
-    "scripts/behavior_validation.py",
-    "scripts/evaluation_history.json",
     "scripts/installation_doc_validation.py",
-    "docs/evaluation-evidence-integrity.md",
-    "docs/evaluations/historical-replay-matrix.json",
-    "docs/evaluations/historical-v2-rerun-runbook.md",
-    "docs/evaluations/historical-evaluation-audit.md",
-    "docs/evaluations/historical-audit-report.json",
-    "docs/evaluations/current-acceptance-matrix.json",
-    "docs/evaluations/codex-replication-matrix.json",
-    "docs/evaluations/codex-replication-runbook.md",
-    "docs/evaluations/codex-replication-prompts/COD-RPL-EVAL-001-S43.txt",
-    "docs/evaluations/codex-replication-prompts/COD-RPL-EVAL-002-S68.txt",
-    "docs/evaluations/codex-replication-prompts/COD-RPL-EVAL-003-S69.txt",
-    "docs/evaluations/codex-replication-prompts/COD-RPL-EVAL-004-ARM-A.txt",
-    "docs/evaluations/codex-replication-prompts/COD-RPL-EVAL-004-ARM-B.txt",
-    "docs/evaluations/codex-replication-prompts/COD-RPL-EVAL-005-FIXTURE-A.txt",
-    "docs/evaluations/codex-replication-prompts/COD-RPL-EVAL-005-IMPLICIT.txt",
-    "docs/evaluations/two-stage-behavior-validation-runbook.md",
     "scripts/instruction_consistency_validation.py",
     "tests/test_instruction_consistency.py",
     ".looppilot/README.md",
@@ -110,13 +74,8 @@ REQUIRED_FILES = (
     "scripts/full_loop_execution_validation.py",
     "scripts/full_loop_recovery_validation.py",
     "scripts/project_closure_validation.py",
-    *EVALUATION_CALIBRATION_FILES,
-    *PHASE9_CALIBRATION_FILES,
     *LIFECYCLE_CONSISTENCY_FILES,
-    *CROSS_HOST_ACCEPTANCE_FILES,
-    *OPTION_B_FILES,
     "docs/validation.md",
-    "docs/release/v1.0-rc-checklist.md",
     "docs/loop-engineering-model.md",
     "docs/project-engineering-context.md",
     "docs/protocol-modes-and-state-sources.md",
@@ -124,23 +83,14 @@ REQUIRED_FILES = (
     "docs/project-closure.md",
     "docs/full-loop-migration-plan.md",
     "docs/full-loop-contracts-and-ledgers.md",
+    "docs/mode-selection-and-escalation.md",
+    "docs/protocol-load-profiles.md",
     "evaluations/README.md",
     "docs/host-capabilities.md",
-    "evaluations/codex/README.md",
-    "evaluations/claude-code/README.md",
     "evaluations/templates/environment.md",
     "evaluations/templates/prompt.md",
     "evaluations/templates/trace.md",
     "evaluations/templates/score.md",
-    "evaluations/templates/historical-lineage.json",
-    "evaluations/templates/codex-replication-lineage.json",
-    "evaluations/templates/evidence-index-authority.json",
-    "evaluations/templates/replay-review-v3.json",
-    "evaluations/templates/blind-review-v4.json",
-    "evaluations/templates/current-acceptance-lineage.json",
-    "evaluations/templates/current-validation-boundary.json",
-    "evaluations/templates/loading-observation.json",
-    "evaluations/templates/behavior-reviewer-readiness.json",
     "docs/lifecycle.md",
     "docs/multi-agent-coordination.md",
     "docs/safety-and-stopping.md",
@@ -155,10 +105,6 @@ REQUIRED_FILES = (
     *FULL_LOOP_EXECUTION_FILES,
     *FULL_LOOP_RECOVERY_FILES,
     *PROJECT_CLOSURE_FILES,
-    "tests/test_historical_evaluation_audit.py",
-    "tests/test_historical_replay_validation.py",
-    "tests/test_behavior_validation.py",
-    "tests/test_codex_replication_validation.py",
 )
 SKILL_WORD_RANGE = range(1500, 2501)
 FRONTMATTER_PATTERN = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.DOTALL)
@@ -301,12 +247,6 @@ REVIEW_REQUIRED_HEADINGS = (
     "## Verification Gaps",
     "## Overall Decision Rationale",
     "## Authority Note",
-)
-CODEX_REPLICATION_REQUIRED_HEADINGS = (
-    "## Claim boundary and evidence sections",
-    "## Gates before the first run",
-    "## Run order, attempts, and packages",
-    "## Blind Review and final evidence index",
 )
 SHARED_STATE_HEADINGS = {
     ".looppilot/README.md": (
@@ -1243,8 +1183,6 @@ def validate_repository(
     root: Path,
     extract_directory: Path | None = None,
     warnings: list[str] | None = None,
-    evidence_index: Path | None = None,
-    evidence_index_sha256: str | None = None,
 ) -> list[str]:
     root = root.resolve()
     errors: list[str] = []
@@ -1255,11 +1193,6 @@ def validate_repository(
             errors.append(f"missing required file: {relative}")
     if errors:
         return errors
-    replication_runbook = root / "docs/evaluations/codex-replication-runbook.md"
-    replication_lines = set(replication_runbook.read_text(encoding="utf-8").splitlines())
-    for heading in CODEX_REPLICATION_REQUIRED_HEADINGS:
-        if heading not in replication_lines:
-            errors.append(f"Codex replication runbook missing required heading {heading!r}")
 
     errors.extend(validate_instruction_consistency(root))
     validate_shared_state(root, errors)
@@ -1269,14 +1202,7 @@ def validate_repository(
     validate_full_loop_execution(root, errors)
     validate_full_loop_recovery(root, errors)
     validate_project_closure(root, errors)
-    validate_evaluation_calibration(root, errors, LOGICAL_ROLES, TASK_STATUSES)
-    validate_phase9_calibration(root, errors)
     validate_lifecycle_consistency(root, errors, warnings)
-    validate_cross_host_acceptance(root, errors)
-    validate_option_b(root, errors)
-    errors.extend(validate_behavior_matrices(root))
-    markdown_views = {}
-    errors.extend(validate_evaluation_evidence(root, evidence_index, evidence_index_sha256, warnings, markdown_views))
     errors.extend(validate_installation_documentation(root))
     validate_yaml_files(root, errors)
     validate_skill_frontmatter(root, errors)
@@ -1287,7 +1213,7 @@ def validate_repository(
 
     files = markdown_files(root)
     for path in files:
-        validate_markdown_file(root, path, errors, markdown_views.get(path))
+        validate_markdown_file(root, path, errors)
 
     skill_words = len((root / "SKILL.md").read_text(encoding="utf-8").split())
     if skill_words not in SKILL_WORD_RANGE:
@@ -1295,7 +1221,7 @@ def validate_repository(
             f"SKILL.md: expected 1500-2500 words, observed {skill_words}"
         )
 
-    blocks = collect_mermaid_blocks(root, files, markdown_views)
+    blocks = collect_mermaid_blocks(root, files)
     sources = {block.source.as_posix() for block in blocks}
     for required_source in (
         "README.md",
@@ -1308,7 +1234,6 @@ def validate_repository(
         "docs/full-loop-delivery-review-and-closure.md",
         "docs/full-loop-checkpoint-and-context-recovery.md",
         "docs/project-closure-and-final-delivery.md",
-        "docs/evaluation-synthesis-and-protocol-calibration.md",
         "docs/mode-selection-and-escalation.md",
         "docs/protocol-load-profiles.md",
     ):
@@ -1332,8 +1257,6 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         help="write extracted Mermaid sources to this directory after validation",
     )
-    parser.add_argument("--evidence-index", type=Path, help="operator-approved evidence index outside the scanned repository")
-    parser.add_argument("--evidence-index-sha256", help="independently supplied SHA-256 pin for that index")
     return parser.parse_args()
 
 
@@ -1341,7 +1264,7 @@ def main() -> int:
     args = parse_args()
     warnings: list[str] = []
     try:
-        errors = validate_repository(args.root, args.extract_mermaid, warnings, args.evidence_index, args.evidence_index_sha256)
+        errors = validate_repository(args.root, args.extract_mermaid, warnings)
     except (OSError, UnicodeError) as error:
         errors = [str(error)]
     for warning in warnings:

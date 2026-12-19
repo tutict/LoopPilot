@@ -305,14 +305,11 @@ class DistributionLifecycleTests(DistributionFixture):
             ".github/workflows/validate.yml",
             "CHANGELOG.md",
             "CONTRIBUTING.md",
-            "docs/baseline-evidence-and-verification-surface.md",
             "docs/design-rationale.md",
-            "docs/evaluation-synthesis-and-protocol-calibration.md",
-            "docs/final-assignment-behavioral-evidence.md",
             "docs/final-protocol-calibration.md",
             "docs/full-loop-migration-plan.md",
-            "docs/mmgh-behavioral-evidence.md",
-            "docs/phase9-second-protocol-calibration.md",
+            "evaluations/README.md",
+            "requirements-dev.txt",
         )
         for path in repo_only:
             with self.subTest(path=path):

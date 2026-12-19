@@ -33,36 +33,23 @@ class FencedMarkdownValidationTests(unittest.TestCase):
         )
         self.assertEqual([], errors)
 
-    def test_nested_generated_host_record_and_fenced_record_sample_keep_outer_receipt_link_active(self):
-        source_record = ROOT / "evaluations/claude-code/host-acceptance-record-claude-code-2.1.221.md"
-        record_lines = source_record.read_text(encoding="utf-8").splitlines()
-        evaluated_at = record_lines.index("## Evaluated Combination")
-        dimensions_at = record_lines.index("## Dimension Results")
-        dimension_end = next(
-            index for index in range(dimensions_at + 1, len(record_lines))
-            if record_lines[index].startswith("Every dimension is")
-        )
-        header_fields = record_lines[1:evaluated_at]
-        dimension_table = record_lines[dimensions_at:dimension_end]
-        host_row = next(index for index, line in enumerate(dimension_table) if line.startswith("| Skill loading and activation |"))
-        cells = dimension_table[host_row].split("|")
-        cells[-2] = " [nested evidence](missing-nested-run.json)  "
-        dimension_table[host_row] = "|".join(cells)
-
+    def test_nested_indented_and_fenced_samples_keep_outer_receipt_link_active(self):
         record_path = ROOT / "tests" / f".fenced-run-receipt-{uuid.uuid4().hex}.json"
         record_path.write_text("{}\n", encoding="utf-8")
         receipt_name = record_path.name
         path = ROOT / "tests" / f".generated-host-record-{uuid.uuid4().hex}.md"
-        indented_record = ["    " + line if line else "" for line in header_fields]
-        indented_record.extend("    " + line if line else "" for line in dimension_table)
         document = (
-            "# Imported cross-host acceptance record\n\n"
-            "## Preserved generated record\n\n"
-            + "\n".join(indented_record)
-            + f"\n\nThe [run receipt](./{receipt_name}) is linked outside the preserved record.\n\n"
+            "# Imported evaluation sample\n\n"
+            "## Preserved indented example\n\n"
+            "    - Host: Example Host\n"
+            "    - Verdict: unverified\n"
+            "    | Dimension | Result | Evidence |\n"
+            "    | --- | --- | --- |\n"
+            "    | Skill loading and activation | partial | [nested evidence](missing-nested-run.json)  |\n\n"
+            f"The [run receipt](./{receipt_name}) is linked outside the preserved record.\n\n"
             "Generated record.md example:\n\n"
             "```markdown\n"
-            "# Host Acceptance Record\n\n"
+            "# Sample Record\n\n"
             "[Scenario source](../../tests/scenarios.md)\n"
             "[Run receipt](./runs/EVAL-example/run.json)\n"
             "```\n"

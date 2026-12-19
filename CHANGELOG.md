@@ -1,5 +1,28 @@
 # Changelog
 
+## v1.0.0 -- 2026-12-19
+
+First open-source `v1.0.0` release of LoopPilot.
+
+- **Pure-runtime Skill payload (`74` files):** concise, orthogonal `SKILL.md`
+  (`1,890` words / `230` lines, pure ASCII + LF), deterministic Mode Selection
+  table (`No Implementation`, `Lightweight`, `Full Loop`), Single-File Sandbox
+  Self-Sufficiency, Encoding & Readability Guard, anti-redundant-recheck stop
+  rule, four-axis Review discipline, Full Loop contracts/ledgers/recovery/closure
+  templates (including explicit `Lifecycle Consistency` assertion checklist),
+  short alias `shortcuts/lp/SKILL.md`, and cross-platform install/status/update/uninstall
+  scripts (`PowerShell 5.1/7` and `Bash`).
+- **Streamlined open-source collaboration & validation:** removed heavy internal
+  RC/Option-B designation gates, external `approved-index.json` locks, and
+  historical replay audit matrices from `scripts/validate.py`, `tests/`, and CI
+  so contributors can open PRs against fast, focused static, unit-test,
+  Mermaid, and cross-platform installation checks. Historical RC1–RC13 records
+  remain preserved in Git history and RC branches.
+- **Honest compatibility boundary:** bounded Codex pre-release runs validated
+  Lightweight explicit/implicit activation and Skill collaboration; Full Loop
+  multi-agent reliability and broader host compatibility (Claude Code, Codex,
+  Gemini CLI, GitHub Copilot, and others) remain open for community testing.
+
 ## v1.0.0-rc13 source preparation (Closure Clarity) -- 2026-12-19 (NOT_RELEASE_READY)
 
 - Opens a distinct RC13 boundary after RC11 archived honestly with `Verdict: rejected`

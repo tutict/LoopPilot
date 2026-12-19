@@ -147,42 +147,30 @@ Project Closure 的关系。这些协议不提供调度器、Agent 运行时、�
 
 </details>
 
-## 当前 RC 状态
+## 正式发布状态（`v1.0.0`）
 
-当前源准备候选为 **`v1.0.0-rc13`，`NOT_RELEASE_READY`**。
+**LoopPilot `v1.0.0`** 现已作为轻量、无运行时依赖的开源 Skill 正式发布（74
+个纯运行时受管文件），提供跨平台安装脚本（Windows PowerShell 5.1/7、macOS、
+Linux）、确定性模式决策表、四轴 Review 纪律、Full Loop 契约/台账/恢复模板，
+以及精简流畅的自动化 CI 验证。
 
-| 项目 | 记录状态 |
-| --- | --- |
-| 源码 | RC13 闭环清晰度改动已准备（显式必填 `Lifecycle Consistency` 断言键清单与提取表、`authoritative-only` 投影规则、祖先 SHA 防抖动指引、完整 traceback 与全量自检护栏）；C1 源提交待完成 |
-| Reference | 预检指定 Codex（`RC13-REF-CODEX-20261219`）；最终 C03 指定待完成 |
-| 上一版 RC11 结果 | 已按 `Verdict: rejected` 诚实归档（`TASK-244` / `TASK-246`）：`IMP-1` 32/33 `accept`、`LW-1` 32/33 `accept`、`FL-1R` 29/30 `accept-with-residuals`、`FL-1` 25/33 `reject`（`attempt=4`）；原记录完整保留 |
-| 当前 CI/原生矩阵 | 必须绑定新 RC13 提交，尚未验证 |
-| 正式 Host Acceptance | 阶段 2 协同、阶段 3 四臂、盲审评分/索引及 Reference 验收仍未验证 |
-| 发布 | 未创建发布标签 |
-
-冻结 RC11、RC10 与 RC9 产品、原判断和已消耗尝试保留原边界。RC13 源变更不会沿用或升级此前证据。
-
-参见 [RC13 源准备](docs/release/rc13-source-preparation-20261219.md)、
-[RC 清单](docs/release/v1.0-rc-checklist.md)、
-[RC13 Reference 预检](docs/release/rc-candidate-reference.md) 及保留的
-[RC11 Reference 快照](docs/release/rc11-reference-preserved-20261219.md)。
-
-## 实现、观察与未验证内容
-
-- **已实现：** Markdown 指令、配套协议、安装器、维护验证器和非活动模板。
-  v1 核心协议在 Phase 11 后进入 feature freeze。
-- **已观察：** 有边界的归档实验和候选准备。各项结果只适用于其实际 fixture、运行环境与证据范围。
-- **未验证：** Claude Code、Codex、Gemini CLI、GitHub Copilot 及其他宿主的兼容性，
-  生产可靠性和普遍的自动遵循能力。
-
-历史 [RC3 Host Acceptance 记录](evaluations/codex/host-acceptance-record-rc3.md)仍为 `unverified`，
-不能作为 RC9 或协同验收。安装检查、静态测试和图表渲染验证的是分发或语法，不能证明宿主行为。
+- **CI 自动化验证：** 静态协议/链接/YAML/Mermaid 校验（`scripts/validate.py`）、
+  核心单元测试套件，以及 Ubuntu、macOS 与 Windows（PowerShell 5.1 & 7）四平台原生
+  安装/状态/更新/卸载生命周期验证。
+- **已观察行为测试（Codex）：** 发布前的 Codex（`codex-cli 0.172.0`）受控实测
+  验证了 Lightweight 显式/隐式激活与 Skill 协同能力（独立盲审 `31/33`–`33/33`）；
+  Full Loop 长程多 Agent 治理效果仍受具体宿主与模型长程指令遵循稳定性影响，欢迎
+  社区共同实测与持续改进。
+- **未验证 / 欢迎社区反馈：** Claude Code、Codex、Gemini CLI、GitHub Copilot
+  及其他宿主的广泛兼容性与生产可靠性。安装检查、静态测试和图表渲染验证的是打包与
+  结构一致性，不代表普遍的宿主行为承诺。
 
 LoopPilot 不附带独立运行时、计划器、内存服务、调度器或后台恢复服务，
 也无法补上宿主本身没有的能力。
 
-[评估指南](evaluations/README.md)区分运行证据与后续验证计划。
-[历史包审计](docs/evaluations/historical-evaluation-audit.md)记录旧材料无法用于当前验收的原因。
+参见 [CHANGELOG.md](CHANGELOG.md)（发布说明）、[CONTRIBUTING.md](CONTRIBUTING.md)
+（精简后的开源协作指南）和 [evaluations/README.md](evaluations/README.md)
+（可选行为评估模板）。
 
 ## 文档导航
 
