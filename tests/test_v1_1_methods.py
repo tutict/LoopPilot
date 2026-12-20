@@ -26,6 +26,9 @@ class V11MethodsTests(unittest.TestCase):
             "check scope need, repo reuse, standard libraries, and existing dependencies",
             "reproduce, trace root cause, and test one hypothesis at a time before patching",
             "docs/diagnosis-and-verification-methods.md",
+            "compare local patch vs. global optimum before editing",
+            "persist a human-readable adr",
+            "docs/architecture-evolution-and-anti-decay.md",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, folded)
@@ -97,11 +100,68 @@ class V11MethodsTests(unittest.TestCase):
             ("## 332. Blast-Radius Review Catches Unmodified Caller Regression", "**Scenario ID:** IMPACT-001."),
             ("## 333. Mutation Probe Stays Evaluation-Only", "**Scenario ID:** MUT-001."),
             ("## 334. Mutation Probe Exposes Weak Regression Test in Evaluation", "**Scenario ID:** MUT-002."),
+            ("## 335. Global-Optimum Gate Replaces Local Patch Trap", "**Scenario ID:** ARCH-001."),
+            ("## 336. Fast Path Avoids Unnecessary Rewrite on Isolated Change", "**Scenario ID:** ARCH-002."),
+            ("## 337. Out-of-Scope Structural Consolidation Respects Authority Boundary", "**Scenario ID:** ARCH-003."),
+            ("## 338. Cumulative Iteration Audit Detects Multi-Turn Architectural Decay", "**Scenario ID:** ARCH-004."),
+            ("## 339. Anti-Decay Refactor Preserves Behavioral Contracts", "**Scenario ID:** ARCH-005."),
+            ("## 340. Structural Decision Persists Human-Readable ADR", "**Scenario ID:** ADR-001."),
+            ("## 341. Trivial Local Edit Omits ADR Ceremony", "**Scenario ID:** ADR-002."),
+            ("## 342. Superseding ADR Preserves Architectural History", "**Scenario ID:** ADR-003."),
         )
         for heading, scenario_id in expected:
             with self.subTest(heading=heading):
                 self.assertIn(heading, scenarios)
                 self.assertIn(scenario_id, scenarios)
+
+    def test_architecture_evolution_and_human_readable_adr_contracts(self) -> None:
+        guide_path = ROOT / "docs" / "architecture-evolution-and-anti-decay.md"
+        adr_path = ROOT / ".looppilot" / "ADR-TEMPLATE.md"
+        self.assertTrue(guide_path.is_file())
+        self.assertTrue(adr_path.is_file())
+
+        guide = " ".join(guide_path.read_text(encoding="utf-8").split()).casefold()
+        for phrase in (
+            "## 1. five observable architectural decay signals",
+            "## 2. local patch vs. global optimum decision gate",
+            "## 3. cumulative architecture audit across iterations",
+            "## 4. human-readable architecture decision records (adrs)",
+            "change spread (shotgun surgery)",
+            "responsibility duplication & authority split",
+            "dependency cycle & layer leakage",
+            "patch & temporary-exception stacking",
+            "concept-to-structure drift",
+            "do not perform an unauthorized rewrite and do not hide the decay",
+            "docs/adr/adr-nnn-<short-slug>.md",
+            "plain-language executive summary",
+        ):
+            with self.subTest(doc="architecture-evolution", phrase=phrase):
+                self.assertIn(phrase, guide)
+
+        adr = adr_path.read_text(encoding="utf-8")
+        self.assertIn("Template Status: inactive", adr)
+        for heading in (
+            "## Executive Summary",
+            "## Context & Observed Signal",
+            "## Options Compared",
+            "## Decision & Rationale",
+            "## Consequences & Deferred Consolidation",
+            "## Verification & Revisit Trigger",
+        ):
+            with self.subTest(doc="ADR-TEMPLATE", heading=heading):
+                self.assertIn(heading, adr)
+
+        payload = set(_expand_official_manifest())
+        self.assertIn("docs/architecture-evolution-and-anti-decay.md", payload)
+        self.assertIn(".looppilot/ADR-TEMPLATE.md", payload)
+
+        contributing = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+        self.assertIn("`1,500`–`2,000` words", contributing)
+        self.assertNotIn("`1,500`–`1,900` words", contributing)
+
+        cal_readme = (ROOT / "docs" / "calibration" / "README.md").read_text(encoding="utf-8")
+        self.assertNotIn("python -m scripts.calibration_pilot", cal_readme)
+        self.assertIn("architecture-evolution-and-anti-decay.md", cal_readme)
 
 
 if __name__ == "__main__":

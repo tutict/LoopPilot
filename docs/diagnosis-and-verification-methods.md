@@ -77,7 +77,9 @@ options in this order:
 Minimalism MUST NOT remove necessary controls for security, trust boundaries,
 data integrity, compatibility, concurrency, or accessibility. Pair this ladder
 with LoopPilot's defensive-code proportionality rule in
-[`SKILL.md`](../SKILL.md#5-verification).
+[`SKILL.md`](../SKILL.md#5-verification). When a minimal local patch would
+worsen structural decay or touch core cross-module contracts, escalate to the
+[Global-Optimum Gate and human-readable ADR workflow](architecture-evolution-and-anti-decay.md).
 
 ## 4. Impact-Scope (Blast-Radius) Review
 

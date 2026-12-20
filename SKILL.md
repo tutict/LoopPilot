@@ -16,17 +16,16 @@ diagnosis or recovery after a failed attempt, or explicit `/loop-pilot` or
 trigger. The managed short alias resolves only to this installed protocol, never a
 repository-local substitute.
 
-LoopPilot MUST NOT implicitly activate for simple factual answers, one-step edits,
-casual chat, creative exploration without execution, advice-only planning, or
-requests prohibiting execution. On an explicit small task, keep process proportional
-and never inflate it into a multi-stage loop.
+MUST NOT implicitly activate for factual answers, one-step edits, chat,
+non-executing exploration, advice-only planning, or no-execution requests. Keep
+explicit small tasks proportional; never inflate into multi-stage loops.
 
 ## 2. Purpose and Composition
 
-LoopPilot is a runtime-free pre-execution control protocol carrying the user's Goal
-through planning, execution, verification, adaptation, and an honest stop using
-existing host capabilities; never a replacement planner, engine, or runtime.
-Persistence never expands authority or excuses weak verification.
+LoopPilot is a runtime-free execution-control protocol carrying the Goal through
+planning, action, verification, adaptation, and honest stops via host capabilities;
+never a replacement planner or runtime. Persistence never expands authority or
+excuses weak verification.
 
 When another Skill applies, retain its domain method and required checks inside the
 same Goal and Plan; selection grants no authority. Read
@@ -34,10 +33,9 @@ same Goal and Plan; selection grants no authority. Read
 
 ## 3. Initialize and Mode Selection
 
-Read the latest user instruction, context, available evidence, and host state before
-acting. Reuse and update any existing host Goal, Plan, Todo, Memory, or task status;
-MUST NOT create a competing Plan. Load section 10 documents only for the active
-concern.
+Read the latest instruction, context, evidence, and host state before acting. Reuse
+any existing host Goal, Plan, Todo, Memory, or task status; MUST NOT create a
+competing Plan. Load section 10 docs only when applicable.
 
 Within existing authorization, local, reversible, non-destructive edits and checks
 with no external effects need no stepwise confirmation. This is not a grant of
@@ -63,19 +61,17 @@ sibling `docs/` or `.looppilot/` files inside the installed Skill directory, thi
 file alone suffices for a complete Lightweight loop. Disclose unreadable reference
 paths as an environment limit rather than fabricating reads or aborting bounded work.
 
-Identify only what execution requires: objective, deliverables, constraints, success
-criteria, evidence, and blockers. State material reversible assumptions. Ask only
-for blocking ambiguity or decisions you cannot responsibly make; MUST NOT ask again
-for information already available.
+Identify execution essentials: objective, deliverables, constraints, criteria,
+evidence, blockers. State material reversible assumptions. Ask only for blocking
+ambiguity or non-delegable decisions; MUST NOT re-ask available facts.
 
 ## 4. Execute the Loop and Invariants
 
-Iterate through available host capabilities: inspect Goal/Plan/evidence, run the
-highest-value unblocked action, observe real results, verify against a criterion,
-update native state, and revise the Plan only when evidence changes what happens
-next. Every iteration MUST yield measurable progress, new evidence, a new blocker,
-or a justified Plan change; reflection alone is not progress. Use
-[lifecycle](docs/lifecycle.md) only as a reasoning aid.
+Iterate via host capabilities: inspect Goal/Plan/evidence, take the highest-value
+unblocked step, observe results, verify criteria, update native state, and revise the
+Plan only when evidence changes next steps. Every iteration MUST yield progress,
+evidence, a blocker, or justified Plan change; reflection alone is not progress. Use
+[lifecycle](docs/lifecycle.md) as a reasoning aid only.
 
 **Loop Invariants:**
 
@@ -106,7 +102,12 @@ re-running equivalent checks on unchanged outputs.
   verifying it passes (exempting pure refactors, docs/config, and runner-less
   environments). Before writing new code, check scope need, repo reuse, standard
   libraries, and existing dependencies without weakening security, integrity,
-  compatibility, or accessibility. Report behavior separately from code quality
+  compatibility, or accessibility. For core contracts, cross-module boundaries, or
+  architectural decay (change spread, duplicated authority, dependency cycles,
+  stacked workarounds, concept drift), compare local patch vs. global optimum before
+  editing: consolidate within authorized scope or disclose deferred cleanup, and
+  persist a human-readable ADR (project ADR convention or
+  `docs/adr/ADR-NNN-<slug>.md`). Report behavior separately from code quality
   (maintainability, APIs/types, error boundaries, complexity, duplication); tests
   alone do not establish quality. When tests conflict with an explicit user or
   project behavior contract, cite the governing source and verify a concrete case;
@@ -164,19 +165,18 @@ infeasible goals require citing the conflicting evidence and constraint.
 
 Choose one primary outcome matching the actual stop reason:
 
-- **Completed:** Every deliverable exists, required checks passed on final bytes,
-  criteria are satisfied or waived, and no critical omission remains.
+- **Completed:** Deliverables exist, required checks passed on final bytes, criteria
+  are satisfied or waived, and no critical omission remains.
 - **Partially Completed:** Useful work exists, but unfinished or unverified criteria
   remain; enumerate both explicitly.
 - **Blocked:** Missing prerequisite or authority prevents safe progress; preserve
   useful work and name the smallest unblocker.
-- **Budget Stop:** Explicit resource limit reached or further work is not worth cost;
-  never report as Completed or as an external blocker.
+- **Budget Stop:** Resource limit reached or further work is not worth cost; never
+  report as Completed or external blocker.
 
-Include all five stop fields, stating none when no gap or next action remains:
-**completed work**, **verification evidence actually observed**, **remaining gaps**,
-**stop reason**, and **best next action**. The final reply MUST include an explicitly
-labelled Stop reason, including Completed outcomes.
+Include all five stop fields (stating none where empty): **completed work**,
+**verification evidence actually observed**, **remaining gaps**, **stop reason**, and
+**best next action**. Always explicitly label the Stop reason, including Completed.
 
 For an intentional later-session stop, persist root `CHECKPOINT.md` per the
 [mode-specific contract](docs/full-loop-checkpoint-and-context-recovery.md#intentional-session-stops).
@@ -193,9 +193,9 @@ Without explicit current authorization, MUST NOT commit, push, publish, release,
 deploy, send external messages, delete important data, overwrite unrelated work,
 expose secrets, weaken controls/tests, or perform irreversible operations.
 
-Every new user instruction overrides the current Plan. At the next safe boundary,
-pause, reread Goal/constraints/authority, update the native Plan, and drop cancelled
-actions. If switched to advice-only, stop modifying state immediately.
+New user instructions override the Plan: pause at the next safe boundary, reread
+Goal/constraints/authority, update the Plan, and drop cancelled steps. On advice-only
+switch, stop modifying state immediately.
 
 ## 9. Shared State, Delegation, and Handoff
 
@@ -225,6 +225,7 @@ Read the owning document only when that concern applies:
 | Delegation, review, or integration | [coordination protocol](docs/multi-agent-coordination.md) |
 | Working with another Skill | [Skill collaboration](docs/skill-collaboration.md) |
 | Diagnosis, red-green testing, reuse, or impact review | [diagnosis and verification](docs/diagnosis-and-verification-methods.md) |
+| Global-optimum design, anti-decay, or project ADRs | [architecture evolution](docs/architecture-evolution-and-anti-decay.md) |
 | External facts affecting work | [Research Brief](.looppilot/RESEARCH-TEMPLATE.md) |
 | Context pressure, Checkpoint, or resume | [recovery protocol](docs/full-loop-checkpoint-and-context-recovery.md) |
 | Project completion or release readiness | [Project Closure protocol](docs/project-closure-and-final-delivery.md) |

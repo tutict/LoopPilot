@@ -63,7 +63,10 @@ Before changing guidance, add a focused behavior scenario based on the abstract
 signal. State the prompt shape, expected behavior, and observable failure signals.
 Make the smallest change that addresses the supported pattern. Keep implementation
 examples and evaluation cases separate from protocol rules when progressive
-disclosure can do so without hiding a core invariant.
+disclosure can do so without hiding a core invariant. Evolution works in both
+directions: candidates MAY also simplify or prune rules that cause measurable
+ceremony overhead or become redundant, and every `SKILL.md` change MUST report its
+net word delta against the prompt budget.
 
 Run the focused scenario checks, the repository validator, Skill quick validation,
 `git diff --check`, and the relevant regression tests. Before proposing promotion,

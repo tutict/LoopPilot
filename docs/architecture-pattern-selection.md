@@ -73,3 +73,7 @@ outcome, risk, or recovery value. Before introducing new helpers, abstractions, 
 dependencies, apply the
 [reuse-first minimal complete solution ladder](diagnosis-and-verification-methods.md#3-reuse-first-minimal-complete-solution)
 while preserving security, data integrity, compatibility, and accessibility controls.
+When iterative changes touch core contracts, cross-module boundaries, or observed
+decay signals, apply the
+[Global-Optimum Gate and anti-decay guide](architecture-evolution-and-anti-decay.md)
+and persist a concise human-readable ADR.

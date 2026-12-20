@@ -26,12 +26,9 @@ languages. Translate narrative in a displayed Review while retaining its
 evidence, verdict and source version. The human-authored Review remains the
 authority for its decisions.
 
-The repository-only helper prints the selected document path. A host or reader
-can supply only the locale signals actually available to it. For example:
-
-```text
-python -m scripts.calibration_pilot --host-language zh-CN
-python -m scripts.calibration_pilot --document review-template --language zh-CN
-python -m scripts.calibration_pilot --check
-python -m unittest tests.test_calibration_pilot -v
-```
+The pre-v1.0 maintenance pilot helper scripts (`scripts/calibration_pilot.py` and
+`tests/test_calibration_pilot.py`) were retired into Git history during the v1.0.0
+open-source streamlining; this directory remains a maintenance policy reference.
+For user-project global-optimum architecture decisions, anti-decay checks, and
+human-readable ADRs, use the runtime guide at
+[`docs/architecture-evolution-and-anti-decay.md`](../architecture-evolution-and-anti-decay.md).

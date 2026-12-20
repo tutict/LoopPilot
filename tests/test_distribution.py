@@ -347,6 +347,7 @@ class DistributionLifecycleTests(DistributionFixture):
             "SKILL.md",
             "docs/skill-collaboration.md",
             "docs/diagnosis-and-verification-methods.md",
+            "docs/architecture-evolution-and-anti-decay.md",
         ):
             with self.subTest(document=document):
                 self.assertIn(document, payload)
