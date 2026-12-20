@@ -14,6 +14,10 @@ host and model setup.
 - [`templates/score.md`](templates/score.md) — score observed behavior against
   [`tests/evaluation-rubric.md`](../tests/evaluation-rubric.md) and
   [`tests/scenarios.md`](../tests/scenarios.md).
+- [`templates/mutation-probe.md`](templates/mutation-probe.md) — optional,
+  evaluation-only template for injecting controlled logic faults into an
+  isolated copy when checking whether a candidate improves regression-test
+  fault detection.
 
 ## Honesty Guidelines
 

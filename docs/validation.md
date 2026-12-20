@@ -23,9 +23,10 @@ python scripts/validate.py --extract-mermaid .tmp/mermaid
 ## What `scripts/validate.py` Checks
 
 - Required core files, `SKILL.md` frontmatter and word budget (`1,500`–`2,500`
-  words; `tests/test_rc11_a2_evolution.py` enforces the tighter `1,500`–`1,900`
-  target), and `agents/openai.yaml` mapping integrity (via PyYAML with
-  duplicate-key rejection).
+  words; `tests/test_rc11_a2_evolution.py`, `tests/test_rc13_closure_clarity.py`,
+  and `tests/test_v1_1_methods.py` enforce the tighter `1,500`–`2,000` target),
+  and `agents/openai.yaml` mapping integrity (via PyYAML with duplicate-key
+  rejection).
 - Markdown hygiene across repository docs: balanced code fences, trailing LF,
   zero trailing horizontal whitespace, valid relative links and heading anchors,
   and extractable Mermaid blocks.

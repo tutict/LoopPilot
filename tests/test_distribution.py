@@ -343,7 +343,11 @@ class DistributionLifecycleTests(DistributionFixture):
         payload = _expand_official_manifest()
         self.assertIn("SKILL.md", payload)
 
-        for document in ("SKILL.md", "docs/skill-collaboration.md"):
+        for document in (
+            "SKILL.md",
+            "docs/skill-collaboration.md",
+            "docs/diagnosis-and-verification-methods.md",
+        ):
             with self.subTest(document=document):
                 self.assertIn(document, payload)
                 references = _relative_markdown_links(document)

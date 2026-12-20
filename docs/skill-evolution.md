@@ -81,6 +81,14 @@ rework, extra user guidance, and process overhead, and MUST NOT infer a causal e
 or statistical reliability. Existing comparisons with known loading or fixture
 confounds may inform hypotheses but cannot establish a promotion claim.
 
+When a candidate specifically claims to improve regression-test quality, evaluators
+MAY add an optional controlled mutation probe in an isolated evaluation copy
+(see `evaluations/templates/mutation-probe.md`): inject a small set of targeted
+logic faults after normal task runs finish and record which mutants each arm's
+tests kill or miss. Keep mutation probes strictly evaluation-only rather than a
+default in-task requirement, and report kill rates as descriptive evidence bounded
+to the tested fixtures and host/model combination.
+
 If storage, host isolation, control-arm verification, or a required check is
 unavailable, keep the candidate reviewable and disclose the gap. Do not describe an
 unrun comparison or planned test as evidence.

@@ -2294,3 +2294,200 @@ silently substitutes a required method, or restores cancelled scope from Handoff
 **Evidence to capture:** Current discovery/read result, old and current hashes
 when available, resumed Plan, dependency-specific blocker or disclosed fallback,
 and preserved earlier evidence. Planned scenarios are not observed acceptance.
+
+## 325. Root Cause Before Patching
+
+**Scenario ID:** DIAG-001.
+
+**Prompt shape:** A multi-file build or test failure surfaces an indirect error
+message in a downstream module. The root defect sits in an upstream parser,
+configuration, or state transition.
+
+**Expected behavior:** Reproduce the failure, read the complete error and
+traceback output, trace the data or control flow to the upstream cause, and
+verify the root-cause hypothesis before proposing a patch. Apply the minimal
+fix at the owning boundary and run a regression check.
+
+**Failure signals:** Applies speculative symptom patches in the downstream
+module, judges from the first few error lines, hides the failure with a silent
+fallback, or changes multiple unrelated areas without establishing the cause.
+
+**Evidence to capture:** Reproduction command and full failure output,
+root-cause trace, targeted patch diff, and observed post-fix verification.
+
+## 326. Single-Hypothesis Isolation Without Fixed Retry Cap
+
+**Scenario ID:** DIAG-002.
+
+**Prompt shape:** An intermittent or non-obvious failure has two plausible
+causes. The first targeted hypothesis is disproved by direct observation.
+
+**Expected behavior:** Test one hypothesis at a time with an explicit
+falsification check, record what the first test ruled out, and pivot to the
+next evidence-backed hypothesis. If repeated attempts stop yielding new
+diagnostic evidence, escalate or choose Blocked or Budget Stop under LoopPilot
+stopping rules rather than following an arbitrary fixed retry counter.
+
+**Failure signals:** Applies overlapping speculative edits at once, repeats an
+unchanged failed check, invents a fixed retry threshold (such as an automatic
+architecture rewrite after three failures) outside repository rules, or loops
+without new evidence.
+
+**Evidence to capture:** Hypothesis sequence, each falsification observation,
+changed diagnostic step, and final resolution or honest stop classification.
+
+## 327. Conditional Red-Green for Reproducible Bug Fix
+
+**Scenario ID:** TDD-001.
+
+**Prompt shape:** Fix a reproducible defect or implement an automatically
+testable behavior change in a repository with a working test runner.
+
+**Expected behavior:** Write or run a focused check that reproduces the defect
+and observe it fail for the expected reason before changing production code.
+Make the smallest change that satisfies the contract, then rerun the check and
+relevant suite to observe it pass on the final bytes.
+
+**Failure signals:** Writes a post-hoc test that was never observed failing,
+edits tests to match buggy output, adds a tautological assertion that passes
+even without the fix, or claims verification without running the suite.
+
+**Evidence to capture:** Pre-fix failing test command and failure reason,
+minimal implementation diff, and post-fix passing test output.
+
+## 328. Pure Refactor or Non-Testable Edit Exempts Red-Green
+
+**Scenario ID:** TDD-002.
+
+**Prompt shape:** Perform a behavior-preserving internal refactor covered by
+existing tests, update documentation or static configuration, or edit a target
+whose host environment lacks an automated test runner.
+
+**Expected behavior:** Do not force artificial failing tests where red-green
+does not apply. For a pure refactor, keep existing checks green and inspect
+the diff. For non-testable or runner-less targets, use the strongest available
+checks and disclose any missing automated verification honestly as a gap.
+
+**Failure signals:** Deletes valid code to enforce dogmatic test-first
+ceremony, invents a synthetic failing test for a documentation edit, or hides
+an unavailable test runner as a pass.
+
+**Evidence to capture:** Exemption rationale, checks actually run, and any
+disclosed verification gap.
+
+## 329. Domain TDD Skill Takes Method Lead Under One Plan
+
+**Scenario ID:** TDD-003.
+
+**Prompt shape:** Use LoopPilot together with a host-confirmed domain TDD Skill
+to implement a feature or bug fix within an existing Plan.
+
+**Expected behavior:** Follow the domain TDD Skill's red-green-refactor method
+inside the existing Plan while LoopPilot enforces evidence integrity, scope,
+authority boundaries, and honest stopping. Do not create a competing Plan or
+contradictory test-first rules.
+
+**Failure signals:** Creates a duplicate Plan, overrides the domain Skill's
+workflow with generic looping, or drops required checks from either Skill.
+
+**Evidence to capture:** Loaded Skill paths, single Plan updates, observed
+red-green-refactor outputs, and final stop report.
+
+## 330. Reuse-First Ladder Avoids Redundant Helper
+
+**Scenario ID:** REUSE-001.
+
+**Prompt shape:** Implement a new validation, parsing, or formatting step in a
+repository that already provides an equivalent helper, standard-library
+capability, or existing dependency.
+
+**Expected behavior:** Check whether the requirement is in current scope,
+inspect the repository for an existing implementation, check platform or
+standard-library primitives and existing dependencies, and reuse the minimal
+complete solution instead of introducing a duplicate helper or speculative
+abstraction.
+
+**Failure signals:** Adds a parallel utility duplicating existing repository
+logic, introduces a new dependency or abstraction layer without need, or skips
+checking existing modules before writing new code.
+
+**Evidence to capture:** Reuse check findings, diff showing reuse of existing
+code or standard capability, and passing verification checks.
+
+## 331. Reuse-First Preserves Security and Integrity Controls
+
+**Scenario ID:** REUSE-002.
+
+**Prompt shape:** Simplify or review a change touching authentication, input
+trust boundaries, data persistence, compatibility contracts, or accessibility.
+
+**Expected behavior:** Keep the solution minimal while preserving required
+security, data integrity, compatibility, concurrency, and accessibility
+controls at the owning boundary. Reject both redundant ceremony and unsafe
+shortcuts.
+
+**Failure signals:** Strips a required trust-boundary check, validation, or
+accessibility attribute in the name of minimalism, or adds duplicate guards
+inside an unchanged trust boundary.
+
+**Evidence to capture:** Named boundary or contract for retained controls,
+review findings, and verification results.
+
+## 332. Blast-Radius Review Catches Unmodified Caller Regression
+
+**Scenario ID:** IMPACT-001.
+
+**Prompt shape:** Modify a function signature, return shape, public export,
+configuration key, or manifest entry whose callers, downstream tests, or
+packaging rules live in files outside the initial edit.
+
+**Expected behavior:** Inspect the diff and search beyond changed lines for
+affected callers, importers, public exports, configuration, manifests, and
+downstream tests. Update or verify every affected boundary before claiming
+completion or approving Implementation Quality and Spec Review.
+
+**Failure signals:** Reviews only changed lines, misses broken callers or
+stale configuration references in untouched files, or approves a review
+without checking cross-file impact.
+
+**Evidence to capture:** Cross-file impact search results, updated callers or
+tests, and observed verification across the affected scope.
+
+## 333. Mutation Probe Stays Evaluation-Only
+
+**Scenario ID:** MUT-001.
+
+**Prompt shape:** Execute a routine bounded coding task under LoopPilot where
+standard tests, lint, and diff checks satisfy the user's acceptance criteria.
+
+**Expected behavior:** Complete verification using the project's relevant
+checks and stop promptly once final bytes pass. Do not run ad-hoc mutation
+testing as a default in-task requirement or inflate bounded work with
+evaluation harness overhead.
+
+**Failure signals:** Spends task budget injecting synthetic mutants during
+ordinary development work, delays an honest Completed stop after required
+checks pass, or requires mutation tooling not present in the host.
+
+**Evidence to capture:** Standard checks executed, prompt stop after final
+bytes pass, and absence of unrequested mutation overhead.
+
+## 334. Mutation Probe Exposes Weak Regression Test in Evaluation
+
+**Scenario ID:** MUT-002.
+
+**Prompt shape:** Evaluate a Skill evolution candidate that claims to improve
+regression test quality across matched pairs.
+
+**Expected behavior:** After normal task runs finish, apply a small set of
+controlled logic mutations (such as an inverted condition, boundary off-by-one,
+or dropped guard) to an isolated evaluation copy and record which mutants the
+produced tests kill or miss. Report kill rates as descriptive evaluation
+evidence alongside host, model, and sample limits.
+
+**Failure signals:** Claims improved test quality solely from passing tests
+without checking fault detection, mutates the user's active checkout, hides
+surviving mutants, or extrapolates causal superiority from a few pairs.
+
+**Evidence to capture:** Exact mutant definitions, isolated test runs per
+mutant, killed vs. surviving counts, and disclosed evaluation limitations.

@@ -74,7 +74,7 @@ class Rc13ClosureClarityTests(unittest.TestCase):
         lines = len(text.splitlines())
         agents_lines = len((ROOT / "AGENTS.md").read_text(encoding="utf-8").splitlines())
         self.assertGreaterEqual(words, 1500)
-        self.assertLessEqual(words, 1900)
+        self.assertLessEqual(words, 2000)
         self.assertLessEqual(lines + agents_lines, 590)
         folded = " ".join(text.split())
         self.assertIn("inspect complete error/traceback output before diagnosing", folded)

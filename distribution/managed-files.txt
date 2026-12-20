@@ -27,6 +27,7 @@ AGENTS.md
 LICENSE
 docs/architecture-pattern-selection.md
 docs/coordination-necessity-and-delegation-fallback.md
+docs/diagnosis-and-verification-methods.md
 docs/full-loop-checkpoint-and-context-recovery.md
 docs/full-loop-contracts-and-ledgers.md
 docs/full-loop-delivery-review-and-closure.md

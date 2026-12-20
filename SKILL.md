@@ -100,7 +100,13 @@ Once final bytes pass all required checks, stop promptly; do not spend budget
 re-running equivalent checks on unchanged outputs.
 
 - **Programming:** Run relevant available tests, builds, lint, type, and runtime
-  checks, and inspect the diff. Report behavior separately from code quality
+  checks, inspecting both the diff and affected callers, exports, configs, and
+  tests. For reproducible, testable bug fixes or behavior changes, observe a
+  focused check fail for the expected reason before applying the minimal fix and
+  verifying it passes (exempting pure refactors, docs/config, and runner-less
+  environments). Before writing new code, check scope need, repo reuse, standard
+  libraries, and existing dependencies without weakening security, integrity,
+  compatibility, or accessibility. Report behavior separately from code quality
   (maintainability, APIs/types, error boundaries, complexity, duplication); tests
   alone do not establish quality. When tests conflict with an explicit user or
   project behavior contract, cite the governing source and verify a concrete case;
@@ -149,9 +155,10 @@ Completed or Blocked.
 
 Update the native Plan only when evidence justifies a change: disproved assumption,
 new constraint/blocker/regression, clearly better path, or changed Goal. Classify
-failures before acting: recoverable failures need a material change, real blockers
-require stopping with the smallest unblocker, and infeasible goals require citing the
-conflicting evidence and constraint.
+failures before acting: reproduce, trace root cause, and test one hypothesis at a
+time before patching rather than stacking symptom fixes. Recoverable failures need
+a material change, real blockers require stopping with the smallest unblocker, and
+infeasible goals require citing the conflicting evidence and constraint.
 
 ## 7. Stop
 
@@ -217,6 +224,7 @@ Read the owning document only when that concern applies:
 | Lifecycle fact ownership | [mode and state sources](docs/protocol-modes-and-state-sources.md) |
 | Delegation, review, or integration | [coordination protocol](docs/multi-agent-coordination.md) |
 | Working with another Skill | [Skill collaboration](docs/skill-collaboration.md) |
+| Diagnosis, red-green testing, reuse, or impact review | [diagnosis and verification](docs/diagnosis-and-verification-methods.md) |
 | External facts affecting work | [Research Brief](.looppilot/RESEARCH-TEMPLATE.md) |
 | Context pressure, Checkpoint, or resume | [recovery protocol](docs/full-loop-checkpoint-and-context-recovery.md) |
 | Project completion or release readiness | [Project Closure protocol](docs/project-closure-and-final-delivery.md) |

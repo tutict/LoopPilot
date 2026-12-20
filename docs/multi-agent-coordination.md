@@ -226,7 +226,11 @@ cancel, or rewrite invalid Task Contracts before execution continues.
 The [review template](../.looppilot/tasks/REVIEW-TEMPLATE.md) requires an overall
 decision, four independent axis decisions, applicability evidence where N/A is
 used, checked criteria, findings, corrections, verification gaps, a rationale,
-and an authority note.
+and an authority note. For code and configuration changes, Spec and
+Implementation Quality Reviews SHOULD inspect affected callers, public exports,
+configurations, manifests, downstream tests, and reuse opportunities beyond the
+changed lines per
+[diagnosis and verification methods](diagnosis-and-verification-methods.md#4-impact-scope-blast-radius-review).
 
 Approval requires:
 
