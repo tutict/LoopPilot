@@ -1,7 +1,11 @@
-"""Regression tests for v1.1.0 diagnosis, conditional red-green, reuse, impact review, and mutation-probe contracts."""
+"""Regression tests for v1.1.0 engineering methods, architecture anti-decay, human-readable ADRs, and mutation-probe contracts."""
 from __future__ import annotations
 
 from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 
 from test_distribution import _expand_official_manifest
@@ -87,7 +91,7 @@ class V11MethodsTests(unittest.TestCase):
         payload = set(_expand_official_manifest())
         self.assertNotIn("evaluations/templates/mutation-probe.md", payload)
 
-    def test_scenarios_cover_v1_1_methods_325_to_334(self) -> None:
+    def test_scenarios_cover_v1_1_methods_325_to_342(self) -> None:
         scenarios = (ROOT / "tests" / "scenarios.md").read_text(encoding="utf-8")
         expected = (
             ("## 325. Root Cause Before Patching", "**Scenario ID:** DIAG-001."),
@@ -162,6 +166,32 @@ class V11MethodsTests(unittest.TestCase):
         cal_readme = (ROOT / "docs" / "calibration" / "README.md").read_text(encoding="utf-8")
         self.assertNotIn("python -m scripts.calibration_pilot", cal_readme)
         self.assertIn("architecture-evolution-and-anti-decay.md", cal_readme)
+
+    def test_validate_py_rejects_active_or_broken_adr_template(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            copy_root = Path(tmp) / "repo"
+            shutil.copytree(
+                ROOT,
+                copy_root,
+                ignore=shutil.ignore_patterns(".git", ".tmp", "__pycache__"),
+            )
+            adr_file = copy_root / ".looppilot" / "ADR-TEMPLATE.md"
+            original = adr_file.read_text(encoding="utf-8")
+            adr_file.write_text(
+                original.replace("Template Status: inactive", "Template Status: active")
+                .replace("## Executive Summary", "## Summary"),
+                encoding="utf-8",
+            )
+            proc = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "validate.py"), "--root", str(copy_root)],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertNotEqual(proc.returncode, 0)
+            combined = proc.stdout + proc.stderr
+            self.assertIn(".looppilot/ADR-TEMPLATE.md: template must declare 'Template Status: inactive'", combined)
+            self.assertIn(".looppilot/ADR-TEMPLATE.md: missing required heading '## Executive Summary'", combined)
 
 
 if __name__ == "__main__":

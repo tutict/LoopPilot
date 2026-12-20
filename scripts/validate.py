@@ -296,6 +296,14 @@ SHARED_STATE_HEADINGS = {
         "## Active Decisions",
         "## Superseded Decisions",
     ),
+    ".looppilot/ADR-TEMPLATE.md": (
+        "## Executive Summary",
+        "## Context & Observed Signal",
+        "## Options Compared",
+        "## Decision & Rationale",
+        "## Consequences & Deferred Consolidation",
+        "## Verification & Revisit Trigger",
+    ),
     ".looppilot/DELEGATION.md": (
         "## Parent Goal",
         "## Active Assignments",
@@ -1077,8 +1085,14 @@ def validate_shared_state(root: Path, errors: list[str]) -> None:
         )
 
     decisions_path = Path(".looppilot/DECISIONS.md")
+    adr_template_path = Path(".looppilot/ADR-TEMPLATE.md")
+    adr_text = (root / adr_template_path).read_text(encoding="utf-8")
+    if not re.search(r"^Template Status:[ \t]*inactive[ \t]*$", adr_text, re.MULTILINE):
+        errors.append(
+            f"{adr_template_path.as_posix()}: template must declare 'Template Status: inactive'"
+        )
     for relative in (
-        delegation_path, state_path, handoff_path, decisions_path
+        delegation_path, state_path, handoff_path, decisions_path, adr_template_path
     ):
         text = (root / relative).read_text(encoding="utf-8")
         if not UPDATED_PATTERN.search(text):

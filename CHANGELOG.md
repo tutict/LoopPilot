@@ -1,5 +1,68 @@
 # Changelog
 
+## v1.1.0 -- 2026-12-20
+
+Execution precision, falsifiable verification, anti-decay architecture evolution,
+and human-readable project ADRs.
+
+- **Pure-runtime Skill payload (`77` files):** keeps `SKILL.md` compact
+  (`1,977` words / `239` lines, pure ASCII + LF; target budget `1,500`–`2,000`
+  words, combined `SKILL.md` + `AGENTS.md` `480 <= 590` lines) while routing
+  detailed procedures through progressive disclosure.
+- **Diagnosis, Conditional Red-Green, Reuse-First, and Impact-Scope Review
+  (`docs/diagnosis-and-verification-methods.md`):**
+  - Root-cause-first failure diagnosis (reproduce, inspect full error output,
+    trace owning boundary, test one hypothesis at a time) without an arbitrary
+    fixed retry cap.
+  - Conditional red-green verification for reproducible, automatically testable
+    bug fixes and behavior changes, with explicit exemptions for pure refactors,
+    docs/config, and runner-less environments, plus domain TDD Skill precedence.
+  - Five-step reuse-first minimal complete solution ladder preserving security,
+    data integrity, compatibility, and accessibility controls.
+  - Impact-scope (blast-radius) review beyond changed diff lines across callers,
+    exports, configurations, manifests, and downstream tests.
+- **Global-Optimum Anti-Decay Evolution & Human-Readable Project ADRs
+  (`docs/architecture-evolution-and-anti-decay.md`, `.looppilot/ADR-TEMPLATE.md`):**
+  - Five observable, evidence-backed architectural decay signals (change spread,
+    duplicated authority, dependency cycles/layer leakage, stacked workarounds,
+    concept-to-structure drift).
+  - Local Patch vs. Global Optimum Decision Gate reconciling single-task
+    minimalism with multi-iteration architectural health while strictly
+    respecting scope and authorization boundaries.
+  - Cumulative architecture audit across iterations beyond single-commit diffs.
+  - Automatic persistence of concise, human-readable project ADRs on
+    Global-Optimum Gate decisions (reusing project ADR conventions or defaulting
+    to `docs/adr/ADR-NNN-<slug>.md`, kept separate from task-local
+    `.looppilot/DECISIONS.md` and omitted on trivial Fast-Path edits).
+- **Evaluation & Maintenance Enhancements:**
+  - Optional, evaluation-only controlled mutation probe template
+    (`evaluations/templates/mutation-probe.md`, excluded from runtime installs)
+    and bidirectional pruning guidance in `docs/skill-evolution.md`.
+  - Eighteen new behavioral scenarios (`#325`–`#342`: `DIAG`, `TDD`, `REUSE`,
+    `IMPACT`, `MUT`, `ARCH`, `ADR`), `scripts/validate.py` checks for
+    `.looppilot/ADR-TEMPLATE.md`, regression suite `tests/test_v1_1_methods.py`,
+    updated `CONTRIBUTING.md` budget (`1,500`–`2,000` words), and cleanup of
+    retired pre-v1.0 `calibration_pilot` helper commands in
+    `docs/calibration/README.md`.
+- **Honest Observed Behavioral Evidence (Small-Sample, Descriptive Only):**
+  - **Claude Code `2.1.353`** (`gemini-4-neon-cc-format[1m]`, project-scoped
+    isolation): matched-pair runs on `534ff72` (Pair-1..4) and `0582a8b`
+    (Pair-4 negative control and Pair-5 anti-decay/ADR) showed true
+    Red-before-Green ordering on Pair-2 (`v1.1.0` vs. `v1.0.0`, with both arms
+    killing `4/4` controlled mutants — ceiling tie), automatic single-authority
+    consolidation plus human-readable `ADR-001` on Pair-5 (`203.9s` vs.
+    `214.6s`, `0` ADRs on `v1.0.0`), and zero spurious ADRs or unnecessary doc
+    loads on Pair-4 (`95.3s`).
+  - **Codex CLI `0.177.4`** (`gpt-6.1-sol`, isolated `.agents/skills/loop-pilot`):
+    matched-pair runs on `0582a8b` showed `4/4` controlled mutants killed on
+    Pair-2 (both arms, ceiling tie), automatic single-authority consolidation
+    plus human-readable `ADR-001` on Pair-5 (`238.5s` vs. `243.9s`, `0` ADRs on
+    `v1.0.0`), and zero spurious ADRs or unnecessary doc loads on Pair-4
+    (`144.3s`).
+  - Small-sample matched pairs are descriptive evidence bounded to the tested
+    fixtures and host/model combinations; Full Loop ergonomics remain deferred
+    to `v1.2.0` and broader host compatibility remains open to community testing.
+
 ## v1.0.0 -- 2026-12-19
 
 First open-source `v1.0.0` release of LoopPilot.

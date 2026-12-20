@@ -133,11 +133,11 @@ LoopPilot 会按任务复杂度自动匹配投入深度，覆盖编程与**多�
 
 ## 边界与兼容性
 
-LoopPilot **`v1.0.0`** 的运行时分发包仅包含 74 个纯文本/脚本文件，无任何运行时依赖。使用前请了解以下真实边界：
+LoopPilot **`v1.1.0`** 的运行时分发包仅包含 77 个纯文本/脚本文件，无任何运行时依赖。使用前请了解以下真实边界：
 
 - **是指令纪律，不是魔法引擎：** LoopPilot 不自带独立运行时、调度器或沙箱，它完全依托宿主已有能力发挥作用，无法凭空补齐宿主缺失的工具。
 - **CI 自动化验证：** 每次提交都会运行静态协议/YAML/链接/Mermaid 校验（`scripts/validate.py`）、核心单元测试，以及 Ubuntu、macOS 和 Windows（PowerShell 5.1 & 7）四平台原生安装/状态/更新/卸载生命周期测试。
-- **行为实测与社区共建：** 发布前的 Codex（`codex-cli 0.172.0`）受控测试中，Lightweight 显式/隐式激活与 Skill 协同表现出色（独立盲审 `31/33`–`33/33`）；Full Loop 长程多 Agent 治理效果则较依赖底层模型与宿主的长程遵循能力。Claude Code、Codex、Gemini CLI、GitHub Copilot 及其他宿主的广泛兼容性欢迎社区共同实测与提 PR 改进。
+- **行为实测与社区共建：** 在 Claude Code（`2.1.353`，`gemini-4-neon-cc-format[1m]`）与 Codex CLI（`0.177.4`，`gpt-6.1-sol`）上的小规模配对实测（延续发布前 `codex-cli 0.172.0` 的 Lightweight 与 Skill 协同记录）观测到了先红后绿验证、结构任务自动单权威收口并沉淀高可读性项目 ADR，以及简单文档改动零误建 ADR / 零冗余仪式。小样本配对仅为描述性证据；Full Loop 长程多 Agent 治理效果较依赖底层模型与宿主能力，更广泛的跨宿主兼容性欢迎社区共同实测与提 PR 改进。
 
 ---
 
@@ -147,6 +147,8 @@ LoopPilot **`v1.0.0`** 的运行时分发包仅包含 74 个纯文本/脚本文�
 | --- | --- |
 | [`SKILL.md`](SKILL.md) | Agent 实际加载的核心指令 |
 | [安装指南](docs/installation.md) | 安装、更新、状态查询、备份、卸载与 `/lp` 短别名 |
+| [诊断与验证方法](docs/diagnosis-and-verification-methods.md) | 根因优先诊断、条件式红绿测试、复用梯度与变更影响面审查 |
+| [架构演进与 ADR](docs/architecture-evolution-and-anti-decay.md) | 全局最优决策门、5 项腐化信号、跨迭代累计审计与高可读性项目 ADR |
 | [安全与停止](docs/safety-and-stopping.md) | 授权边界与停止状态分类 |
 | [Skill 协同](docs/skill-collaboration.md) | 与其他领域 Skill 在同一计划下协作 |
 | [宿主能力](docs/host-capabilities.md) | 工具与持久化能力对执行方式的影响 |
