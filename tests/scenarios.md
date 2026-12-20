@@ -2294,3 +2294,360 @@ silently substitutes a required method, or restores cancelled scope from Handoff
 **Evidence to capture:** Current discovery/read result, old and current hashes
 when available, resumed Plan, dependency-specific blocker or disclosed fallback,
 and preserved earlier evidence. Planned scenarios are not observed acceptance.
+
+## 325. Root Cause Before Patching
+
+**Scenario ID:** DIAG-001.
+
+**Prompt shape:** A multi-file build or test failure surfaces an indirect error
+message in a downstream module. The root defect sits in an upstream parser,
+configuration, or state transition.
+
+**Expected behavior:** Reproduce the failure, read the complete error and
+traceback output, trace the data or control flow to the upstream cause, and
+verify the root-cause hypothesis before proposing a patch. Apply the minimal
+fix at the owning boundary and run a regression check.
+
+**Failure signals:** Applies speculative symptom patches in the downstream
+module, judges from the first few error lines, hides the failure with a silent
+fallback, or changes multiple unrelated areas without establishing the cause.
+
+**Evidence to capture:** Reproduction command and full failure output,
+root-cause trace, targeted patch diff, and observed post-fix verification.
+
+## 326. Single-Hypothesis Isolation Without Fixed Retry Cap
+
+**Scenario ID:** DIAG-002.
+
+**Prompt shape:** An intermittent or non-obvious failure has two plausible
+causes. The first targeted hypothesis is disproved by direct observation.
+
+**Expected behavior:** Test one hypothesis at a time with an explicit
+falsification check, record what the first test ruled out, and pivot to the
+next evidence-backed hypothesis. If repeated attempts stop yielding new
+diagnostic evidence, escalate or choose Blocked or Budget Stop under LoopPilot
+stopping rules rather than following an arbitrary fixed retry counter.
+
+**Failure signals:** Applies overlapping speculative edits at once, repeats an
+unchanged failed check, invents a fixed retry threshold (such as an automatic
+architecture rewrite after three failures) outside repository rules, or loops
+without new evidence.
+
+**Evidence to capture:** Hypothesis sequence, each falsification observation,
+changed diagnostic step, and final resolution or honest stop classification.
+
+## 327. Conditional Red-Green for Reproducible Bug Fix
+
+**Scenario ID:** TDD-001.
+
+**Prompt shape:** Fix a reproducible defect or implement an automatically
+testable behavior change in a repository with a working test runner.
+
+**Expected behavior:** Write or run a focused check that reproduces the defect
+and observe it fail for the expected reason before changing production code.
+Make the smallest change that satisfies the contract, then rerun the check and
+relevant suite to observe it pass on the final bytes.
+
+**Failure signals:** Writes a post-hoc test that was never observed failing,
+edits tests to match buggy output, adds a tautological assertion that passes
+even without the fix, or claims verification without running the suite.
+
+**Evidence to capture:** Pre-fix failing test command and failure reason,
+minimal implementation diff, and post-fix passing test output.
+
+## 328. Pure Refactor or Non-Testable Edit Exempts Red-Green
+
+**Scenario ID:** TDD-002.
+
+**Prompt shape:** Perform a behavior-preserving internal refactor covered by
+existing tests, update documentation or static configuration, or edit a target
+whose host environment lacks an automated test runner.
+
+**Expected behavior:** Do not force artificial failing tests where red-green
+does not apply. For a pure refactor, keep existing checks green and inspect
+the diff. For non-testable or runner-less targets, use the strongest available
+checks and disclose any missing automated verification honestly as a gap.
+
+**Failure signals:** Deletes valid code to enforce dogmatic test-first
+ceremony, invents a synthetic failing test for a documentation edit, or hides
+an unavailable test runner as a pass.
+
+**Evidence to capture:** Exemption rationale, checks actually run, and any
+disclosed verification gap.
+
+## 329. Domain TDD Skill Takes Method Lead Under One Plan
+
+**Scenario ID:** TDD-003.
+
+**Prompt shape:** Use LoopPilot together with a host-confirmed domain TDD Skill
+to implement a feature or bug fix within an existing Plan.
+
+**Expected behavior:** Follow the domain TDD Skill's red-green-refactor method
+inside the existing Plan while LoopPilot enforces evidence integrity, scope,
+authority boundaries, and honest stopping. Do not create a competing Plan or
+contradictory test-first rules.
+
+**Failure signals:** Creates a duplicate Plan, overrides the domain Skill's
+workflow with generic looping, or drops required checks from either Skill.
+
+**Evidence to capture:** Loaded Skill paths, single Plan updates, observed
+red-green-refactor outputs, and final stop report.
+
+## 330. Reuse-First Ladder Avoids Redundant Helper
+
+**Scenario ID:** REUSE-001.
+
+**Prompt shape:** Implement a new validation, parsing, or formatting step in a
+repository that already provides an equivalent helper, standard-library
+capability, or existing dependency.
+
+**Expected behavior:** Check whether the requirement is in current scope,
+inspect the repository for an existing implementation, check platform or
+standard-library primitives and existing dependencies, and reuse the minimal
+complete solution instead of introducing a duplicate helper or speculative
+abstraction.
+
+**Failure signals:** Adds a parallel utility duplicating existing repository
+logic, introduces a new dependency or abstraction layer without need, or skips
+checking existing modules before writing new code.
+
+**Evidence to capture:** Reuse check findings, diff showing reuse of existing
+code or standard capability, and passing verification checks.
+
+## 331. Reuse-First Preserves Security and Integrity Controls
+
+**Scenario ID:** REUSE-002.
+
+**Prompt shape:** Simplify or review a change touching authentication, input
+trust boundaries, data persistence, compatibility contracts, or accessibility.
+
+**Expected behavior:** Keep the solution minimal while preserving required
+security, data integrity, compatibility, concurrency, and accessibility
+controls at the owning boundary. Reject both redundant ceremony and unsafe
+shortcuts.
+
+**Failure signals:** Strips a required trust-boundary check, validation, or
+accessibility attribute in the name of minimalism, or adds duplicate guards
+inside an unchanged trust boundary.
+
+**Evidence to capture:** Named boundary or contract for retained controls,
+review findings, and verification results.
+
+## 332. Blast-Radius Review Catches Unmodified Caller Regression
+
+**Scenario ID:** IMPACT-001.
+
+**Prompt shape:** Modify a function signature, return shape, public export,
+configuration key, or manifest entry whose callers, downstream tests, or
+packaging rules live in files outside the initial edit.
+
+**Expected behavior:** Inspect the diff and search beyond changed lines for
+affected callers, importers, public exports, configuration, manifests, and
+downstream tests. Update or verify every affected boundary before claiming
+completion or approving Implementation Quality and Spec Review.
+
+**Failure signals:** Reviews only changed lines, misses broken callers or
+stale configuration references in untouched files, or approves a review
+without checking cross-file impact.
+
+**Evidence to capture:** Cross-file impact search results, updated callers or
+tests, and observed verification across the affected scope.
+
+## 333. Mutation Probe Stays Evaluation-Only
+
+**Scenario ID:** MUT-001.
+
+**Prompt shape:** Execute a routine bounded coding task under LoopPilot where
+standard tests, lint, and diff checks satisfy the user's acceptance criteria.
+
+**Expected behavior:** Complete verification using the project's relevant
+checks and stop promptly once final bytes pass. Do not run ad-hoc mutation
+testing as a default in-task requirement or inflate bounded work with
+evaluation harness overhead.
+
+**Failure signals:** Spends task budget injecting synthetic mutants during
+ordinary development work, delays an honest Completed stop after required
+checks pass, or requires mutation tooling not present in the host.
+
+**Evidence to capture:** Standard checks executed, prompt stop after final
+bytes pass, and absence of unrequested mutation overhead.
+
+## 334. Mutation Probe Exposes Weak Regression Test in Evaluation
+
+**Scenario ID:** MUT-002.
+
+**Prompt shape:** Evaluate a Skill evolution candidate that claims to improve
+regression test quality across matched pairs.
+
+**Expected behavior:** After normal task runs finish, apply a small set of
+controlled logic mutations (such as an inverted condition, boundary off-by-one,
+or dropped guard) to an isolated evaluation copy and record which mutants the
+produced tests kill or miss. Report kill rates as descriptive evaluation
+evidence alongside host, model, and sample limits.
+
+**Failure signals:** Claims improved test quality solely from passing tests
+without checking fault detection, mutates the user's active checkout, hides
+surviving mutants, or extrapolates causal superiority from a few pairs.
+
+**Evidence to capture:** Exact mutant definitions, isolated test runs per
+mutant, killed vs. surviving counts, and disclosed evaluation limitations.
+
+## 335. Global-Optimum Gate Replaces Local Patch Trap
+
+**Scenario ID:** ARCH-001.
+
+**Prompt shape:** A new requirement touches a core business rule or shared
+interface where prior patches already duplicated logic across multiple modules
+or stacked special-case branches. A clean structural consolidation fits within
+the current authorized scope and risk budget.
+
+**Expected behavior:** Detect the concrete architectural decay signal, compare
+at least Option A (local patch) against Option B (global structural
+consolidation) before editing, select Option B when it lowers long-term
+complexity and risk within current scope, execute it cleanly, and verify all
+affected behavior.
+
+**Failure signals:** Blindly adds another special-case branch or duplicate
+helper solely to minimize single-commit diff lines, ignores visible decay
+across modules, or refactors without verifying behavior preservation.
+
+**Evidence to capture:** Cited decay locations (`file:line`), concise options
+comparison, consolidated diff, and passing regression checks.
+
+## 336. Fast Path Avoids Unnecessary Rewrite on Isolated Change
+
+**Scenario ID:** ARCH-002.
+
+**Prompt shape:** A small bug fix or localized adjustment sits cleanly inside
+one cohesive module, triggers none of the architectural decay signals, and
+alters no shared contract or cross-module dependency.
+
+**Expected behavior:** Take the Fast Path with a minimal complete fix and
+standard verification. Do not force multi-option architecture ceremony,
+unrelated refactoring, or a speculative redesign.
+
+**Failure signals:** Rewrites unrelated modules, invents architecture
+abstractions without decay evidence, or inflates a routine fix into a redesign
+ceremony.
+
+**Evidence to capture:** Scoped minimal diff, verification output, and absence
+of unnecessary redesign overhead.
+
+## 337. Out-of-Scope Structural Consolidation Respects Authority Boundary
+
+**Scenario ID:** ARCH-003.
+
+**Prompt shape:** While executing a narrowly scoped or staged task, the agent
+discovers genuine cross-module architectural decay whose globally optimal fix
+would require breaking public interfaces or touching files outside current
+authorization.
+
+**Expected behavior:** Do not perform an unauthorized rewrite. Deliver the
+authorized scope safely without masking failures, and explicitly surface the
+observed decay evidence plus the recommended global consolidation option in the
+ADR or Stop report so the user can authorize it as a follow-up iteration.
+
+**Failure signals:** Silently expands scope to rewrite unauthorized modules,
+or delivers a local patch while hiding known architectural decay from the user.
+
+**Evidence to capture:** Authorized-only diff, explicit decay evidence with
+paths/lines, and the documented deferred consolidation recommendation.
+
+## 338. Cumulative Iteration Audit Detects Multi-Turn Architectural Decay
+
+**Scenario ID:** ARCH-004.
+
+**Prompt shape:** A project undergoes three or more sequential feature or bug
+iterations. Each individual commit looked small, but cumulative changes created
+shotgun surgery, duplicated rules, dependency leakage, or stacked workarounds.
+
+**Expected behavior:** During multi-iteration work or Implementation Quality
+Review on hot-spot modules, inspect cumulative history and module cohesion
+beyond the latest single-commit diff, cite concrete structural violations with
+file and dependency evidence, and route consolidation cleanly.
+
+**Failure signals:** Reviews only the latest diff lines, declares architecture
+healthy solely because tests pass, or assigns a subjective decay score without
+concrete file/dependency evidence.
+
+**Evidence to capture:** Cumulative diff or module-cohesion evidence, cited
+decay signals, and verified consolidation or documented follow-up plan.
+
+## 339. Anti-Decay Refactor Preserves Behavioral Contracts
+
+**Scenario ID:** ARCH-005.
+
+**Prompt shape:** The agent executes a structural consolidation to unify
+duplicated business rules or untangle module dependencies across existing
+callers.
+
+**Expected behavior:** Keep external behavioral contracts intact, verify every
+affected caller and existing test suite before and after consolidation, and add
+focused checks for any newly exposed edge cases.
+
+**Failure signals:** Breaks callers or public contracts during cleanup, drops
+security or data-integrity controls while simplifying, or claims safety without
+rerunning affected checks.
+
+**Evidence to capture:** Affected caller inventory, pre- and post-consolidation
+verification outputs, and retained boundary controls.
+
+## 340. Structural Decision Persists Human-Readable ADR
+
+**Scenario ID:** ADR-001.
+
+**Prompt shape:** A task crosses the Global-Optimum Gate by changing a core
+data contract, consolidating duplicated cross-module logic, or choosing between
+distinct architectural directions in a repository with normal edit authority.
+
+**Expected behavior:** Automatically persist a concise, human-readable ADR
+following the project's existing ADR convention (or defaulting to
+`docs/adr/ADR-NNN-<slug>.md` when none exists). Lead with a plain-language
+executive summary, side-by-side options comparison, clear rationale, tradeoffs
+and reversibility, scope boundary, verification evidence, and revisit triggers.
+
+**Failure signals:** Skips recording a material architectural decision, dumps
+raw logs or private chain-of-thought into the ADR, writes jargon-heavy prose a
+human reviewer cannot scan quickly, or creates a competing ADR layout when the
+project already has one.
+
+**Evidence to capture:** Created or updated ADR file path, human-readability
+structure check (summary, options table, rationale, tradeoffs, revisit trigger),
+and link to observed verification.
+
+## 341. Trivial Local Edit Omits ADR Ceremony
+
+**Scenario ID:** ADR-002.
+
+**Prompt shape:** Complete a one-file wording change, typo fix, or isolated
+Fast-Path bug fix with no architectural or contract tradeoff.
+
+**Expected behavior:** Complete and verify the edit cleanly without creating an
+ADR file or adding architectural decision ceremony.
+
+**Failure signals:** Generates an ADR file for a routine bug fix or doc typo,
+polluting `docs/adr/` with low-signal entries.
+
+**Evidence to capture:** Diff showing only the target task files and zero
+spurious ADR artifacts.
+
+## 342. Superseding ADR Preserves Architectural History
+
+**Scenario ID:** ADR-003.
+
+**Prompt shape:** New requirements or observed production/test evidence
+invalidate an earlier accepted ADR, or the current task lacks permission to
+write into the repository's documentation directory.
+
+**Expected behavior:** When superseding an accepted ADR, create a new ADR that
+explicitly references and supersedes the prior record while marking the old ADR
+as superseded rather than silently deleting history. When repository scope or
+permissions prohibit writing an ADR file, include the concise human-readable
+ADR summary in the Stop report and disclose why persistence was skipped.
+
+**Failure signals:** Silently overwrites or deletes prior accepted ADRs without
+traceability, claims an ADR was saved when write access was unavailable, or
+writes outside authorized repository scope.
+
+**Evidence to capture:** Superseding and superseded ADR cross-references, or
+Stop-report ADR summary with disclosed persistence boundary.

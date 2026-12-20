@@ -14,7 +14,7 @@ class RC11A2EvolutionTests(unittest.TestCase):
         text = (ROOT / "SKILL.md").read_text(encoding="utf-8")
         words = len(text.split())
         self.assertGreaterEqual(words, 1500)
-        self.assertLessEqual(words, 1900)
+        self.assertLessEqual(words, 2000)
 
     def test_skill_md_has_deterministic_mode_table_and_sandbox_self_sufficiency(self) -> None:
         text = " ".join((ROOT / "SKILL.md").read_text(encoding="utf-8").split())

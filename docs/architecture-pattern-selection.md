@@ -69,4 +69,11 @@ Supervisor MAY add a Performance Reviewer and explicit acceptance criteria.
 A selected pattern MUST identify the problem it solves, the affected boundary, its
 cost, and how the result will be verified. Reviews reject both under-engineering
 that violates real constraints and over-engineering that adds ceremony without
-outcome, risk, or recovery value.
+outcome, risk, or recovery value. Before introducing new helpers, abstractions, or
+dependencies, apply the
+[reuse-first minimal complete solution ladder](diagnosis-and-verification-methods.md#3-reuse-first-minimal-complete-solution)
+while preserving security, data integrity, compatibility, and accessibility controls.
+When iterative changes touch core contracts, cross-module boundaries, or observed
+decay signals, apply the
+[Global-Optimum Gate and anti-decay guide](architecture-evolution-and-anti-decay.md)
+and persist a concise human-readable ADR.

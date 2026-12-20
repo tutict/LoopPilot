@@ -52,6 +52,7 @@ REQUIRED_FILES = (
     ".looppilot/STATE.md",
     ".looppilot/HANDOFF.md",
     ".looppilot/DECISIONS.md",
+    ".looppilot/ADR-TEMPLATE.md",
     ".looppilot/CHECKLIST.md",
     ".looppilot/RESEARCH-TEMPLATE.md",
     ".looppilot/PROJECT-TEMPLATE.md",
@@ -79,7 +80,9 @@ REQUIRED_FILES = (
     "docs/loop-engineering-model.md",
     "docs/project-engineering-context.md",
     "docs/protocol-modes-and-state-sources.md",
+    "docs/architecture-evolution-and-anti-decay.md",
     "docs/architecture-pattern-selection.md",
+    "docs/diagnosis-and-verification-methods.md",
     "docs/project-closure.md",
     "docs/full-loop-migration-plan.md",
     "docs/full-loop-contracts-and-ledgers.md",
@@ -91,6 +94,7 @@ REQUIRED_FILES = (
     "evaluations/templates/prompt.md",
     "evaluations/templates/trace.md",
     "evaluations/templates/score.md",
+    "evaluations/templates/mutation-probe.md",
     "docs/lifecycle.md",
     "docs/multi-agent-coordination.md",
     "docs/safety-and-stopping.md",
@@ -291,6 +295,14 @@ SHARED_STATE_HEADINGS = {
     ".looppilot/DECISIONS.md": (
         "## Active Decisions",
         "## Superseded Decisions",
+    ),
+    ".looppilot/ADR-TEMPLATE.md": (
+        "## Executive Summary",
+        "## Context & Observed Signal",
+        "## Options Compared",
+        "## Decision & Rationale",
+        "## Consequences & Deferred Consolidation",
+        "## Verification & Revisit Trigger",
     ),
     ".looppilot/DELEGATION.md": (
         "## Parent Goal",
@@ -1073,8 +1085,14 @@ def validate_shared_state(root: Path, errors: list[str]) -> None:
         )
 
     decisions_path = Path(".looppilot/DECISIONS.md")
+    adr_template_path = Path(".looppilot/ADR-TEMPLATE.md")
+    adr_text = (root / adr_template_path).read_text(encoding="utf-8")
+    if not re.search(r"^Template Status:[ \t]*inactive[ \t]*$", adr_text, re.MULTILINE):
+        errors.append(
+            f"{adr_template_path.as_posix()}: template must declare 'Template Status: inactive'"
+        )
     for relative in (
-        delegation_path, state_path, handoff_path, decisions_path
+        delegation_path, state_path, handoff_path, decisions_path, adr_template_path
     ):
         text = (root / relative).read_text(encoding="utf-8")
         if not UPDATED_PATTERN.search(text):

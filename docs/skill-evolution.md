@@ -63,7 +63,10 @@ Before changing guidance, add a focused behavior scenario based on the abstract
 signal. State the prompt shape, expected behavior, and observable failure signals.
 Make the smallest change that addresses the supported pattern. Keep implementation
 examples and evaluation cases separate from protocol rules when progressive
-disclosure can do so without hiding a core invariant.
+disclosure can do so without hiding a core invariant. Evolution works in both
+directions: candidates MAY also simplify or prune rules that cause measurable
+ceremony overhead or become redundant, and every `SKILL.md` change MUST report its
+net word delta against the prompt budget.
 
 Run the focused scenario checks, the repository validator, Skill quick validation,
 `git diff --check`, and the relevant regression tests. Before proposing promotion,
@@ -80,6 +83,14 @@ pairs are descriptive evidence only: disclose task completion, caught errors,
 rework, extra user guidance, and process overhead, and MUST NOT infer a causal effect
 or statistical reliability. Existing comparisons with known loading or fixture
 confounds may inform hypotheses but cannot establish a promotion claim.
+
+When a candidate specifically claims to improve regression-test quality, evaluators
+MAY add an optional controlled mutation probe in an isolated evaluation copy
+(see `evaluations/templates/mutation-probe.md`): inject a small set of targeted
+logic faults after normal task runs finish and record which mutants each arm's
+tests kill or miss. Keep mutation probes strictly evaluation-only rather than a
+default in-task requirement, and report kill rates as descriptive evidence bounded
+to the tested fixtures and host/model combination.
 
 If storage, host isolation, control-arm verification, or a required check is
 unavailable, keep the candidate reviewable and disclose the gap. Do not describe an

@@ -228,6 +228,9 @@ rules or actions without independent authority.
 - [`HANDOFF.md`](HANDOFF.md) prepares unfinished complex work for another Agent or
   resumed session.
 - [`DECISIONS.md`](DECISIONS.md) records stable decisions that affect later work.
+- [`ADR-TEMPLATE.md`](ADR-TEMPLATE.md) is the inactive human-readable project
+  ADR template for structural Global-Optimum Gate decisions (copied into the
+  target project's ADR location rather than used as task-local shared state).
 - [`DELEGATION.md`](DELEGATION.md) stores the compact parent-level coordination
   summary.
 - [`CHECKLIST.md`](CHECKLIST.md) stores parent deliverables, integration evidence,

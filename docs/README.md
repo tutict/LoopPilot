@@ -1,7 +1,7 @@
 # LoopPilot Documentation Index
 
 This is the source repository documentation index. Shipped Skill installations
-include only the 74 pure-runtime files listed in
+include only the 77 pure-runtime files listed in
 [`distribution/managed-files.txt`](../distribution/managed-files.txt).
 
 ## Core Guides
@@ -20,6 +20,12 @@ include only the 74 pure-runtime files listed in
 
 - [Skill collaboration](skill-collaboration.md) — combine domain Skills with
   one Plan while preserving verification, scope, and action-specific authority.
+- [Diagnosis, verification, and review methods](diagnosis-and-verification-methods.md)
+  — root-cause diagnosis, conditional red-green testing, reuse-first design,
+  and impact-scope review.
+- [Architecture evolution, anti-decay, and ADRs](architecture-evolution-and-anti-decay.md)
+  — global-optimum decision gate, five decay signals, cumulative iteration
+  audit, and human-readable project ADRs.
 - [Mode selection and escalation](mode-selection-and-escalation.md) — Product
   Risk, review depth, Coordination Necessity, and mode selection.
 - [Coordination necessity and delegation fallback](coordination-necessity-and-delegation-fallback.md)

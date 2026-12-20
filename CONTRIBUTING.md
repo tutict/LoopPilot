@@ -28,7 +28,7 @@ git diff --check
 - Keep instructions concise, actionable, and pure ASCII/LF where required.
 - Preserve host-native Goal and Plan behavior without adding a competing
   planner or runtime dependencies.
-- Keep `SKILL.md` within its target word/line budget (`1,500`–`1,900` words;
+- Keep `SKILL.md` within its target word/line budget (`1,500`–`2,000` words;
   combined `SKILL.md` + `AGENTS.md` `<= 590` lines).
 - Keep completion claims honest (`Completed`, `Partially Completed`, `Blocked`,
   `Budget Stop`) and keep authorization action-specific.
