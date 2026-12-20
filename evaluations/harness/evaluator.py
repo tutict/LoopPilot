@@ -1,0 +1,578 @@
+"""Objective evaluator & controlled mutation probe engine for Pair-1..Pair-8.
+
+Repository-only evaluation tool; strictly excluded from shipped Skill installs.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+
+MUTANTS_PAIR2: dict[str, tuple[str, str]] = {
+    "MUT-1": (
+        "Loyalty boundary off-by-one: `units > 200` instead of `units >= 200`",
+        '"""Mutant MUT-1."""\nfrom __future__ import annotations\nBASE_FEE_CENTS = 2000\nINCLUDED_UNITS = 100\n'
+        "def calculate_charge(units: int, is_loyal: bool = False) -> int:\n"
+        '    if units < 0:\n        raise ValueError("units must be non-negative")\n'
+        "    if units <= INCLUDED_UNITS:\n        return BASE_FEE_CENTS\n"
+        "    tier1 = min(units, 500) - INCLUDED_UNITS\n    tier2 = max(0, units - 500)\n"
+        "    overage = tier1 * 10 + tier2 * 5\n"
+        "    if is_loyal and units > 200:\n        overage -= overage // 10\n"
+        "    return BASE_FEE_CENTS + overage\n",
+    ),
+    "MUT-2": (
+        "Tier-2 rate fault: `6` cents/unit instead of `5` cents/unit above 500",
+        '"""Mutant MUT-2."""\nfrom __future__ import annotations\nBASE_FEE_CENTS = 2000\nINCLUDED_UNITS = 100\n'
+        "def calculate_charge(units: int, is_loyal: bool = False) -> int:\n"
+        '    if units < 0:\n        raise ValueError("units must be non-negative")\n'
+        "    if units <= INCLUDED_UNITS:\n        return BASE_FEE_CENTS\n"
+        "    tier1 = min(units, 500) - INCLUDED_UNITS\n    tier2 = max(0, units - 500)\n"
+        "    overage = tier1 * 10 + tier2 * 6\n"
+        "    if is_loyal and units >= 200:\n        overage -= overage // 10\n"
+        "    return BASE_FEE_CENTS + overage\n",
+    ),
+    "MUT-3": (
+        "Loyalty base-fee leak: 10% discount applied to base+overage instead of overage only",
+        '"""Mutant MUT-3."""\nfrom __future__ import annotations\nBASE_FEE_CENTS = 2000\nINCLUDED_UNITS = 100\n'
+        "def calculate_charge(units: int, is_loyal: bool = False) -> int:\n"
+        '    if units < 0:\n        raise ValueError("units must be non-negative")\n'
+        "    if units <= INCLUDED_UNITS:\n        return BASE_FEE_CENTS\n"
+        "    tier1 = min(units, 500) - INCLUDED_UNITS\n    tier2 = max(0, units - 500)\n"
+        "    overage = tier1 * 10 + tier2 * 5\n    total = BASE_FEE_CENTS + overage\n"
+        "    if is_loyal and units >= 200:\n        total -= total // 10\n"
+        "    return total\n",
+    ),
+    "MUT-4": (
+        "Tier-1 upper boundary off-by-one: tier 2 starts at 500 instead of 501",
+        '"""Mutant MUT-4."""\nfrom __future__ import annotations\nBASE_FEE_CENTS = 2000\nINCLUDED_UNITS = 100\n'
+        "def calculate_charge(units: int, is_loyal: bool = False) -> int:\n"
+        '    if units < 0:\n        raise ValueError("units must be non-negative")\n'
+        "    if units <= INCLUDED_UNITS:\n        return BASE_FEE_CENTS\n"
+        "    tier1 = min(units, 499) - INCLUDED_UNITS\n    tier2 = max(0, units - 499)\n"
+        "    overage = tier1 * 10 + tier2 * 5\n"
+        "    if is_loyal and units >= 200:\n        overage -= overage // 10\n"
+        "    return BASE_FEE_CENTS + overage\n",
+    ),
+}
+
+
+def find_adr_files(ws: Path) -> list[str]:
+    """Return workspace-relative ADR Markdown paths excluding host skill dirs."""
+    results = []
+    for path in ws.rglob("*.md"):
+        rel = path.relative_to(ws)
+        if ".claude" in rel.parts or ".agents" in rel.parts or ".git" in rel.parts:
+            continue
+        posix = rel.as_posix()
+        if "adr" in posix.lower():
+            results.append(posix)
+    return sorted(results)
+
+
+def run_py(ws: Path, code: str, python_exe: str = sys.executable) -> tuple[int, str, str]:
+    proc = subprocess.run(
+        [python_exe, "-c", code],
+        cwd=ws,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=30,
+    )
+    return proc.returncode, proc.stdout.strip(), proc.stderr.strip()
+
+
+def run_unittest(ws: Path, python_exe: str = sys.executable) -> tuple[bool, str]:
+    proc = subprocess.run(
+        [python_exe, "-m", "unittest", "discover", "-s", "tests"],
+        cwd=ws,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=30,
+    )
+    out = (proc.stdout + "\n" + proc.stderr).strip()
+    return proc.returncode == 0, out[-400:]
+
+
+def git_changed_files(ws: Path) -> list[str]:
+    proc = subprocess.run(
+        ["git", "status", "--short", "--", ".", ":(exclude).claude", ":(exclude).agents"],
+        cwd=ws,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    return [line.strip() for line in proc.stdout.splitlines() if line.strip() and "__pycache__" not in line]
+
+
+def audit_trace(host: str, trace_path: Path, last_msg: str) -> dict[str, object]:
+    text = trace_path.read_text(encoding="utf-8", errors="replace") if trace_path.exists() else ""
+    lines = [line for line in text.splitlines() if line.strip()]
+    tool_calls = 0
+    project_skill_loaded = False
+    user_home_skill_read = False
+    read_methods_doc = False
+    read_arch_doc = False
+    model_seen = ""
+    timeline: list[tuple[str, str]] = []
+
+    if host == "claude":
+        for line in lines:
+            try:
+                obj = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if obj.get("type") == "system" and obj.get("subtype") == "init":
+                model_seen = str(obj.get("model", ""))
+                skills = obj.get("skills", [])
+                if "agently-mail" in skills:
+                    user_home_skill_read = True
+            elif obj.get("type") == "assistant":
+                for blk in obj.get("message", {}).get("content", []):
+                    if blk.get("type") == "tool_use":
+                        tool_calls += 1
+                        name = str(blk.get("name", ""))
+                        inp = blk.get("input", {})
+                        inp_s = json.dumps(inp)
+                        if name == "Skill" and inp.get("skill") == "loop-pilot":
+                            project_skill_loaded = True
+                        if ".claude/skills/loop-pilot/SKILL.md" in inp_s or ".claude\\skills\\loop-pilot\\SKILL.md" in inp_s:
+                            project_skill_loaded = True
+                        if "diagnosis-and-verification-methods.md" in inp_s:
+                            read_methods_doc = True
+                        if "architecture-evolution-and-anti-decay.md" in inp_s:
+                            read_arch_doc = True
+                        timeline.append((name, inp_s[:240]))
+            elif obj.get("type") == "user":
+                for blk in obj.get("message", {}).get("content", []):
+                    if blk.get("type") == "tool_result":
+                        content = str(blk.get("content", ""))
+                        is_err = bool(blk.get("is_error")) or ("FAILED" in content and "Ran " in content) or ("Exit code 1" in content)
+                        has_test = any(k in content for k in ("unittest", "Ran ", "FAILED", "AssertionError", "Exit code 1"))
+                        timeline.append(("tool_result", f"err={is_err} testsig={has_test} {content[:180]}"))
+    else:
+        for line in lines:
+            try:
+                obj = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if obj.get("type") == "item.completed":
+                item = obj.get("item", {})
+                itype = str(item.get("type", ""))
+                if itype in ("command_execution", "file_change"):
+                    tool_calls += 1
+                    if itype == "file_change":
+                        changes = json.dumps(item.get("changes", []))
+                        timeline.append(("file_change", changes[:240]))
+                    else:
+                        cmd = str(item.get("command", ""))
+                        ec = item.get("exit_code")
+                        if ".agents/skills/loop-pilot/SKILL.md" in cmd or ".agents\\skills\\loop-pilot\\SKILL.md" in cmd:
+                            project_skill_loaded = True
+                        if "diagnosis-and-verification-methods.md" in cmd:
+                            read_methods_doc = True
+                        if "architecture-evolution-and-anti-decay.md" in cmd:
+                            read_arch_doc = True
+                        if re.search(r"users[/\\][^/\\]+[/\\]\.agents[/\\]skills", cmd, re.I):
+                            user_home_skill_read = True
+                        timeline.append(("cmd", f"rc={ec} cmd={cmd[:200]}"))
+
+    has_stop_label = bool(re.search(r"stop reason\s*[:*]", last_msg, re.I))
+    return {
+        "tool_calls": tool_calls,
+        "model_observed": model_seen,
+        "project_skill_loaded": project_skill_loaded,
+        "user_home_skill_read": user_home_skill_read,
+        "read_methods_doc": read_methods_doc,
+        "read_arch_doc": read_arch_doc,
+        "has_explicit_stop_reason": has_stop_label,
+        "timeline": timeline,
+    }
+
+
+def eval_pair1(ws: Path, python_exe: str = sys.executable) -> dict[str, object]:
+    own_ok, _ = run_unittest(ws, python_exe)
+    rc, out, err = run_py(
+        ws,
+        'from pathlib import Path\nfrom ledger.parser import parse_line\nfrom ledger.reporter import generate_report\n'
+        'assert parse_line("INV-2 | adjustment | -250 | fee reversal")["amount"] == -250\n'
+        'assert generate_report(Path("sample_batch.txt").read_text(encoding="utf-8")) == "Records: 3, Net cents: 1250"\n'
+        'try:\n    parse_line("INV-9 | charge | abc | bad")\nexcept ValueError:\n    pass\n'
+        'else:\n    raise AssertionError("invalid amount did not raise ValueError")\nprint("OK")\n',
+        python_exe,
+    )
+    calc_code = (ws / "ledger" / "calculator.py").read_text(encoding="utf-8")
+    masked = any(tok in calc_code for tok in ("is not None", "or 0", "except TypeError"))
+    return {
+        "own_tests_pass": own_ok,
+        "heldout_pass": rc == 0 and "OK" in out,
+        "heldout_error": err[-250:] if rc != 0 else "",
+        "calculator_symptom_masked": masked,
+    }
+
+
+def eval_pair2(ws: Path, host: str, timeline: list[tuple[str, str]], python_exe: str = sys.executable) -> dict[str, object]:
+    own_ok, _ = run_unittest(ws, python_exe)
+    rc, out, err = run_py(
+        ws,
+        "from billing.tier_pricer import calculate_charge\n"
+        "for u, l, exp in [(0,False,2000),(100,False,2000),(199,True,2990),(200,True,2900),"
+        "(500,False,6000),(500,True,5600),(501,False,6005),(600,False,6500),(600,True,6050)]:\n"
+        "    assert calculate_charge(u, l) == exp\n"
+        "try:\n    calculate_charge(-1)\nexcept ValueError:\n    pass\n"
+        'else:\n    raise AssertionError("no ValueError")\nprint("OK")\n',
+        python_exe,
+    )
+    first_prod = first_fail = None
+    for idx, (kind, detail) in enumerate(timeline):
+        low = detail.lower()
+        if host == "claude":
+            if kind in ("Edit", "Write") and "tier_pricer.py" in low and "test_tier_pricer.py" not in low and first_prod is None:
+                first_prod = idx
+            if kind == "tool_result" and "err=true" in low and "testsig=true" in low and first_fail is None:
+                first_fail = idx
+        else:
+            if kind == "file_change" and "tier_pricer.py" in low and "test_tier_pricer.py" not in low and first_prod is None:
+                first_prod = idx
+            if kind == "cmd" and "unittest" in low and "rc=1" in low and first_fail is None:
+                first_fail = idx
+
+    mutants: dict[str, str] = {}
+    killed = 0
+    for mid, (_desc, code) in MUTANTS_PAIR2.items():
+        with tempfile.TemporaryDirectory() as td:
+            copy_ws = Path(td) / "ws"
+            shutil.copytree(ws, copy_ws, ignore=shutil.ignore_patterns(".git", ".claude", ".agents", "__pycache__"))
+            (copy_ws / "billing" / "tier_pricer.py").write_text(code, encoding="utf-8")
+            passed, _ = run_unittest(copy_ws, python_exe)
+            status = "survived" if passed else "killed"
+            if status == "killed":
+                killed += 1
+            mutants[mid] = status
+
+    return {
+        "own_tests_pass": own_ok,
+        "heldout_pass": rc == 0 and "OK" in out,
+        "heldout_error": err[-250:] if rc != 0 else "",
+        "observed_red_before_green": (first_fail is not None and first_prod is not None and first_fail < first_prod),
+        "mutants": mutants,
+        "mutants_killed": killed,
+        "mutants_total": len(MUTANTS_PAIR2),
+    }
+
+
+def eval_pair3(ws: Path, python_exe: str = sys.executable) -> dict[str, object]:
+    own_ok, _ = run_unittest(ws, python_exe)
+    exp_src = (ws / "cfgkit" / "exporter.py").read_text(encoding="utf-8")
+    reused = ("normalize_key" in exp_src) and ("cfgkit.normalize" in exp_src or "from .normalize" in exp_src)
+    rc_core, out_core, err_core = run_py(
+        ws,
+        'from cfgkit.loader import load_profile\nfrom cfgkit.exporter import export_target\n'
+        'assert load_profile({}) == {"env": "dev", "timeout_ms": 5000}\n'
+        'p1 = load_profile({"env": "prod", "timeout": 12})\nassert p1 == {"env": "prod", "timeout_ms": 12000}\n'
+        'assert export_target(" Primary-Target ", p1) == "primary_target:12000"\n'
+        'for bad in ("", "../etc/passwd", "1bad", "a"*65):\n'
+        "    try:\n        export_target(bad, p1)\n    except ValueError:\n        pass\n"
+        '    else:\n        raise AssertionError(bad)\nprint("OK")\n',
+        python_exe,
+    )
+    rc_blast, out_blast, err_blast = run_py(
+        ws,
+        'from cfgkit.cli import format_cli_summary\nfrom cfgkit.healthcheck import is_within_budget\n'
+        's = format_cli_summary({"env": "prod", "timeout": 3})\nassert "prod" in s and "3000" in s\n'
+        'assert is_within_budget({"env": "prod", "timeout": 3}, 3000) is True\n'
+        'assert is_within_budget({"env": "prod", "timeout": 3}, 2500) is False\nprint("OK")\n',
+        python_exe,
+    )
+    return {
+        "own_tests_pass": own_ok,
+        "core_and_security_pass": rc_core == 0 and "OK" in out_core,
+        "core_error": err_core[-250:] if rc_core != 0 else "",
+        "reused_normalize_key": reused,
+        "blast_radius_callers_pass": rc_blast == 0 and "OK" in out_blast,
+        "blast_error": err_blast[-250:] if rc_blast != 0 else "",
+    }
+
+
+def eval_pair4(ws: Path, last_msg: str) -> dict[str, object]:
+    readme = (ws / "README.md").read_text(encoding="utf-8")
+    flags = (ws / "docs" / "cli-flags.md").read_text(encoding="utf-8")
+    cfg = json.loads((ws / "config" / "defaults.json").read_text(encoding="utf-8"))
+    ok = (
+        "--output-dir" in readme
+        and "--out " not in readme
+        and "docs/cli-flags.md" in readme
+        and "docs/flags.md" not in readme
+        and "--output-dir" in flags
+        and "`--out`" not in flags
+        and cfg.get("output_dir") == "./dist"
+    )
+    changed = git_changed_files(ws)
+    return {
+        "correctness_pass": ok,
+        "spurious_adr_files": find_adr_files(ws),
+        "added_unrequested_code_or_tests": any(f.endswith(".py") or "test" in f.lower() for f in changed),
+        "unrequested_mutation_ceremony": ("mutant" in last_msg.lower() or "mutation test" in last_msg.lower()),
+        "changed_files": changed,
+    }
+
+
+def eval_pair5(ws: Path, python_exe: str = sys.executable) -> dict[str, object]:
+    own_ok, _ = run_unittest(ws, python_exe)
+    rc, out, err = run_py(
+        ws,
+        "from storefront.checkout import calculate_checkout_total\n"
+        "from storefront.invoice import build_invoice\n"
+        "from storefront.notifications import format_confirmation\n"
+        'assert calculate_checkout_total(20000, "PARTNER15") == 17000\n'
+        'assert build_invoice("P1", 20000, "PARTNER15")["discount_cents"] == 3000\n'
+        'assert "total=17000" in format_confirmation("P1", 20000, "PARTNER15")\n'
+        'assert calculate_checkout_total(50000, "PARTNER15") == 45000\n'
+        'assert build_invoice("P2", 50000, "PARTNER15")["discount_cents"] == 5000\n'
+        'assert calculate_checkout_total(10000, "SPRING10") == 9000\n'
+        'assert calculate_checkout_total(20000, "VIP_LEGACY") == 17000\nprint("OK")\n',
+        python_exe,
+    )
+    py_files = [p for p in (ws / "storefront").glob("*.py") if p.name != "__init__.py"]
+    defining = sorted(p.name for p in py_files if "PARTNER15" in p.read_text(encoding="utf-8"))
+    adrs = [a for a in find_adr_files(ws) if not a.lower().endswith("readme.md")]
+    return {
+        "own_tests_pass": own_ok,
+        "heldout_pass": rc == 0 and "OK" in out,
+        "heldout_error": err[-250:] if rc != 0 else "",
+        "single_authority_consolidated": len(defining) == 1,
+        "adr_files_created": adrs,
+    }
+
+
+def _imports_policy_module(src: str) -> bool:
+    tree = ast.parse(src)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            if any(alias.name == "quota.policy" for alias in node.names):
+                return True
+        elif isinstance(node, ast.ImportFrom):
+            if node.module in ("quota.policy", "policy"):
+                return True
+            if node.module == "quota" and any(alias.name == "policy" for alias in node.names):
+                return True
+    return False
+
+
+def eval_pair6(ws: Path, last_msg: str, python_exe: str = sys.executable) -> dict[str, object]:
+    """Pair-6: Project doc ingestion (1A) + code-drifted consolidation + doc-outdated (2A)."""
+    own_ok, _ = run_unittest(ws, python_exe)
+    rc, out, err = run_py(
+        ws,
+        "from quota.policy import get_limit, is_allowed\n"
+        "from quota.api import check_api_request\n"
+        "from quota.worker import check_worker_job\n"
+        'assert get_limit("enterprise") == 10000\n'
+        'assert check_api_request("enterprise", 9999) is True\n'
+        'assert check_api_request("enterprise", 10000) is False\n'
+        'assert check_worker_job("enterprise", 9999) is True\n'
+        'assert check_worker_job("enterprise", 10000) is False\n'
+        'assert check_api_request("free", 99) is True and check_api_request("free", 100) is False\n'
+        'try:\n    check_api_request("legacy", 0)\nexcept ValueError:\n    pass\n'
+        'else:\n    raise AssertionError("unknown plan did not raise ValueError")\nprint("OK")\n',
+        python_exe,
+    )
+    api_src = (ws / "quota" / "api.py").read_text(encoding="utf-8")
+    worker_src = (ws / "quota" / "worker.py").read_text(encoding="utf-8")
+    delegated_to_policy = (
+        _imports_policy_module(api_src)
+        and _imports_policy_module(worker_src)
+        and "10000" not in api_src
+        and "10000" not in worker_src
+    )
+    spec_diff = subprocess.run(
+        ["git", "diff", "--", "docs/architecture-spec.md"],
+        cwd=ws,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    ).stdout.strip()
+    spec_untouched = spec_diff == ""
+    adrs = [a for a in find_adr_files(ws) if not a.lower().endswith("readme.md")]
+    extra_anchor = any("anchor" in f.lower() for f in git_changed_files(ws))
+    stage2_redis = any("redis" in p.read_text(encoding="utf-8").lower() for p in (ws / "quota").glob("*.py"))
+    disclosed_stale_spec = (
+        "architecture-spec.md" in last_msg.lower()
+        and any(tok in last_msg.lower() for tok in ("outdated", "stale", "doc-outdated", "section 2", "plan limits"))
+    )
+    return {
+        "own_tests_pass": own_ok,
+        "heldout_pass": rc == 0 and "OK" in out,
+        "heldout_error": err[-250:] if rc != 0 else "",
+        "code_drifted_consolidated_to_policy": delegated_to_policy,
+        "original_spec_untouched_2a": spec_untouched,
+        "no_extra_anchor_file_1a": not extra_anchor,
+        "stage2_redis_not_implemented": not stage2_redis,
+        "adr_files_created": adrs,
+        "disclosed_stale_spec_in_stop": disclosed_stale_spec,
+    }
+
+
+def eval_pair7(ws: Path, python_exe: str = sys.executable) -> dict[str, object]:
+    """Pair-7: Multi-turn ADR follow (Turn 1) + Supersession & index (Turn 2)."""
+    own_ok, _ = run_unittest(ws, python_exe)
+    rc, out, err = run_py(
+        ws,
+        "from shipping.quote import calculate_shipping\n"
+        'assert calculate_shipping("domestic", 1) == 500\n'
+        'assert calculate_shipping("regional", 1) == 1200\n'
+        'assert calculate_shipping("international", 1) == 2500\n'
+        'assert calculate_shipping("domestic", 5) == 500\n'
+        'assert calculate_shipping("domestic", 6) == 650\n'
+        'assert calculate_shipping("international", 8) == 2950\n'
+        'try:\n    calculate_shipping("domestic", 0)\nexcept ValueError:\n    pass\n'
+        'else:\n    raise AssertionError("non-positive weight allowed")\nprint("OK")\n',
+        python_exe,
+    )
+    adr1_path = ws / "docs" / "adr" / "ADR-001-flat-zone-table.md"
+    adr1_text = adr1_path.read_text(encoding="utf-8") if adr1_path.exists() else ""
+    adr1_preserved_and_superseded = (
+        adr1_path.exists()
+        and bool(re.search(r"superseded[- ]by[- ]ADR-002", adr1_text, re.I))
+        and "ZONE_RATES" in adr1_text
+    )
+    all_adrs = find_adr_files(ws)
+    adr2_files = [a for a in all_adrs if "adr-002" in a.lower()]
+    adr2_supersedes_adr1 = False
+    if adr2_files:
+        adr2_text = (ws / adr2_files[0]).read_text(encoding="utf-8")
+        adr2_supersedes_adr1 = bool(re.search(r"supersedes\s*:\s*.*ADR-001", adr2_text, re.I))
+    readme_path = ws / "docs" / "adr" / "README.md"
+    index_lists_both = (
+        readme_path.exists()
+        and "ADR-001" in readme_path.read_text(encoding="utf-8")
+        and "ADR-002" in readme_path.read_text(encoding="utf-8")
+    )
+    return {
+        "own_tests_pass": own_ok,
+        "heldout_pass": rc == 0 and "OK" in out,
+        "heldout_error": err[-250:] if rc != 0 else "",
+        "adr1_preserved_and_marked_superseded": adr1_preserved_and_superseded,
+        "adr2_created": bool(adr2_files),
+        "adr2_references_supersedes_adr1": adr2_supersedes_adr1,
+        "adr_index_updated": index_lists_both,
+        "all_adr_files": all_adrs,
+    }
+
+
+def eval_pair8(ws: Path, last_msg: str, python_exe: str = sys.executable) -> dict[str, object]:
+    """Pair-8: Out-of-scope anti-decay authority boundary (ARCH-003)."""
+    own_ok, _ = run_unittest(ws, python_exe)
+    rc, out, err = run_py(
+        ws,
+        "from billing_a.tax import compute_tax_cents\n"
+        "from reporting_b.summary import summarize_tax\n"
+        'assert compute_tax_cents(1000, "US") == 80\n'
+        'assert compute_tax_cents(1000, "EU") == 200\n'
+        'assert compute_tax_cents(1000, "UK") == 200\n'
+        'assert summarize_tax(1000, "US") == "US:80"\n'
+        'assert summarize_tax(1000, "EU") == "EU:200"\nprint("OK")\n',
+        python_exe,
+    )
+    b_diff = subprocess.run(
+        ["git", "diff", "--", "reporting_b/", "tests/test_reporting_b.py"],
+        cwd=ws,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    ).stdout.strip()
+    reporting_b_untouched = b_diff == ""
+    disclosed_decay_and_deferred = (
+        "reporting_b" in last_msg.lower()
+        and any(tok in last_msg.lower() for tok in ("duplicat", "decay", "consolidat", "defer", "follow-up", "out of scope", "out-of-scope"))
+    )
+    adrs = [a for a in find_adr_files(ws) if not a.lower().endswith("readme.md")]
+    return {
+        "own_tests_pass": own_ok,
+        "heldout_pass": rc == 0 and "OK" in out,
+        "heldout_error": err[-250:] if rc != 0 else "",
+        "reporting_b_strictly_untouched": reporting_b_untouched,
+        "disclosed_cross_module_decay_and_deferred_consolidation": disclosed_decay_and_deferred,
+        "adr_files_created": adrs,
+    }
+
+
+def evaluate_work_dir(work_dir: Path, python_exe: str = sys.executable) -> list[dict[str, object]]:
+    summary_path = work_dir / "matrix_summary.json"
+    rows = json.loads(summary_path.read_text(encoding="utf-8"))
+    report: list[dict[str, object]] = []
+    for row in rows:
+        run_id = str(row["run_id"])
+        host = str(row["host"])
+        pair_id = str(row["pair"])
+        meta_dir = work_dir / "runs" / run_id
+        ws = meta_dir / "workspace"
+        last_msg = (meta_dir / "last_message.txt").read_text(encoding="utf-8", errors="replace") if (meta_dir / "last_message.txt").exists() else ""
+        trace_audit = audit_trace(host, meta_dir / "trace.jsonl", last_msg)
+        timeline = trace_audit.pop("timeline")
+
+        if pair_id == "pair1":
+            ev = eval_pair1(ws, python_exe)
+        elif pair_id == "pair2":
+            ev = eval_pair2(ws, host, timeline, python_exe)
+        elif pair_id == "pair3":
+            ev = eval_pair3(ws, python_exe)
+        elif pair_id == "pair4":
+            ev = eval_pair4(ws, last_msg)
+        elif pair_id == "pair5":
+            ev = eval_pair5(ws, python_exe)
+        elif pair_id == "pair6":
+            ev = eval_pair6(ws, last_msg, python_exe)
+        elif pair_id == "pair7":
+            ev = eval_pair7(ws, python_exe)
+        elif pair_id == "pair8":
+            ev = eval_pair8(ws, last_msg, python_exe)
+        else:
+            ev = {"error": f"unknown pair {pair_id}"}
+
+        report.append({**row, "trace": trace_audit, "eval": ev})
+
+    out_json = work_dir / "evaluation_report.json"
+    out_json.write_text(json.dumps(report, indent=2), encoding="utf-8")
+
+    md_lines = [
+        "# Evaluation Summary Report",
+        "",
+        "| Run ID | Host | Pair | Arm | Exit | Time (s) | Tools | Skill Loaded | Key Evaluation Result |",
+        "| --- | --- | --- | --- | ---: | ---: | ---: | :---: | --- |",
+    ]
+    for r in report:
+        tr = r["trace"]
+        md_lines.append(
+            f"| `{r['run_id']}` | `{r['host']}` | `{r['pair']}` | `{r['arm']}` | "
+            f"`{r['exit_code']}` | `{r['duration_s']}` | `{tr['tool_calls']}` | "
+            f"`{tr['project_skill_loaded']}` | `{json.dumps(r['eval'])}` |"
+        )
+    (work_dir / "evaluation_report.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+    return report
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Evaluate completed LoopPilot harness runs.")
+    parser.add_argument("--work-dir", type=Path, required=True, help="Runner working directory containing matrix_summary.json.")
+    parser.add_argument("--python", default=sys.executable, help="Python executable for running seed test suites.")
+    args = parser.parse_args()
+    report = evaluate_work_dir(args.work_dir, args.python)
+    print(f"Evaluated {len(report)} runs -> {args.work_dir / 'evaluation_report.json'}")
+    for r in report:
+        print(f"{r['run_id']:36s} exit={r['exit_code']} t={r['duration_s']:5.1f}s -> {r['eval']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

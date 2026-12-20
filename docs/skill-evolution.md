@@ -25,14 +25,25 @@ occurrences. One-off, low-impact signals remain observations.
 ## Private improvement inbox
 
 Use `$HOME/.agents/loop-pilot-improvement-inbox.md`. Create the file only when the
-first qualifying signal is captured. Keep one compact, editable Markdown entry per
-abstract pattern with only:
+first qualifying signal is captured. Use **Inbox Schema v2** with a compact header
+(`Inbox Status: active | paused`, `Schema: 2`, `Last Triaged: YYYY-MM-DD`) and one
+editable Markdown row per abstract pattern containing only:
 
-- signal category or abstract pattern;
-- impact category;
-- evidence type;
-- independent-task occurrence count; and
+- signal category (from the controlled vocabulary: `activation`, `mode-selection`,
+  `doc-ingestion`, `diagnosis`, `verification`, `reuse-impact`, `anti-decay-adr`,
+  `scope-authority`, `review`, `stopping`, `ceremony-overhead`);
+- protocol area (such as `SKILL.md#5` or `docs/architecture-evolution-and-anti-decay.md`);
+- direction (`add`, `clarify`, or `prune`);
+- abstract mechanism (one generic sentence without task details);
+- impact category and evidence type;
+- generic host class (such as `claude-code` or `codex-cli`, never accounts or paths);
+- independent-task occurrence count and last-seen date (`YYYY-MM-DD`); and
 - handling status: `observed`, `candidate`, `proposed`, `accepted`, or `rejected`.
+
+Deduplicate before appending by merging entries with the same
+`(category, protocol area, abstract mechanism)` tuple and incrementing the
+independent-task count. During triage, prompt to retire `observed` entries that
+have not recurred for 90 days or are already addressed by a newer Skill version.
 
 Do not store raw prompts, code, logs, traces, project names, or file paths. Do not
 store quotations, credentials, or task-specific identifiers. Do not put inbox
