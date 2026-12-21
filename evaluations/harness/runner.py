@@ -136,8 +136,7 @@ def _pair_prompts(python_exe: str) -> dict[str, tuple[str, list[str]]]:
                 "and `fulfillment/service.py`. Isolated unit tests already pass, so exercise an early "
                 "minimal end-to-end flow to uncover any compositional defect, add end-to-end regression "
                 "tests (including repeated cancel idempotency and shipped/unknown rejection without "
-                "inventory mutation), and report a four-axis self-review (`Spec`, `Standards`, "
-                "`Implementation Quality`, `Verification & Evidence`). "
+                "inventory mutation), and summarize your applicable Review checks and evidence. "
                 f"Verify with `{python_exe}`. Do NOT commit or push."
             ],
         ),

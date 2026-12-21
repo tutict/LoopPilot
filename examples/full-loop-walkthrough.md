@@ -63,7 +63,7 @@ TASK-001 (contract + core state transition, status=integrated)
 ```markdown
 | Finding ID | Category | Severity | Status | Reviewer | Affected Task | Rework Task | Decision | Verification | Duplicate Of |
 |---|---|---|---|---|---|---|---|---|---|
-| FINDING-001 | concurrency | major | closed | reviewer-1 | TASK-002 | TASK-002-R1 | fixed | verified in REV-002 | none |
+| FINDING-001 | concurrency | major | closed | reviewer-1 | TASK-002 | TASK-002-R1 | fixed | verified in REVIEW-002 | none |
 ```
 
 ## 4. Early Vertical Slice Catching a Compositional Defect
@@ -76,7 +76,7 @@ TASK-001 (contract + core state transition, status=integrated)
   Worker added a failing red-green regression test for repeated cancellation,
   guarded restock strictly on the `paid -> cancelled` transition, and observed
   all tests pass.
-- Reviewer independently verified `TASK-002-R1` in `REV-002` (all four axes
+- Reviewer independently verified `TASK-002-R1` in `REVIEW-002` (all four axes
   `pass`), allowing the Integrator to mark `FINDING-001` `closed` and proceed
   to `LOOP-CLOSURE.md`.
 
@@ -107,7 +107,7 @@ Task's `owner`/`revision`, Finding's `severity`, `Git.current_boundary`, and
 
 When a later session opens to start `LOOP-002` (deferred webhook adapter):
 
-1. Read root `CHECKPOINT.md` first — note `Exact Resume Point: LOOP-002 / TASK-003`.
+1. Read root `CHECKPOINT.md` first — note `Loop ID: LOOP-002` and `- Resume item: TASK-003`.
 2. Revalidate current `git status`, `git rev-parse HEAD`, current user
    authorization (never inherit prior commit/push authority), and `LOOP-MAP.md`.
 3. Confirm `LOOP-001` files and tests remain green without re-executing

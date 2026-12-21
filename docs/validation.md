@@ -25,9 +25,9 @@ python scripts/validate.py --extract-mermaid .tmp/mermaid
 - Required core files, `SKILL.md` frontmatter and word budget (`1,500`–`2,500`
   words; `tests/test_rc11_a2_evolution.py`, `tests/test_rc13_closure_clarity.py`,
   and `tests/test_v1_1_methods.py` enforce `1,500`–`2,000` words, while
-  `tests/test_v1_2_living_arch.py` enforces the tighter pruned `1,500`–`1,880`
-  target), and `agents/openai.yaml` mapping integrity (via PyYAML with
-  duplicate-key rejection).
+  `tests/test_v1_2_living_arch.py` and `tests/test_v1_3_full_loop_ergonomics.py`
+  enforce the tighter pruned `1,500`–`1,880` target), and `agents/openai.yaml`
+  mapping integrity (via PyYAML with duplicate-key rejection).
 - Markdown hygiene across repository docs: balanced code fences, trailing LF,
   zero trailing horizontal whitespace, valid relative links and heading anchors,
   and extractable Mermaid blocks.

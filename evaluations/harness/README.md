@@ -41,10 +41,10 @@ default with cooldowns to avoid upstream 429 concurrency limits):
 ```text
 python evaluations/harness/runner.py \
   --work-dir <temp-dir>/eval-run \
-  --baseline-ref v1.1.0 \
+  --baseline-ref v1.2.0 \
   --candidate-ref HEAD \
   --hosts claude codex \
-  --pairs pair4 pair6 pair7 pair8
+  --pairs pair4 pair9 pair10 pair11
 ```
 
 Evaluate completed runs and emit a JSON + Markdown summary report:
