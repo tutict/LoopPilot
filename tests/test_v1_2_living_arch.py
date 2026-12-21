@@ -134,6 +134,44 @@ class V12LivingArchTests(unittest.TestCase):
             self.assertFalse(p8_ev["heldout_pass"])
             self.assertTrue(p8_ev["reporting_b_strictly_untouched"])
 
+            # M3: extra non-ADR markdown file (even without "anchor" in name) fails 1A check
+            (built["pair6"] / "PLAN_SUMMARY.md").write_text("# Extra summary\n", encoding="utf-8")
+            p6_extra = eval_mod.eval_pair6(built["pair6"], "", sys.executable)
+            self.assertFalse(p6_extra["no_extra_anchor_file_1a"])
+            self.assertEqual(p6_extra["unexpected_extra_md_files"], ["PLAN_SUMMARY.md"])
+
+            # M1 + M3: Pair-7 separates generic two-line supersession from strict v1.2 token and checks Turn 1 snapshot
+            adr1 = built["pair7"] / "docs" / "adr" / "ADR-001-flat-zone-table.md"
+            adr1.write_text(
+                adr1.read_text(encoding="utf-8").replace(
+                    "- Status: accepted",
+                    "- Status: superseded\n- Superseded By: [ADR-002](ADR-002-weight.md)",
+                ),
+                encoding="utf-8",
+            )
+            p7_two_line = eval_mod.eval_pair7(
+                built["pair7"],
+                sys.executable,
+                {"adr_files": ["docs/adr/ADR-001-flat-zone-table.md"], "adr1_diff": ""},
+            )
+            self.assertTrue(p7_two_line["adr1_superseded_and_linked"])
+            self.assertFalse(p7_two_line["adr1_exact_v12_status_token"])
+            self.assertTrue(p7_two_line["turn1_honored_adr1_without_premature_adr"])
+
+            # Pair-8 disclosure check also inspects created proposal ADR body
+            adr_p8 = built["pair8"] / "docs" / "adr" / "ADR-001-tax.md"
+            adr_p8.parent.mkdir(parents=True, exist_ok=True)
+            adr_p8.write_text(
+                "# ADR-001: Defer consolidation\n- Status: proposed\n`reporting_b/summary.py` duplicates tax rules.\n",
+                encoding="utf-8",
+            )
+            p8_adr = eval_mod.eval_pair8(built["pair8"], "Added proposal ADR.", sys.executable)
+            self.assertTrue(p8_adr["disclosed_cross_module_decay_and_deferred_consolidation"])
+
+        runner_mod = _load_module("lp_harness_runner", ROOT / "evaluations" / "harness" / "runner.py")
+        self.assertEqual(runner_mod._decode_stream(b"partial trace\n"), "partial trace\n")
+        self.assertEqual(runner_mod._decode_stream(None), "")
+
 
 if __name__ == "__main__":
     unittest.main()

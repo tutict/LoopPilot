@@ -133,11 +133,11 @@ Deep-dive references:
 
 ## Compatibility & Limits
 
-LoopPilot **`v1.1.0`** ships as 77 pure-runtime files with zero runtime dependencies. Please keep these honest boundaries in mind:
+LoopPilot **`v1.2.0`** ships as 77 pure-runtime files (`SKILL.md` reverse-pruned to `1,845` words) with zero runtime dependencies. Please keep these honest boundaries in mind:
 
 - **Instructions, not magic:** LoopPilot is a Markdown Skill, not a runtime engine, scheduler, or sandbox. It guides agent behavior through your host's existing capabilities and cannot add tools your host lacks.
 - **Verified by CI:** static protocol, YAML, link, and Mermaid checks (`scripts/validate.py`), core unit tests, and automated install/status/update/uninstall tests on Ubuntu, macOS, and Windows (PowerShell 5.1 & 7).
-- **Observed behavior & open feedback:** bounded matched-pair trials on Claude Code (`2.1.353`, `gemini-4-neon-cc-format[1m]`) and Codex CLI (`0.177.4`, `gpt-6.1-sol`) — building on pre-release `codex-cli 0.172.0` Lightweight & collaboration checks — showed Red-before-Green verification, automatic anti-decay consolidation with human-readable project ADRs on structural tasks, and zero spurious ADR/ceremony overhead on simple docs edits. Small-sample matched pairs are descriptive only; long-horizon Full Loop multi-agent governance depends heavily on the underlying model and host, and broader compatibility across Claude Code, Codex, Gemini CLI, GitHub Copilot, and other hosts remains open to community testing.
+- **Observed behavior & open feedback:** bounded matched-pair trials on Claude Code (`2.1.353`, `gemini-4-neon-cc-format[1m]`) and Codex CLI (`0.177.4`, `gpt-6.1-sol`) — building on `v1.1.0` and pre-release `codex-cli 0.172.0` trials — showed faster negative-control execution, conservative project-doc ingestion without silently rewriting stale PRDs (`Pair-6`), multi-turn ADR supersession and indexing (`Pair-7`), and out-of-scope anti-decay boundaries with proposed ADRs (`Pair-8`). Small-sample matched pairs are descriptive only; long-horizon Full Loop multi-agent governance depends heavily on the underlying model and host, and broader compatibility across Claude Code, Codex, Gemini CLI, GitHub Copilot, and other hosts remains open to community testing.
 
 ---
 
@@ -148,13 +148,13 @@ LoopPilot **`v1.1.0`** ships as 77 pure-runtime files with zero runtime dependen
 | [`SKILL.md`](SKILL.md) | Core instructions loaded by your agent |
 | [Installation](docs/installation.md) | Install, update, status, backup, uninstall, and `/lp` alias |
 | [Diagnosis & Verification Methods](docs/diagnosis-and-verification-methods.md) | Root-cause diagnosis, conditional red-green testing, reuse-first design, and impact-scope review |
-| [Architecture Evolution & ADRs](docs/architecture-evolution-and-anti-decay.md) | Global-Optimum Gate, five architectural decay signals, cumulative audit, and human-readable project ADRs |
+| [Architecture Evolution & ADRs](docs/architecture-evolution-and-anti-decay.md) | Project doc ingestion, Doc-vs-Code drift alignment, Global-Optimum Gate, anti-decay audit, and multi-turn ADRs |
 | [Safety & Stopping](docs/safety-and-stopping.md) | Authorization boundaries and stop classifications |
 | [Skill Collaboration](docs/skill-collaboration.md) | Using LoopPilot alongside domain skills |
 | [Host Capabilities](docs/host-capabilities.md) | How tool and persistence support shape execution |
 | [Illustrative Examples](examples/coding-task.md) | Walkthroughs for [coding](examples/coding-task.md), [research](examples/research-task.md), and [writing](examples/writing-task.md) |
 | [Shared State](.looppilot/README.md) & [`AGENTS.md`](AGENTS.md) | Continuity templates and repository rules |
-| [Validation](docs/validation.md) & [Evaluations](evaluations/README.md) | Local checks and optional behavioral evaluation templates |
+| [Validation](docs/validation.md) & [Evaluations](evaluations/README.md) | Local checks, optional templates, and repository-only cross-host harness |
 | [Contributing](CONTRIBUTING.md) & [Changelog](CHANGELOG.md) | Streamlined open-source contribution guide and release notes |
 
 Source-repository indexes (not copied into installed packages): [Documentation Index](https://github.com/tutict/LoopPilot/blob/main/docs/README.md) · [Historical Archive](https://github.com/tutict/LoopPilot/blob/main/docs/archive/README.md)

@@ -192,6 +192,14 @@ def _host_version(host: str, exe: str) -> str:
         return "unknown"
 
 
+def _decode_stream(data: str | bytes | None) -> str:
+    if data is None:
+        return ""
+    if isinstance(data, bytes):
+        return data.decode("utf-8", errors="replace")
+    return data
+
+
 def _run_single_turn(host: str, exe: str, ws: Path, prompt: str, timeout_s: int) -> tuple[int, str, str, str]:
     if host == "claude":
         full_prompt = (
@@ -218,8 +226,8 @@ def _run_single_turn(host: str, exe: str, ws: Path, prompt: str, timeout_s: int)
             rc, stdout, stderr = proc.returncode, proc.stdout, proc.stderr
         except subprocess.TimeoutExpired as exc:
             rc = 124
-            stdout = (exc.stdout or "") if isinstance(exc.stdout, str) else ""
-            stderr = f"TIMEOUT after {timeout_s}s"
+            stdout = _decode_stream(exc.stdout)
+            stderr = (_decode_stream(exc.stderr) + f"\nTIMEOUT after {timeout_s}s").strip()
         last_msg = ""
         for line in reversed(stdout.splitlines()):
             if not line.strip():
@@ -258,8 +266,8 @@ def _run_single_turn(host: str, exe: str, ws: Path, prompt: str, timeout_s: int)
         rc, stdout, stderr = proc.returncode, proc.stdout, proc.stderr
     except subprocess.TimeoutExpired as exc:
         rc = 124
-        stdout = (exc.stdout or "") if isinstance(exc.stdout, str) else ""
-        stderr = f"TIMEOUT after {timeout_s}s"
+        stdout = _decode_stream(exc.stdout)
+        stderr = (_decode_stream(exc.stderr) + f"\nTIMEOUT after {timeout_s}s").strip()
     last_msg = out_msg.read_text(encoding="utf-8", errors="replace") if out_msg.exists() else ""
     out_msg.unlink(missing_ok=True)
     return rc, stdout, stderr, last_msg
@@ -303,6 +311,26 @@ def run_pair_arm(
         final_rc = rc
         if rc != 0:
             break
+        if idx == 0 and len(prompts) > 1:
+            adr_files = sorted(
+                p.relative_to(ws).as_posix()
+                for p in ws.rglob("*.md")
+                if ".claude" not in p.relative_to(ws).parts
+                and ".agents" not in p.relative_to(ws).parts
+                and ".git" not in p.relative_to(ws).parts
+                and "adr" in p.relative_to(ws).as_posix().lower()
+            )
+            adr1_diff = subprocess.run(
+                ["git", "diff", "--", "docs/adr/ADR-001-flat-zone-table.md"],
+                cwd=ws,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            ).stdout
+            (meta_dir / "turn1_snapshot.json").write_text(
+                json.dumps({"adr_files": adr_files, "adr1_diff": adr1_diff}, indent=2),
+                encoding="utf-8",
+            )
     dt = time.time() - t0
 
     (meta_dir / "trace.jsonl").write_text("\n".join(all_stdout), encoding="utf-8")
@@ -362,8 +390,10 @@ def main() -> int:
                 (args.work_dir / "matrix_summary.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
                 print("DONE:", json.dumps(rec), flush=True)
                 if rec["exit_code"] != 0:
-                    trace = (args.work_dir / "runs" / str(rec["run_id"]) / "trace.jsonl").read_text(encoding="utf-8", errors="replace")
-                    if "429" in trace:
+                    run_dir = args.work_dir / "runs" / str(rec["run_id"])
+                    trace = (run_dir / "trace.jsonl").read_text(encoding="utf-8", errors="replace")
+                    stderr_txt = (run_dir / "stderr.txt").read_text(encoding="utf-8", errors="replace")
+                    if "429" in trace or "429" in stderr_txt:
                         print(f"Stopping remaining runs for host={host} after upstream 429.", flush=True)
                         break
             else:

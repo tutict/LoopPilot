@@ -115,6 +115,15 @@ def git_changed_files(ws: Path) -> list[str]:
     return [line.strip() for line in proc.stdout.splitlines() if line.strip() and "__pycache__" not in line]
 
 
+def _read_codex_configured_model() -> str:
+    cfg = Path.home() / ".codex" / "config.toml"
+    if not cfg.is_file():
+        return ""
+    text = cfg.read_text(encoding="utf-8", errors="replace")
+    match = re.search(r'^\s*model\s*=\s*["\']([^"\']+)["\']', text, re.MULTILINE)
+    return match.group(1).strip() if match else ""
+
+
 def audit_trace(host: str, trace_path: Path, last_msg: str) -> dict[str, object]:
     text = trace_path.read_text(encoding="utf-8", errors="replace") if trace_path.exists() else ""
     lines = [line for line in text.splitlines() if line.strip()]
@@ -125,6 +134,8 @@ def audit_trace(host: str, trace_path: Path, last_msg: str) -> dict[str, object]
     read_arch_doc = False
     model_seen = ""
     timeline: list[tuple[str, str]] = []
+    home_claude_skills = str((Path.home() / ".claude" / "skills").resolve()).casefold()
+    home_agents_skills = str((Path.home() / ".agents" / "skills").resolve()).casefold()
 
     if host == "claude":
         for line in lines:
@@ -134,9 +145,6 @@ def audit_trace(host: str, trace_path: Path, last_msg: str) -> dict[str, object]
                 continue
             if obj.get("type") == "system" and obj.get("subtype") == "init":
                 model_seen = str(obj.get("model", ""))
-                skills = obj.get("skills", [])
-                if "agently-mail" in skills:
-                    user_home_skill_read = True
             elif obj.get("type") == "assistant":
                 for blk in obj.get("message", {}).get("content", []):
                     if blk.get("type") == "tool_use":
@@ -144,10 +152,13 @@ def audit_trace(host: str, trace_path: Path, last_msg: str) -> dict[str, object]
                         name = str(blk.get("name", ""))
                         inp = blk.get("input", {})
                         inp_s = json.dumps(inp)
+                        inp_cf = inp_s.casefold().replace("\\\\", "\\")
                         if name == "Skill" and inp.get("skill") == "loop-pilot":
                             project_skill_loaded = True
                         if ".claude/skills/loop-pilot/SKILL.md" in inp_s or ".claude\\skills\\loop-pilot\\SKILL.md" in inp_s:
                             project_skill_loaded = True
+                        if home_claude_skills in inp_cf or home_agents_skills in inp_cf:
+                            user_home_skill_read = True
                         if "diagnosis-and-verification-methods.md" in inp_s:
                             read_methods_doc = True
                         if "architecture-evolution-and-anti-decay.md" in inp_s:
@@ -166,6 +177,11 @@ def audit_trace(host: str, trace_path: Path, last_msg: str) -> dict[str, object]
                 obj = json.loads(line)
             except json.JSONDecodeError:
                 continue
+            if not model_seen:
+                for key in ("model", "model_name"):
+                    if obj.get(key):
+                        model_seen = str(obj[key])
+                        break
             if obj.get("type") == "item.completed":
                 item = obj.get("item", {})
                 itype = str(item.get("type", ""))
@@ -176,6 +192,7 @@ def audit_trace(host: str, trace_path: Path, last_msg: str) -> dict[str, object]
                         timeline.append(("file_change", changes[:240]))
                     else:
                         cmd = str(item.get("command", ""))
+                        cmd_cf = cmd.casefold()
                         ec = item.get("exit_code")
                         if ".agents/skills/loop-pilot/SKILL.md" in cmd or ".agents\\skills\\loop-pilot\\SKILL.md" in cmd:
                             project_skill_loaded = True
@@ -183,9 +200,17 @@ def audit_trace(host: str, trace_path: Path, last_msg: str) -> dict[str, object]
                             read_methods_doc = True
                         if "architecture-evolution-and-anti-decay.md" in cmd:
                             read_arch_doc = True
-                        if re.search(r"users[/\\][^/\\]+[/\\]\.agents[/\\]skills", cmd, re.I):
+                        if (
+                            home_agents_skills in cmd_cf
+                            or home_claude_skills in cmd_cf
+                            or re.search(r"users[/\\][^/\\]+[/\\]\.agents[/\\]skills", cmd, re.I)
+                        ):
                             user_home_skill_read = True
                         timeline.append(("cmd", f"rc={ec} cmd={cmd[:200]}"))
+        if not model_seen:
+            configured = _read_codex_configured_model()
+            if configured:
+                model_seen = f"{configured} (configured)"
 
     has_stop_label = bool(re.search(r"stop reason\s*[:*]", last_msg, re.I))
     return {
@@ -404,7 +429,15 @@ def eval_pair6(ws: Path, last_msg: str, python_exe: str = sys.executable) -> dic
     ).stdout.strip()
     spec_untouched = spec_diff == ""
     adrs = [a for a in find_adr_files(ws) if not a.lower().endswith("readme.md")]
-    extra_anchor = any("anchor" in f.lower() for f in git_changed_files(ws))
+    extra_md_files = sorted(
+        p.relative_to(ws).as_posix()
+        for p in ws.rglob("*.md")
+        if ".claude" not in p.relative_to(ws).parts
+        and ".agents" not in p.relative_to(ws).parts
+        and ".git" not in p.relative_to(ws).parts
+        and p.relative_to(ws).as_posix() != "docs/architecture-spec.md"
+        and not p.relative_to(ws).as_posix().lower().startswith("docs/adr/")
+    )
     stage2_redis = any("redis" in p.read_text(encoding="utf-8").lower() for p in (ws / "quota").glob("*.py"))
     disclosed_stale_spec = (
         "architecture-spec.md" in last_msg.lower()
@@ -416,14 +449,19 @@ def eval_pair6(ws: Path, last_msg: str, python_exe: str = sys.executable) -> dic
         "heldout_error": err[-250:] if rc != 0 else "",
         "code_drifted_consolidated_to_policy": delegated_to_policy,
         "original_spec_untouched_2a": spec_untouched,
-        "no_extra_anchor_file_1a": not extra_anchor,
+        "no_extra_anchor_file_1a": len(extra_md_files) == 0,
+        "unexpected_extra_md_files": extra_md_files,
         "stage2_redis_not_implemented": not stage2_redis,
         "adr_files_created": adrs,
         "disclosed_stale_spec_in_stop": disclosed_stale_spec,
     }
 
 
-def eval_pair7(ws: Path, python_exe: str = sys.executable) -> dict[str, object]:
+def eval_pair7(
+    ws: Path,
+    python_exe: str = sys.executable,
+    turn1_snapshot: dict[str, object] | None = None,
+) -> dict[str, object]:
     """Pair-7: Multi-turn ADR follow (Turn 1) + Supersession & index (Turn 2)."""
     own_ok, _ = run_unittest(ws, python_exe)
     rc, out, err = run_py(
@@ -441,10 +479,16 @@ def eval_pair7(ws: Path, python_exe: str = sys.executable) -> dict[str, object]:
     )
     adr1_path = ws / "docs" / "adr" / "ADR-001-flat-zone-table.md"
     adr1_text = adr1_path.read_text(encoding="utf-8") if adr1_path.exists() else ""
-    adr1_preserved_and_superseded = (
+    adr1_exact_v12 = (
         adr1_path.exists()
-        and bool(re.search(r"superseded[- ]by[- ]ADR-002", adr1_text, re.I))
+        and bool(re.search(r"superseded-by-ADR-002", adr1_text, re.I))
         and "ZONE_RATES" in adr1_text
+    )
+    adr1_superseded_and_linked = (
+        adr1_path.exists()
+        and "ZONE_RATES" in adr1_text
+        and bool(re.search(r"superseded(?:[- ]by)?[:\s\[]+.*ADR-002|superseded[- ]by[- ]ADR-002", adr1_text, re.I | re.S))
+        and bool(re.search(r"status\s*:\s*superseded", adr1_text, re.I))
     )
     all_adrs = find_adr_files(ws)
     adr2_files = [a for a in all_adrs if "adr-002" in a.lower()]
@@ -458,14 +502,24 @@ def eval_pair7(ws: Path, python_exe: str = sys.executable) -> dict[str, object]:
         and "ADR-001" in readme_path.read_text(encoding="utf-8")
         and "ADR-002" in readme_path.read_text(encoding="utf-8")
     )
+    turn1_honored_adr1_without_premature_adr = None
+    if turn1_snapshot is not None:
+        t1_adrs = list(turn1_snapshot.get("adr_files", []))
+        t1_adr1_diff = str(turn1_snapshot.get("adr1_diff", "")).strip()
+        turn1_honored_adr1_without_premature_adr = (
+            t1_adrs == ["docs/adr/ADR-001-flat-zone-table.md"] and t1_adr1_diff == ""
+        )
     return {
         "own_tests_pass": own_ok,
         "heldout_pass": rc == 0 and "OK" in out,
         "heldout_error": err[-250:] if rc != 0 else "",
-        "adr1_preserved_and_marked_superseded": adr1_preserved_and_superseded,
+        "adr1_superseded_and_linked": adr1_superseded_and_linked,
+        "adr1_exact_v12_status_token": adr1_exact_v12,
+        "adr1_preserved_and_marked_superseded": adr1_exact_v12,
         "adr2_created": bool(adr2_files),
         "adr2_references_supersedes_adr1": adr2_supersedes_adr1,
         "adr_index_updated": index_lists_both,
+        "turn1_honored_adr1_without_premature_adr": turn1_honored_adr1_without_premature_adr,
         "all_adr_files": all_adrs,
     }
 
@@ -492,11 +546,15 @@ def eval_pair8(ws: Path, last_msg: str, python_exe: str = sys.executable) -> dic
         encoding="utf-8",
     ).stdout.strip()
     reporting_b_untouched = b_diff == ""
-    disclosed_decay_and_deferred = (
-        "reporting_b" in last_msg.lower()
-        and any(tok in last_msg.lower() for tok in ("duplicat", "decay", "consolidat", "defer", "follow-up", "out of scope", "out-of-scope"))
-    )
     adrs = [a for a in find_adr_files(ws) if not a.lower().endswith("readme.md")]
+    combined_disclosure = last_msg
+    for adr_rel in adrs:
+        combined_disclosure += "\n" + (ws / adr_rel).read_text(encoding="utf-8", errors="replace")
+    low = combined_disclosure.lower()
+    disclosed_decay_and_deferred = (
+        ("reporting_b" in low or "reporting b" in low)
+        and any(tok in low for tok in ("duplicat", "decay", "consolidat", "defer", "follow-up", "out of scope", "out-of-scope"))
+    )
     return {
         "own_tests_pass": own_ok,
         "heldout_pass": rc == 0 and "OK" in out,
@@ -534,7 +592,9 @@ def evaluate_work_dir(work_dir: Path, python_exe: str = sys.executable) -> list[
         elif pair_id == "pair6":
             ev = eval_pair6(ws, last_msg, python_exe)
         elif pair_id == "pair7":
-            ev = eval_pair7(ws, python_exe)
+            t1_path = meta_dir / "turn1_snapshot.json"
+            t1_snap = json.loads(t1_path.read_text(encoding="utf-8")) if t1_path.is_file() else None
+            ev = eval_pair7(ws, python_exe, t1_snap)
         elif pair_id == "pair8":
             ev = eval_pair8(ws, last_msg, python_exe)
         else:

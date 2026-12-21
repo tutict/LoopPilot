@@ -5,10 +5,10 @@ isolated two-arm execution (`baseline` vs. `candidate`), trajectory checks,
 and optional controlled mutation probes for behavioral evaluation of LoopPilot
 across CLI hosts (such as Claude Code and Codex CLI).
 
-It has **zero third-party Python dependencies** (standard library only), is
-**strictly excluded** from `distribution/managed-files.txt` and shipped Skill
-installs (C2 runtime isolation), and does **not** certify universal host or
-model compatibility.
+It requires **Python 3.12+**, has **zero third-party Python dependencies**
+(standard library only), is **strictly excluded** from
+`distribution/managed-files.txt` and shipped Skill installs (C2 runtime
+isolation), and does **not** certify universal host or model compatibility.
 
 ## Built-In Benchmark Pairs
 
