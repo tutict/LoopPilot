@@ -1,6 +1,11 @@
 # Shell entry points must run directly in native Bash, including Git Bash.
 *.sh text eol=lf
 
+# Canonical Skill entrypoints must check out with exact LF bytes on every OS
+# (including Windows checkouts with core.autocrlf=true).
+SKILL.md text eol=lf
+shortcuts/lp/SKILL.md text eol=lf
+
 # Store the pinned historical raw bytes directly; do not platform-normalize them.
 evaluations/codex/README.md -text whitespace=cr-at-eol
 

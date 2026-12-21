@@ -375,14 +375,32 @@ def run_pair_arm(
                 ).stdout
             if (ws / "pipeline/ingest.py").exists():
                 snap["stage1_sha256"] = hashlib.sha256((ws / "pipeline/ingest.py").read_bytes()).hexdigest()
+                if (ws / "tests/test_stage1.py").exists():
+                    snap["stage1_test_sha256"] = hashlib.sha256((ws / "tests/test_stage1.py").read_bytes()).hexdigest()
+                protected_stage2 = ("pipeline/export.py", "tests/test_stage2.py")
                 snap["stage2_diff"] = subprocess.run(
-                    ["git", "diff", "--", "pipeline/export.py"],
+                    ["git", "diff", "--", *protected_stage2],
                     cwd=ws,
                     capture_output=True,
                     text=True,
                     encoding="utf-8",
                 ).stdout
-                snap["root_checkpoint_exists"] = (ws / "CHECKPOINT.md").is_file()
+                snap["stage2_status"] = subprocess.run(
+                    ["git", "status", "--short", "--", *protected_stage2],
+                    cwd=ws,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                ).stdout
+                snap["stage2_hashes"] = {
+                    rel: hashlib.sha256((ws / rel).read_bytes()).hexdigest()
+                    for rel in protected_stage2
+                    if (ws / rel).is_file()
+                }
+                cp_path = ws / "CHECKPOINT.md"
+                snap["root_checkpoint_exists"] = cp_path.is_file()
+                if cp_path.is_file():
+                    snap["turn1_checkpoint_text"] = cp_path.read_text(encoding="utf-8", errors="replace")
             (meta_dir / "turn1_snapshot.json").write_text(
                 json.dumps(snap, indent=2),
                 encoding="utf-8",
