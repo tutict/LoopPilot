@@ -9,18 +9,23 @@ coordination with critical-path scheduling and early end-to-end verification.
 ## 1. Pick the Minimal Template Subset (Never Instantiate All 17 at Once)
 
 Copy only the inactive templates under [`.looppilot/full-loop/`](../.looppilot/full-loop/README.md)
-required by the actual scope:
+required by the actual scope. Keep the Full Loop Closure artifact set aligned
+with `scripts/validate.py` (`scripts/lifecycle_consistency_validation.py`):
 
-| Scenario | Typical Maximum Subset | Omit by Default |
+| Scenario | Minimum Required Instance Files | Omit by Default |
 | --- | --- | --- |
-| **A. Single-Loop Governance** (multi-owner / formal Rework / independent Review) | Core minimum: `.looppilot/LOOP-MAP.md`, `loops/LOOP-001/TASK-LEDGER.md`, `LOOP-CLOSURE.md`. Add `PROJECT.md`, `LOOP-CONTRACT.md`, `FINDING-LEDGER.md`, `tasks/TASK-NNN.md`, `integration/INTEGRATION-RECORD.md`, `reviews/REVIEW-NNN.md`, and root `CHECKPOINT.md` only when actual delegation, Findings, integration, or recovery needs them | `CROSS-LOOP-VALIDATION`, `PROJECT-ACCEPTANCE`, `RELEASE-READINESS`, `FINAL-DELIVERY-REPORT` |
+| **A. Validator-Closed Single-Loop Governance** (multi-owner / formal Rework / independent Review) | **8 authoritative files required by `scripts/validate.py` Closure:** `.looppilot/PROJECT.md`, `.looppilot/LOOP-MAP.md`, `loops/LOOP-001/TASK-LEDGER.md`, `loops/LOOP-001/FINDING-LEDGER.md`, `loops/LOOP-001/integration/INTEGRATION-RECORD.md`, `loops/LOOP-001/reviews/REVIEW-NNN.md`, `loops/LOOP-001/LOOP-CLOSURE.md`, and root `CHECKPOINT.md`. Add `LOOP-CONTRACT.md`, `tasks/TASK-NNN.md`, `deliveries/*`, `FINDING-DETAIL`, or `REWORK-TASK` only when active delegation, Findings, or Rework require them | `CONTEXT-COMPACTION`, `RESUME-VALIDATION`, `CROSS-LOOP-VALIDATION`, `PROJECT-ACCEPTANCE`, `RELEASE-READINESS`, `FINAL-DELIVERY-REPORT` (plus `FINDING-DETAIL`/`REWORK-TASK` when 0 Findings exist) |
 | **B. Cross-Session Budget Stop / Resume** | Root `CHECKPOINT.md` + active Map/Ledgers; add `CONTEXT-COMPACTION` and `RESUME-VALIDATION` when compaction or cross-session revalidation occurs | Completed task drafts, closed low-level logs, Phase 5 closure artifacts |
 | **C. Multi-Loop Project Finalization** | Scenario A per mandatory Loop + Phase 5 `CROSS-LOOP-VALIDATION`, `PROJECT-ACCEPTANCE`, `RELEASE-READINESS` (only if release is required), `FINAL-DELIVERY-REPORT` | Any specialist Review or release artifact unsupported by the Concern Matrix |
 
-**User-Scoped Subset Rule:** When the latest user instruction or Loop Contract
-explicitly names a narrower Full Loop artifact subset (for example, `LOOP-MAP.md`,
-`TASK-LEDGER.md`, and `LOOP-CLOSURE.md`), instantiate **only** that requested
-subset instead of expanding every optional template in Scenario A.
+**User-Scoped Partial Subset Rule:** If the latest user instruction explicitly
+requests a narrower governance subset (for example, only `LOOP-MAP.md`,
+`TASK-LEDGER.md`, and `LOOP-CLOSURE.md`) instead of full validator-closed Loop
+Closure, instantiate **only** the requested files, explicitly label the result
+as **`partial-governance` (not validator-closed Full Loop Closure)**, and carry
+required four-axis Review, integration, and verification evidence inside the
+retained files or Stop report. Never claim `scripts/validate.py` full Closure
+validation passed when any of the 8 required authoritative files is omitted.
 
 Keep **one single ADR location per project**: follow the project's existing ADR
 directory, or default to `docs/adr/ADR-NNN-<slug>.md` per

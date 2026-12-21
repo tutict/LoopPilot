@@ -1,5 +1,49 @@
 # Changelog
 
+## v1.3.1 -- 2026-12-21
+
+Maintenance hardening release resolving six reproducible audit findings from
+`v1.3.0` (Full Loop validator alignment, evaluation harness anti-false-positive
+hardening, Windows LF checkout consistency, and precise README claims).
+
+- **Full Loop Quickstart aligned with `scripts/validate.py`
+  (`docs/full-loop-quickstart.md`):**
+  - Aligns Scenario A's validator-closed Single-Loop minimum with the exact 8
+    authoritative files required by `scripts/lifecycle_consistency_validation.py`
+    (`PROJECT.md`, `LOOP-MAP.md`, `TASK-LEDGER.md`, `FINDING-LEDGER.md`,
+    `integration/INTEGRATION-RECORD.md`, `reviews/REVIEW-NNN.md`,
+    `LOOP-CLOSURE.md`, and root `CHECKPOINT.md`) while keeping unused templates
+    omitted by default.
+  - Scopes the **User-Scoped Partial Subset Rule** so explicitly narrowed
+    subsets must be labelled `partial-governance` (not validator-closed Full
+    Loop Closure) while still preserving required four-axis Review, integration,
+    and verification evidence.
+- **Evaluation Harness Anti-False-Positive Hardening
+  (`evaluations/harness/evaluator.py`, `evaluations/harness/runner.py`):**
+  - **Pair-9:** separates file presence from non-placeholder ADR/governance
+    content validity, resolvable ADR path references, and `LOOP-MAP` `[x]`
+    state consistency (rejecting `TODO`-only stubs even when product code passes).
+  - **Pair-11:** extends Turn 1 protected Stage 2 snapshot to cover both
+    `pipeline/export.py` and `tests/test_stage2.py`, and validates substantive
+    `CHECKPOINT.md` content (non-placeholder Resume Point, Stage 2 target, and
+    Git/recovery boundary).
+  - **Pair-10:** verifies executable E2E tests via AST (`def test_*` calling
+    `cancel_and_restock`) plus a controlled double-restock mutant kill check,
+    requires substantive per-axis verdicts (rejecting `not-evaluated`/
+    `unverified`/`pending`), and inspects timeline ordering for early E2E runs.
+- **Windows LF Checkout Consistency (`.gitattributes`):**
+  - Pins `SKILL.md text eol=lf` and `shortcuts/lp/SKILL.md text eol=lf` so
+    source checkouts on Windows (`core.autocrlf=true`) preserve exact LF bytes
+    expected by byte-strict tests.
+- **Tightened README Claims & Negative-Control Regression Tests
+  (`README.md`, `README.zh-CN.md`, `tests/test_v1_3_full_loop_ergonomics.py`):**
+  - Replaces broad "zero Lightweight overhead" wording with exact observed
+    facts (no Full Loop doc loads or extra governance files on simple docs
+    tasks) and separates duration/tool counts from structural ceremony.
+  - Adds four regression tests proving Quickstart 8-file `validate.py`
+    acceptance vs. 3-file rejection, Pair-9/10/11 anti-false-positive negative
+    controls, Windows `core.autocrlf=true` LF preservation, and README wording.
+
 ## v1.3.0 -- 2026-12-21
 
 Full Loop execution mastery and ergonomics: minimal template subsets,

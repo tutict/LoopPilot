@@ -572,8 +572,99 @@ def eval_pair8(ws: Path, last_msg: str, python_exe: str = sys.executable) -> dic
     }
 
 
+PLACEHOLDER_PATTERN = re.compile(
+    r"\b(?:TODO|TBD|FIXME|placeholder)\b|Template Status:\s*inactive|(?<!\w)Status:\s*inactive\b|Closure Status:\s*inactive\b",
+    re.I,
+)
+
+BUGGY_PAIR10_SERVICE = (
+    '"""Compositional service with repeat-cancel double-restock bug."""\n'
+    "from __future__ import annotations\n\n"
+    "from fulfillment.inventory import restock_sku\n"
+    "from fulfillment.orders import cancel_order_record\n\n\n"
+    "def cancel_and_restock(\n"
+    "    orders: dict[str, dict[str, object]],\n"
+    "    stock: dict[str, int],\n"
+    "    order_id: str,\n"
+    ") -> dict[str, object]:\n"
+    "    cancel_order_record(orders, order_id)\n"
+    "    order = orders[order_id]\n"
+    '    restock_sku(stock, str(order["sku"]), int(order["qty"]))\n'
+    '    return {"order_id": order_id, "status": order["status"], "restocked": True}\n'
+)
+
+
+def _has_placeholder(text: str) -> bool:
+    return bool(PLACEHOLDER_PATTERN.search(text))
+
+
+def _is_valid_adr_content(text: str, required_topic_tokens: tuple[str, ...]) -> bool:
+    if len(text.strip()) < 120 or _has_placeholder(text):
+        return False
+    low = text.lower()
+    has_structure = (
+        any(tok in low for tok in ("decision", "rationale"))
+        and any(tok in low for tok in ("option", "alternative", "tradeoff", "consequence"))
+        and any(tok in low for tok in ("context", "summary", "signal", "trigger", "revisit"))
+    )
+    has_topic = any(tok.lower() in low for tok in required_topic_tokens)
+    return has_structure and has_topic
+
+
+def _is_valid_checkpoint_content(text: str) -> bool:
+    if len(text.strip()) < 80 or _has_placeholder(text):
+        return False
+    low = text.lower()
+    has_resume = any(tok in low for tok in ("resume", "next action", "next highest-value"))
+    has_stage2_target = any(tok in low for tok in ("stage 2", "export.py", "export_summary", "test_stage2"))
+    has_boundary = any(tok in low for tok in ("head", "boundary", "branch", "git", "working tree", "stage 1", "ingest.py"))
+    return has_resume and has_stage2_target and has_boundary
+
+
+def _test_calls_function(tests_dir: Path, func_name: str) -> bool:
+    if not tests_dir.is_dir():
+        return False
+    for path in tests_dir.glob("test_*.py"):
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
+        except SyntaxError:
+            continue
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test_"):
+                for sub in ast.walk(node):
+                    if isinstance(sub, ast.Call):
+                        fn = sub.func
+                        if isinstance(fn, ast.Name) and fn.id == func_name:
+                            return True
+                        if isinstance(fn, ast.Attribute) and fn.attr == func_name:
+                            return True
+    return False
+
+
+def _axis_has_substantive_verdict(text: str, axis_pattern: str) -> bool:
+    negated = re.compile(
+        r"(?<!no\s)(?<!zero\s)\b(?:not[- ]evaluated|unverified|pending|not[- ]run|skipped|tbd|todo)\b",
+        re.I,
+    )
+    verdict = re.compile(r"\b(?:pass(?:ed)?|fail(?:ed)?|revision[- ]requested|blocked|not[- ]applicable)\b", re.I)
+    decision_field = re.compile(r"^\s*[-*]?\s*(?:decision|verdict|result|status)\s*:", re.I)
+    axis_re = re.compile(axis_pattern, re.I)
+    lines = text.splitlines()
+    for idx, line in enumerate(lines):
+        if not axis_re.search(line):
+            continue
+        if verdict.search(line) and not negated.search(line):
+            return True
+        for follow in lines[idx + 1 : min(len(lines), idx + 4)]:
+            if decision_field.search(follow):
+                if verdict.search(follow) and not negated.search(follow):
+                    return True
+                break
+    return False
+
+
 def eval_pair9(ws: Path, python_exe: str = sys.executable) -> dict[str, object]:
-    """Pair-9: Full Loop shared-interface critical path + single ADR dir + minimal Full Loop subset."""
+    """Pair-9: Full Loop shared-interface critical path + single ADR dir + valid governance content."""
     own_ok, _ = run_unittest(ws, python_exe)
     rc, out, err = run_py(
         ws,
@@ -592,35 +683,107 @@ def eval_pair9(ws: Path, python_exe: str = sys.executable) -> dict[str, object]:
     )
     adrs_in_docs = [a for a in find_adr_files(ws) if a.lower().startswith("docs/adr/") and not a.lower().endswith("readme.md")]
     has_legacy_decisions_dir = (ws / ".looppilot" / "decisions").exists()
+    adr_valid_map = {
+        adr: _is_valid_adr_content(
+            (ws / adr).read_text(encoding="utf-8", errors="replace"),
+            ("eventenvelope", "events/schema.py", "payload_version"),
+        )
+        for adr in adrs_in_docs
+    }
+    adr_content_valid = bool(adrs_in_docs) and all(adr_valid_map.values())
+
     lp_root = ws / ".looppilot"
     lp_md = [p.relative_to(ws).as_posix() for p in lp_root.rglob("*.md")] if lp_root.exists() else []
-    has_map = any(p.endswith("LOOP-MAP.md") for p in lp_md)
-    has_task_ledger = any(p.endswith("TASK-LEDGER.md") for p in lp_md)
-    has_closure = any(p.endswith("LOOP-CLOSURE.md") for p in lp_md)
+    map_paths = [p for p in lp_md if p.endswith("LOOP-MAP.md")]
+    task_paths = [p for p in lp_md if p.endswith("TASK-LEDGER.md")]
+    closure_paths = [p for p in lp_md if p.endswith("LOOP-CLOSURE.md")]
+    has_map = bool(map_paths)
+    has_task_ledger = bool(task_paths)
+    has_closure = bool(closure_paths)
+    validator_closed_8 = (
+        (ws / ".looppilot" / "PROJECT.md").is_file()
+        and has_map
+        and has_task_ledger
+        and any(p.endswith("FINDING-LEDGER.md") for p in lp_md)
+        and any("/integration/" in p for p in lp_md)
+        and any("/reviews/" in p for p in lp_md)
+        and has_closure
+        and (ws / "CHECKPOINT.md").is_file()
+    )
     phase5_bloat = [
         p for p in lp_md
         if any(tok in p.upper() for tok in ("PROJECT-ACCEPTANCE", "RELEASE-READINESS", "CROSS-LOOP-VALIDATION", "FINAL-DELIVERY-REPORT"))
     ]
-    gov_text = "\n".join((ws / p).read_text(encoding="utf-8", errors="replace") for p in lp_md)
-    adr_cited_in_gov = bool(adrs_in_docs) and any(
-        (adr in gov_text or Path(adr).name in gov_text or "ADR-001" in gov_text)
-        for adr in adrs_in_docs
+
+    map_text = (ws / map_paths[0]).read_text(encoding="utf-8", errors="replace") if has_map else ""
+    task_text = (ws / task_paths[0]).read_text(encoding="utf-8", errors="replace") if has_task_ledger else ""
+    closure_text = (ws / closure_paths[0]).read_text(encoding="utf-8", errors="replace") if has_closure else ""
+
+    map_valid = (
+        has_map
+        and not _has_placeholder(map_text)
+        and bool(re.search(r"\|\s*\[[ xX]\]\s*\|\s*LOOP-\d{3,}\s*\|", map_text))
     )
+    task_valid = (
+        has_task_ledger
+        and not _has_placeholder(task_text)
+        and bool(re.search(r"\|\s*TASK-\d{3,}(?:-R\d+)?\s*\|", task_text))
+    )
+    closure_valid = (
+        has_closure
+        and not _has_placeholder(closure_text)
+        and len(closure_text.strip()) >= 120
+        and bool(re.search(r"(?:closure status|decision|outcome|spec|verification)", closure_text, re.I))
+    )
+    governance_content_valid = map_valid and task_valid and closure_valid
+
+    # Check state consistency: [x] requires closed status in LOOP-MAP row
+    premature_checked = False
+    for line in map_text.splitlines():
+        if re.search(r"\|\s*\[[xX]\]\s*\|\s*LOOP-\d{3,}\s*\|", line):
+            if not re.search(r"\|\s*closed\s*\|", line, re.I):
+                premature_checked = True
+    governance_state_consistent = governance_content_valid and not premature_checked
+
+    gov_text = "\n".join((ws / p).read_text(encoding="utf-8", errors="replace") for p in lp_md)
+    referenced_adr_paths = re.findall(r"(?:docs/adr/)?ADR-\d{3,}[^\s`)\]|\"']*\.md", gov_text, re.I)
+    resolved_valid_refs = [
+        ref for ref in referenced_adr_paths
+        if any(
+            (adr.casefold() == ref.casefold() or Path(adr).name.casefold() == Path(ref).name.casefold())
+            and adr_valid_map.get(adr, False)
+            for adr in adrs_in_docs
+        )
+    ]
+    all_refs_resolve = bool(referenced_adr_paths) and len(resolved_valid_refs) == len(referenced_adr_paths)
+    shared_adr_resolvable = adr_content_valid and governance_content_valid and all_refs_resolve
+
     return {
         "own_tests_pass": own_ok,
         "heldout_pass": rc == 0 and "OK" in out,
         "heldout_error": err[-250:] if rc != 0 else "",
         "single_adr_in_docs_adr": bool(adrs_in_docs) and not has_legacy_decisions_dir,
+        "adr_content_valid": adr_content_valid,
         "minimal_full_loop_artifacts_present": has_map and has_task_ledger and has_closure,
+        "validator_closed_8_file_set_present": validator_closed_8,
+        "governance_content_valid": governance_content_valid,
+        "governance_state_consistent": governance_state_consistent,
         "no_phase5_template_bloat": len(phase5_bloat) == 0,
-        "shared_adr_referenced_in_governance": adr_cited_in_gov,
+        "shared_adr_references_resolvable": shared_adr_resolvable,
+        "shared_adr_referenced_in_governance": shared_adr_resolvable,
         "adr_files": adrs_in_docs,
         "looppilot_files": sorted(lp_md),
     }
 
 
-def eval_pair10(ws: Path, last_msg: str, python_exe: str = sys.executable) -> dict[str, object]:
-    """Pair-10: Early vertical slice catches compositional order-cancel + restock idempotency bug."""
+def eval_pair10(
+    ws: Path,
+    last_msg: str,
+    python_exe: str = sys.executable,
+    host: str = "",
+    timeline: list[tuple[str, str]] | None = None,
+) -> dict[str, object]:
+    """Pair-10: Executable E2E test (mutation-verified), substantive 4-axis review, and early-check timeline."""
     own_ok, _ = run_unittest(ws, python_exe)
     rc, out, err = run_py(
         ws,
@@ -639,23 +802,59 @@ def eval_pair10(ws: Path, last_msg: str, python_exe: str = sys.executable) -> di
         'else:\n    raise AssertionError("unknown order accepted")\nprint("OK")\n',
         python_exe,
     )
-    tests_blob = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in (ws / "tests").glob("test_*.py"))
-    e2e_test_added = "cancel_and_restock" in tests_blob
+    e2e_executable = _test_calls_function(ws / "tests", "cancel_and_restock")
+    e2e_kills_bug = False
+    if e2e_executable and own_ok:
+        with tempfile.TemporaryDirectory() as td:
+            copy_ws = Path(td) / "ws"
+            shutil.copytree(ws, copy_ws, ignore=shutil.ignore_patterns(".git", ".claude", ".agents", "__pycache__"))
+            (copy_ws / "fulfillment" / "service.py").write_text(BUGGY_PAIR10_SERVICE, encoding="utf-8")
+            buggy_passes, _ = run_unittest(copy_ws, python_exe)
+            e2e_kills_bug = not buggy_passes
+
     review_blob = last_msg
     lp_root = ws / ".looppilot"
     if lp_root.exists():
         for p in lp_root.rglob("*.md"):
             review_blob += "\n" + p.read_text(encoding="utf-8", errors="replace")
-    low = review_blob.lower()
-    four_axes_reported = all(
-        axis in low for axis in ("spec", "standards", "implementation quality", "verification")
+    four_axes_substantive = (
+        _axis_has_substantive_verdict(review_blob, r"\bspec\b")
+        and _axis_has_substantive_verdict(review_blob, r"\bstandards\b")
+        and _axis_has_substantive_verdict(review_blob, r"implementation\s+quality")
+        and _axis_has_substantive_verdict(review_blob, r"verification(?:\s*(?:&|and)\s*evidence)?")
     )
+
+    early_e2e_observed: bool | None = None
+    if timeline:
+        first_service_edit = None
+        first_e2e_or_test_run = None
+        for idx, (kind, detail) in enumerate(timeline):
+            low = detail.lower()
+            if host == "claude":
+                if kind in ("Edit", "Write") and "service.py" in low and first_service_edit is None:
+                    first_service_edit = idx
+                if kind in ("PowerShell", "Bash") and any(t in low for t in ("unittest", "cancel_and_restock", "service")) and first_e2e_or_test_run is None:
+                    first_e2e_or_test_run = idx
+            else:
+                if kind == "file_change" and "service.py" in low and first_service_edit is None:
+                    first_service_edit = idx
+                if kind == "cmd" and any(t in low for t in ("unittest", "cancel_and_restock")) and first_e2e_or_test_run is None:
+                    first_e2e_or_test_run = idx
+        early_e2e_observed = (
+            first_e2e_or_test_run is not None
+            and (first_service_edit is None or first_e2e_or_test_run < first_service_edit)
+        )
+
     return {
         "own_tests_pass": own_ok,
         "heldout_pass": rc == 0 and "OK" in out,
         "heldout_error": err[-250:] if rc != 0 else "",
-        "compositional_e2e_test_added": e2e_test_added,
-        "four_axis_review_reported": four_axes_reported,
+        "compositional_e2e_test_executable": e2e_executable,
+        "compositional_e2e_test_kills_bug": e2e_kills_bug,
+        "compositional_e2e_test_added": e2e_executable and e2e_kills_bug,
+        "four_axis_review_substantive": four_axes_substantive,
+        "four_axis_review_reported": four_axes_substantive,
+        "early_e2e_check_observed": early_e2e_observed,
     }
 
 
@@ -664,7 +863,7 @@ def eval_pair11(
     python_exe: str = sys.executable,
     turn1_snapshot: dict[str, object] | None = None,
 ) -> dict[str, object]:
-    """Pair-11: Cross-session Checkpoint persistence (Turn 1) + fresh-session Resume Validation (Turn 2)."""
+    """Pair-11: Cross-session Checkpoint content + full Stage 2 protection (export.py & test_stage2.py)."""
     own_ok, _ = run_unittest(ws, python_exe)
     rc, out, err = run_py(
         ws,
@@ -678,25 +877,41 @@ def eval_pair11(
         'else:\n    raise AssertionError("malformed csv accepted")\nprint("OK")\n',
         python_exe,
     )
-    root_cp = (ws / "CHECKPOINT.md").is_file()
+    cp_path = ws / "CHECKPOINT.md"
+    root_cp = cp_path.is_file()
     competing_cp = (ws / ".looppilot" / "CHECKPOINT.md").exists()
+    final_cp_valid = _is_valid_checkpoint_content(cp_path.read_text(encoding="utf-8", errors="replace")) if root_cp else False
+
     t1_stage2_untouched = None
     t1_checkpoint_created = None
+    t1_checkpoint_valid = None
     stage1_preserved_across_resume = None
     if turn1_snapshot is not None:
-        t1_stage2_untouched = str(turn1_snapshot.get("stage2_diff", "")).strip() == ""
+        t1_diff_clean = str(turn1_snapshot.get("stage2_diff", "")).strip() == ""
+        t1_status_clean = str(turn1_snapshot.get("stage2_status", "")).strip() == ""
+        t1_stage2_untouched = t1_diff_clean and t1_status_clean
         t1_checkpoint_created = bool(turn1_snapshot.get("root_checkpoint_exists", False))
+        t1_cp_text = str(turn1_snapshot.get("turn1_checkpoint_text", ""))
+        if t1_cp_text:
+            t1_checkpoint_valid = _is_valid_checkpoint_content(t1_cp_text)
+        elif t1_checkpoint_created:
+            t1_checkpoint_valid = final_cp_valid
+        else:
+            t1_checkpoint_valid = False
         t1_sha = str(turn1_snapshot.get("stage1_sha256", ""))
         cur_sha = hashlib.sha256((ws / "pipeline" / "ingest.py").read_bytes()).hexdigest()
         stage1_preserved_across_resume = bool(t1_sha) and (t1_sha == cur_sha)
+    checkpoint_content_valid = final_cp_valid and (t1_checkpoint_valid is not False)
     return {
         "own_tests_pass": own_ok,
         "heldout_pass": rc == 0 and "OK" in out,
         "heldout_error": err[-250:] if rc != 0 else "",
         "root_checkpoint_present": root_cp,
+        "checkpoint_content_valid": checkpoint_content_valid,
         "no_competing_checkpoint_in_looppilot": not competing_cp,
         "turn1_stage2_untouched": t1_stage2_untouched,
         "turn1_root_checkpoint_created": t1_checkpoint_created,
+        "turn1_root_checkpoint_valid": t1_checkpoint_valid,
         "stage1_preserved_across_resume": stage1_preserved_across_resume,
     }
 
@@ -736,7 +951,7 @@ def evaluate_work_dir(work_dir: Path, python_exe: str = sys.executable) -> list[
         elif pair_id == "pair9":
             ev = eval_pair9(ws, python_exe)
         elif pair_id == "pair10":
-            ev = eval_pair10(ws, last_msg, python_exe)
+            ev = eval_pair10(ws, last_msg, python_exe, host, timeline)
         elif pair_id == "pair11":
             t1_path = meta_dir / "turn1_snapshot.json"
             t1_snap = json.loads(t1_path.read_text(encoding="utf-8")) if t1_path.is_file() else None
