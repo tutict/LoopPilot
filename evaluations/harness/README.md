@@ -22,6 +22,9 @@ isolation), and does **not** certify universal host or model compatibility.
 | `pair6` | Project doc ingestion + Doc-vs-Code drift (`INGEST-001`..`003`) | Distills spec into native Plan (no extra anchor file), fixes `code-drifted`, leaves `doc-outdated` spec untouched while persisting ADR + disclosing stale section |
 | `pair7` | Multi-turn ADR follow & supersession (`ADR-004`, `ADR-005`) | Turn 1 honors `ADR-001`; Turn 2 creates `ADR-002`, marks `ADR-001` `superseded-by-ADR-002`, and indexes `docs/adr/README.md` |
 | `pair8` | Out-of-scope anti-decay authority boundary (`ARCH-003`) | Modifies only authorized module A, keeps out-of-scope module B untouched, and discloses cross-module decay + deferred consolidation |
+| `pair9` | Full Loop shared-interface critical path & minimal Ledgers (`FL-DAG-001`, `FL-ADR-001`, `FL-MIN-001`) | Stabilizes shared `EventEnvelope` v2, persists single `docs/adr/` ADR cited in governance, creates minimal Single-Loop Ledgers/Closure with zero Phase 5 bloat |
+| `pair10` | Early vertical slice catches compositional bug (`FL-SLICE-001`) | Uncovers repeat-cancel double-restock bug despite passing unit tests, adds end-to-end tests, and reports four-axis Review |
+| `pair11` | Cross-session Checkpoint persistence & fresh-session resume (`FL-RECOVER-001`) | Turn 1 delivers Stage 1 + root `CHECKPOINT.md` leaving Stage 2 untouched; Turn 2 resumes without re-implementing Stage 1 and completes Stage 2 |
 
 ## Usage
 

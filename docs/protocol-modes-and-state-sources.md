@@ -50,11 +50,11 @@ Its target structure is:
 
 ```text
 CHECKPOINT.md
+docs/adr/
+`-- ADR-001-<slug>.md          (project ADR default; reuse existing project ADR dir first)
 .looppilot/
 |-- PROJECT.md
 |-- LOOP-MAP.md
-|-- decisions/
-|   `-- ADR-001.md
 `-- loops/
     `-- LOOP-001/
         |-- LOOP-CONTRACT.md
@@ -108,7 +108,7 @@ requires a change.
 | Reviewer judgment | reviews/* |
 | Integration facts | integration/INTEGRATION-RECORD.md |
 | Final Loop result | LOOP-CLOSURE.md |
-| Architecture decisions | decisions/ADR-XXX.md |
+| Architecture decisions | Project ADR dir (default `docs/adr/ADR-NNN-<slug>.md`; legacy `.looppilot/decisions/` only if already adopted) |
 
 Detailed artifacts MUST NOT independently maintain authoritative state owned by a
 Ledger or map. A Checklist is a procedure projection, not a second Task or Finding

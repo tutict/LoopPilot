@@ -41,10 +41,17 @@ Status` is one of `inactive`, `draft`, `ready`, `approved`, or `superseded`.
 It MUST NOT copy the Loop lifecycle status owned by `LOOP-MAP.md`.
 
 The Task DAG records stable Task IDs, outcomes, dependencies, and contract links.
+Before fanning out dependent Workers, identify the critical path, stabilize shared
+interfaces and governing ADRs first, keep a single implementation owner on tightly
+coupled cores, and plan an early minimal end-to-end flow inside existing Barriers
+(see [Full Loop quickstart](full-loop-quickstart.md)). Task Contracts and Reviewer
+scopes MUST reference the same governing interfaces and active ADRs; when shared
+semantics change, re-check affected Task assumptions before integration.
 Spec, Standards, Implementation Quality, and Verification & Evidence are the four
 Review axes. Spec and Standards always apply; the latter two use evidence-based
-applicability. Conditional professional Reviewers are selected only from material
-Engineering Concern Matrix risks; they are not all mandatory by default.
+applicability. Four Review axes do NOT require four separate Agents. Conditional
+professional Reviewers are selected only from material Engineering Concern Matrix
+risks; they are not all mandatory by default.
 
 ## Loop Map and Loop Status
 

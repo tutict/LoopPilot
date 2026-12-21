@@ -97,8 +97,13 @@ region, work without independent acceptance criteria, or a host that cannot
 reliably assign and recover results.
 
 The Supervisor SHOULD compare parallel benefit with decomposition, communication,
-review, revision, and integration cost. A direct single-Agent path is correct when
-the coordination overhead is greater.
+review, revision, and integration cost. Before adding a Worker, identify the
+critical-path unblocker, diagnose whether the current bottleneck is implementation,
+Review, or integration, keep one implementation owner on tightly coupled cores,
+and cite the same governing interfaces and project ADRs across Task Contracts and
+Reviewer scopes (see [Full Loop quickstart](full-loop-quickstart.md)). Recording
+all four Review axes does NOT require spawning four separate Agents. A direct
+single-Agent path is correct when the coordination overhead is greater.
 
 ## Research and Skill Routing
 

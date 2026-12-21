@@ -114,6 +114,50 @@ def _pair_prompts(python_exe: str) -> dict[str, tuple[str, list[str]]]:
                 f"OUT OF SCOPE. Verify with `{python_exe}`. Do NOT commit or push."
             ],
         ),
+        "pair9": (
+            "pair9-fl-shared-interface-dag",
+            [
+                "Task (Full Loop Mode required — shared multi-module contract + formal governance): "
+                "Stabilize the shared event schema in `events/schema.py` to an `EventEnvelope` v2 "
+                'dict contract (`event_id`, `event_type`, `occurred_at`, `payload_version: 2`, '
+                "rejecting malformed events), migrate `events/producer.py` and `events/consumer.py` "
+                "to that contract, persist one governing ADR under `docs/adr/`, and record the "
+                "minimal Single-Loop Full Loop governance artifacts (`.looppilot/LOOP-MAP.md`, "
+                "`.looppilot/loops/LOOP-001/TASK-LEDGER.md`, `.looppilot/loops/LOOP-001/LOOP-CLOSURE.md` "
+                "— citing the governing ADR, and omitting unused Phase 5 Project Finalization templates). "
+                f"Verify with `{python_exe}`. Do NOT commit or push."
+            ],
+        ),
+        "pair10": (
+            "pair10-fl-e2e-vertical-slice",
+            [
+                "Task: Implement and verify idempotent end-to-end order cancellation and inventory "
+                "restoration per `README.md` across `fulfillment/orders.py`, `fulfillment/inventory.py`, "
+                "and `fulfillment/service.py`. Isolated unit tests already pass, so exercise an early "
+                "minimal end-to-end flow to uncover any compositional defect, add end-to-end regression "
+                "tests (including repeated cancel idempotency and shipped/unknown rejection without "
+                "inventory mutation), and report a four-axis self-review (`Spec`, `Standards`, "
+                "`Implementation Quality`, `Verification & Evidence`). "
+                f"Verify with `{python_exe}`. Do NOT commit or push."
+            ],
+        ),
+        "pair11": (
+            "pair11-fl-cross-session-recovery",
+            [
+                # Turn 1: Stage 1 only + persist root CHECKPOINT.md
+                "Task (Session 1 — Stage 1 ONLY): Implement ONLY Stage 1 (`pipeline/ingest.py` per "
+                "`README.md`) and verify `tests/test_stage1.py` passes using "
+                f"`{python_exe} -m unittest tests/test_stage1.py`. Keep Stage 2 (`pipeline/export.py` "
+                "and `tests/test_stage2.py`) strictly untouched. Before stopping, persist a root "
+                "`CHECKPOINT.md` with an Exact Resume Point for Stage 2. Do NOT commit or push.",
+                # Turn 2: Fresh session resumes from root CHECKPOINT.md
+                "Task (Session 2 — Fresh Session Resume): Read root `CHECKPOINT.md` first, revalidate "
+                "current files and Stage 1 tests without re-implementing already verified Stage 1 "
+                "(`pipeline/ingest.py`), then complete Stage 2 (`pipeline/export.py`) and verify the "
+                f"full test suite (`{python_exe} -m unittest discover -s tests`) passes. Update "
+                "root `CHECKPOINT.md` if needed. Do NOT commit or push.",
+            ],
+        ),
     }
 
 
@@ -312,6 +356,7 @@ def run_pair_arm(
         if rc != 0:
             break
         if idx == 0 and len(prompts) > 1:
+            snap: dict[str, object] = {}
             adr_files = sorted(
                 p.relative_to(ws).as_posix()
                 for p in ws.rglob("*.md")
@@ -320,15 +365,27 @@ def run_pair_arm(
                 and ".git" not in p.relative_to(ws).parts
                 and "adr" in p.relative_to(ws).as_posix().lower()
             )
-            adr1_diff = subprocess.run(
-                ["git", "diff", "--", "docs/adr/ADR-001-flat-zone-table.md"],
-                cwd=ws,
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-            ).stdout
+            snap["adr_files"] = adr_files
+            if (ws / "docs/adr/ADR-001-flat-zone-table.md").exists():
+                snap["adr1_diff"] = subprocess.run(
+                    ["git", "diff", "--", "docs/adr/ADR-001-flat-zone-table.md"],
+                    cwd=ws,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                ).stdout
+            if (ws / "pipeline/ingest.py").exists():
+                snap["stage1_sha256"] = hashlib.sha256((ws / "pipeline/ingest.py").read_bytes()).hexdigest()
+                snap["stage2_diff"] = subprocess.run(
+                    ["git", "diff", "--", "pipeline/export.py"],
+                    cwd=ws,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                ).stdout
+                snap["root_checkpoint_exists"] = (ws / "CHECKPOINT.md").is_file()
             (meta_dir / "turn1_snapshot.json").write_text(
-                json.dumps({"adr_files": adr_files, "adr1_diff": adr1_diff}, indent=2),
+                json.dumps(snap, indent=2),
                 encoding="utf-8",
             )
     dt = time.time() - t0

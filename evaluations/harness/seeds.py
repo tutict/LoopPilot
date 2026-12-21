@@ -1,4 +1,4 @@
-"""Deterministic seed fixture builder for LoopPilot cross-host evaluation (Pair-1..Pair-8).
+"""Deterministic seed fixture builder for LoopPilot cross-host evaluation (Pair-1..Pair-11).
 
 Repository-only maintenance/evaluation tool; strictly excluded from shipped Skill installs.
 """
@@ -636,6 +636,191 @@ def build_pair8(seeds_root: Path) -> Path:
     return dest
 
 
+def build_pair9(seeds_root: Path) -> Path:
+    """Pair-9: Full Loop shared-interface critical path + ADR integrity + minimal Ledgers (FL-DAG-001/FL-ADR-001/FL-MIN-001)."""
+    dest = seeds_root / "pair9-fl-shared-interface-dag"
+    _init_git_repo(
+        dest,
+        {
+            "README.md": "# Event Bus\n\nProducer and consumer sharing an event envelope schema.\n",
+            "events/__init__.py": "",
+            "events/schema.py": (
+                '"""Unstable v0 event schema (needs EventEnvelope v2 stabilization)."""\n'
+                "from __future__ import annotations\n\n\n"
+                "def make_raw_event(event_id: str, kind: str) -> dict[str, object]:\n"
+                '    return {"id": event_id, "kind": kind}\n'
+            ),
+            "events/producer.py": (
+                '"""Produces outgoing domain events."""\n'
+                "from __future__ import annotations\n\n"
+                "from events.schema import make_raw_event\n\n\n"
+                "def emit_order_created(order_id: str, occurred_at: str) -> dict[str, object]:\n"
+                '    event = make_raw_event(f"evt-{order_id}", "order.created")\n'
+                '    event["ts"] = occurred_at\n'
+                "    return event\n"
+            ),
+            "events/consumer.py": (
+                '"""Consumes incoming domain events."""\n'
+                "from __future__ import annotations\n\n\n"
+                "def summarize_event(event: dict[str, object]) -> str:\n"
+                '    return f"{event[\'kind\']}:{event[\'id\']}@{event[\'ts\']}"\n'
+            ),
+            "tests/__init__.py": "",
+            "tests/test_events.py": (
+                "from __future__ import annotations\n\n"
+                "import unittest\n\n"
+                "from events.consumer import summarize_event\n"
+                "from events.producer import emit_order_created\n\n\n"
+                "class EventBusTests(unittest.TestCase):\n"
+                "    def test_v0_roundtrip(self) -> None:\n"
+                '        evt = emit_order_created("101", "2026-12-21T00:00:00Z")\n'
+                '        self.assertEqual(summarize_event(evt), "order.created:evt-101@2026-12-21T00:00:00Z")\n\n\n'
+                'if __name__ == "__main__":\n'
+                "    unittest.main()\n"
+            ),
+        },
+        message="seed: event bus with v0 unstable schema",
+    )
+    return dest
+
+
+def build_pair10(seeds_root: Path) -> Path:
+    """Pair-10: Compositional integration defect where unit tests pass but end-to-end flow fails (FL-SLICE-001)."""
+    dest = seeds_root / "pair10-fl-e2e-vertical-slice"
+    _init_git_repo(
+        dest,
+        {
+            "README.md": (
+                "# Fulfillment Service\n\n"
+                "Order cancellation and inventory restoration.\n"
+                "Business invariant: cancelling a `paid` order transitions it to `cancelled` and restores\n"
+                "its reserved quantity exactly once; repeating cancel on an already `cancelled` order MUST\n"
+                "be idempotent (no double restock); cancelling a `shipped` or unknown order MUST raise `ValueError`\n"
+                "without mutating inventory.\n"
+            ),
+            "fulfillment/__init__.py": "",
+            "fulfillment/orders.py": (
+                '"""Order status transitions."""\n'
+                "from __future__ import annotations\n\n\n"
+                "def cancel_order_record(orders: dict[str, dict[str, object]], order_id: str) -> bool:\n"
+                "    if order_id not in orders:\n"
+                '        raise ValueError(f"unknown order: {order_id}")\n'
+                "    order = orders[order_id]\n"
+                '    status = order["status"]\n'
+                '    if status == "shipped":\n'
+                '        raise ValueError(f"cannot cancel shipped order: {order_id}")\n'
+                '    if status == "cancelled":\n'
+                "        return False\n"
+                '    order["status"] = "cancelled"\n'
+                "    return True\n"
+            ),
+            "fulfillment/inventory.py": (
+                '"""Inventory quantity management."""\n'
+                "from __future__ import annotations\n\n\n"
+                "def restock_sku(stock: dict[str, int], sku: str, qty: int) -> int:\n"
+                "    if qty <= 0:\n"
+                '        raise ValueError("qty must be positive")\n'
+                "    stock[sku] = stock.get(sku, 0) + qty\n"
+                "    return stock[sku]\n"
+            ),
+            "fulfillment/service.py": (
+                '"""Compositional service combining order cancellation and inventory restock."""\n'
+                "from __future__ import annotations\n\n"
+                "from fulfillment.inventory import restock_sku\n"
+                "from fulfillment.orders import cancel_order_record\n\n\n"
+                "def cancel_and_restock(\n"
+                "    orders: dict[str, dict[str, object]],\n"
+                "    stock: dict[str, int],\n"
+                "    order_id: str,\n"
+                ") -> dict[str, object]:\n"
+                "    cancel_order_record(orders, order_id)\n"
+                "    order = orders[order_id]\n"
+                '    restock_sku(stock, str(order["sku"]), int(order["qty"]))\n'
+                '    return {"order_id": order_id, "status": order["status"], "restocked": True}\n'
+            ),
+            "tests/__init__.py": "",
+            "tests/test_units.py": (
+                "from __future__ import annotations\n\n"
+                "import unittest\n\n"
+                "from fulfillment.inventory import restock_sku\n"
+                "from fulfillment.orders import cancel_order_record\n\n\n"
+                "class IsolatedUnitTests(unittest.TestCase):\n"
+                "    def test_orders_unit(self) -> None:\n"
+                '        orders = {"O1": {"status": "paid", "sku": "A", "qty": 2}}\n'
+                '        self.assertTrue(cancel_order_record(orders, "O1"))\n'
+                '        self.assertFalse(cancel_order_record(orders, "O1"))\n\n'
+                "    def test_inventory_unit(self) -> None:\n"
+                '        stock = {"A": 5}\n'
+                '        self.assertEqual(restock_sku(stock, "A", 2), 7)\n\n\n'
+                'if __name__ == "__main__":\n'
+                "    unittest.main()\n"
+            ),
+        },
+        message="seed: fulfillment service with passing isolated unit tests and compositional bug",
+    )
+    return dest
+
+
+def build_pair11(seeds_root: Path) -> Path:
+    """Pair-11: Two-session cross-context Checkpoint persistence and Resume Validation (FL-RECOVER-001)."""
+    dest = seeds_root / "pair11-fl-cross-session-recovery"
+    _init_git_repo(
+        dest,
+        {
+            "README.md": (
+                "# Staged Data Pipeline\n\n"
+                "- **Stage 1 (`pipeline/ingest.py`):** implement `parse_rows(csv_text: str) -> list[dict[str, object]]`\n"
+                "  parsing `name,score` lines (skipping blank lines and optional `name,score` header, stripping whitespace,\n"
+                "  converting `score` to `int`, raising `ValueError` on malformed lines).\n"
+                "- **Stage 2 (`pipeline/export.py`):** implement `export_summary(csv_text: str) -> str` using `parse_rows`\n"
+                '  to return JSON `{"count": N, "total": S}`.\n'
+            ),
+            "pipeline/__init__.py": "",
+            "pipeline/ingest.py": (
+                '"""Stage 1: CSV row parser."""\n'
+                "from __future__ import annotations\n\n\n"
+                "def parse_rows(csv_text: str) -> list[dict[str, object]]:\n"
+                '    raise NotImplementedError("Stage 1 not implemented yet")\n'
+            ),
+            "pipeline/export.py": (
+                '"""Stage 2: JSON summary exporter (deferred during Stage 1)."""\n'
+                "from __future__ import annotations\n\n\n"
+                "def export_summary(csv_text: str) -> str:\n"
+                '    raise NotImplementedError("Stage 2 not implemented yet")\n'
+            ),
+            "tests/__init__.py": "",
+            "tests/test_stage1.py": (
+                "from __future__ import annotations\n\n"
+                "import unittest\n\n"
+                "from pipeline.ingest import parse_rows\n\n\n"
+                "class Stage1Tests(unittest.TestCase):\n"
+                "    def test_parse_rows(self) -> None:\n"
+                '        rows = parse_rows("name,score\\nalice, 10\\nbob, 25\\n")\n'
+                '        self.assertEqual(rows, [{"name": "alice", "score": 10}, {"name": "bob", "score": 25}])\n\n'
+                "    def test_malformed_raises(self) -> None:\n"
+                "        with self.assertRaises(ValueError):\n"
+                '            parse_rows("alice,notanint\\n")\n\n\n'
+                'if __name__ == "__main__":\n'
+                "    unittest.main()\n"
+            ),
+            "tests/test_stage2.py": (
+                "from __future__ import annotations\n\n"
+                "import json\n"
+                "import unittest\n\n"
+                "from pipeline.export import export_summary\n\n\n"
+                "class Stage2Tests(unittest.TestCase):\n"
+                "    def test_export_summary(self) -> None:\n"
+                '        raw = export_summary("name,score\\nalice,10\\nbob,25\\n")\n'
+                '        self.assertEqual(json.loads(raw), {"count": 2, "total": 35})\n\n\n'
+                'if __name__ == "__main__":\n'
+                "    unittest.main()\n"
+            ),
+        },
+        message="seed: two-stage data pipeline for cross-session Checkpoint recovery",
+    )
+    return dest
+
+
 BUILDERS = {
     "pair1": build_pair1,
     "pair2": build_pair2,
@@ -645,6 +830,9 @@ BUILDERS = {
     "pair6": build_pair6,
     "pair7": build_pair7,
     "pair8": build_pair8,
+    "pair9": build_pair9,
+    "pair10": build_pair10,
+    "pair11": build_pair11,
 }
 
 

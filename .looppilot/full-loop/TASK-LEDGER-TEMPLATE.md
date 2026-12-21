@@ -50,3 +50,16 @@ Integrator: none
   means its result entered the unified Loop result.
 - Integrated Task effect on Loop: none; Loop closure remains an independently
   recorded `LOOP-MAP.md` transition after the Closure Barrier.
+
+Active-Ledger quick reference (keep this template inactive until copied into
+`loops/LOOP-NNN/TASK-LEDGER.md`):
+
+```text
+Allowed Task Status: proposed | assigned | in-progress | submitted | under-review | revision-requested | approved | rejected | blocked | cancelled | integrated
+Allowed Task Type: implementation | contract | research | integration | test | documentation | migration | operations | rework | review-support
+Task IDs: TASK-NNN (normal), TASK-NNN-R1 (scoped rework)
+Hard Rules:
+- TASK-LEDGER.md is the sole authority for Task status, Worker (owner), and Revision.
+- Workers and Reviewers NEVER edit this Ledger; Integrator records Supervisor-approved transitions.
+- Closure extracts Task[TASK-NNN].status, .owner, and .revision for every non-None row.
+```

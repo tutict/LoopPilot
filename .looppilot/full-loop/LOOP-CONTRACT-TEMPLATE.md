@@ -195,3 +195,17 @@ separate current permissions.
 ## Risks and Open Decisions
 
 - None.
+
+Active-Contract pre-flight reference (keep this template inactive until copied
+into an active Loop):
+
+```text
+Allowed Contract Status: inactive | draft | ready | approved | superseded
+Authoritative ownership: LOOP-CONTRACT defines scope & DAG; NEVER owns Loop status (see LOOP-MAP.md).
+Critical-path & Surgical-Team Checklist (before parallel fan-out):
+1. Stabilize and verify shared interfaces, schemas, and governing ADRs (project ADR dir / docs/adr/) first.
+2. Answer Brooks's Law 3 questions: highest downstream unblocker? real bottleneck (impl/review/integration)? handoff/conflict cost?
+3. Keep one accountable Worker on any tightly coupled core; record exact file ownership in Integration Strategy.
+4. Plan one minimal end-to-end flow ("walking skeleton") early inside existing Barriers as stage evidence.
+5. Cite the same governing interfaces and ADR paths across Loop Contract, Task Contracts, and Reviewer scopes.
+```

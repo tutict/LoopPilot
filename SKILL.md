@@ -204,6 +204,7 @@ complete a Project.
 | --- | --- |
 | Stopping or authority edge case | [safety and stopping](docs/safety-and-stopping.md) |
 | Loop shape, barriers, acceptance layers | [Loop Engineering model](docs/loop-engineering-model.md) |
+| Full Loop quickstart, critical path, minimal templates | [Full Loop quickstart](docs/full-loop-quickstart.md) |
 | Choosing Lightweight, Full Loop, or No Implementation | [mode selection](docs/mode-selection-and-escalation.md) |
 | Lifecycle fact ownership | [mode and state sources](docs/protocol-modes-and-state-sources.md) |
 | Delegation, review, or integration | [coordination protocol](docs/multi-agent-coordination.md) |
