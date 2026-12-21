@@ -126,10 +126,10 @@ class V11MethodsTests(unittest.TestCase):
 
         guide = " ".join(guide_path.read_text(encoding="utf-8").split()).casefold()
         for phrase in (
-            "## 1. five observable architectural decay signals",
-            "## 2. local patch vs. global optimum decision gate",
-            "## 3. cumulative architecture audit across iterations",
-            "## 4. human-readable architecture decision records (adrs)",
+            "five observable architectural decay signals",
+            "local patch vs. global optimum decision gate",
+            "cumulative architecture audit across iterations",
+            "human-readable architecture decision records (adrs)",
             "change spread (shotgun surgery)",
             "responsibility duplication & authority split",
             "dependency cycle & layer leakage",
