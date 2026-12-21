@@ -29,7 +29,8 @@ git diff --check
 - Preserve host-native Goal and Plan behavior without adding a competing
   planner or runtime dependencies.
 - Keep `SKILL.md` within its target word/line budget (`1,500`–`2,000` words;
-  combined `SKILL.md` + `AGENTS.md` `<= 590` lines).
+  `v1.2.0` pruned target `<= 1,880` words; combined `SKILL.md` + `AGENTS.md`
+  `<= 590` lines).
 - Keep completion claims honest (`Completed`, `Partially Completed`, `Blocked`,
   `Budget Stop`) and keep authorization action-specific.
 - Keep `.looppilot/` templates inactive (no fictional active work, credentials,

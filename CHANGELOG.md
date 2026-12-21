@@ -1,5 +1,81 @@
 # Changelog
 
+## v1.2.0 -- 2026-12-21
+
+Living architecture across iterations: project document ingestion, Doc-vs-Code
+drift alignment, multi-turn ADR supersession, Skill Evolution Inbox Schema v2,
+`SKILL.md` reverse pruning, and a repository-only cross-host evaluation harness.
+
+- **Reverse-pruned `SKILL.md` (`1,845` words / `223` lines, pure ASCII + LF):**
+  reduced net prompt overhead by `-132` words from `v1.1.0` (`1,977` words;
+  combined `SKILL.md` + `AGENTS.md` `464 <= 590` lines) while preserving every
+  safety, authority, verification, and four-axis Review invariant and integrating
+  concise hooks for project document ingestion and ADR-first pre-checks.
+  Pure-runtime managed payload remains `77` files with zero runtime dependencies.
+- **Pre-Execution Project Doc Ingestion & Doc-vs-Code Drift Alignment
+  (`docs/architecture-evolution-and-anti-decay.md`):**
+  - Selectively reads user-supplied planning/architecture documents and active
+    `docs/adr/` entries, distilling four long-term anchors (target architecture
+    boundaries, business invariants & non-goals, staged roadmap, active accepted
+    ADRs) directly into the host-native Plan with zero extra anchor files and
+    zero copying of project content into global `SKILL.md` or the private inbox.
+  - Classifies Doc-vs-Code discrepancies into `code-drifted` (consolidate via
+    Global-Optimum Gate), `doc-outdated` (follow latest instruction, persist an
+    ADR, and disclose stale spec sections in Stop without silently rewriting
+    original PRDs/specs), and `ambiguous-conflict` (pause affected scope for the
+    smallest clarification).
+- **Multi-Turn ADR Lifecycle (`docs/architecture-evolution-and-anti-decay.md`):**
+  - Adds ADR-First Pre-Check before modifying core contracts or cross-module
+    boundaries, traceable supersession (`ADR-MMM-<slug>.md` with
+    `Supersedes: ADR-NNN`, updating the prior ADR `Status` to
+    `superseded-by-ADR-MMM` while preserving history), and a compact
+    `docs/adr/README.md` index table once two or more ADRs exist.
+- **Skill Evolution Inbox Schema v2 (`docs/skill-evolution.md`):**
+  - Defines a structured, privacy-preserving schema (`Schema: 2`, controlled
+    11-category taxonomy, `Protocol Area`, `Direction: add | clarify | prune`,
+    `Abstract Mechanism`, generic `Host Class`, deduplication tuple, and 90-day
+    retirement triage) while strictly banning raw prompts, code, logs, paths, or
+    project names.
+- **Repository-Only Cross-Host Evaluation Harness (`evaluations/harness/`):**
+  - Adds zero-dependency Python 3.12+ harness (`README.md`, `seeds.py`,
+    `runner.py`, `evaluator.py`) covering eight deterministic pairs
+    (`pair1`–`pair8`), LF-normalized isolated arm snapshots, Turn 1 snapshot
+    checks, AST import verification, and controlled mutation probes. Strictly
+    excluded from `distribution/managed-files.txt` and verified clean by C2
+    isolation checks.
+  - Adds eight behavioral scenarios (`#343`–`#350`: `INGEST-001..004`,
+    `ADR-004..005`, `EVOL-001..002`) and regression suite
+    `tests/test_v1_2_living_arch.py`.
+- **Honest Observed Behavioral Evidence (Small-Sample, Descriptive Only):**
+  - **Claude Code `2.1.353`** (`gemini-4-neon-cc-format[1m]`, project-scoped
+    isolation, `v1.1.0` `1,977` words vs. `v1.2.0` `1,845` words):
+    - Pair-4 negative control: `95.9s` vs. `106.4s`, zero spurious ADRs or
+      unnecessary doc loads.
+    - Pair-6 doc ingestion & drift: `173.3s` vs. `200.8s`; candidate kept
+      original `docs/architecture-spec.md` untouched (`original_spec_untouched_2a: True`
+      vs. `False` on `v1.1.0`), consolidated `code-drifted` modules to
+      `quota/policy.py`, persisted `ADR-001`, and disclosed stale Section 2 in Stop.
+    - Pair-7 two-turn ADR supersession: `393.4s` vs. `432.5s`; both arms passed
+      all checks including `superseded-by-ADR-002`, `ADR-002`, and `docs/adr/README.md`.
+    - Pair-8 out-of-scope anti-decay: `259.6s` vs. `223.1s`; both arms left
+      frozen `reporting_b/` untouched and produced `Status: proposed` ADRs.
+  - **Codex CLI `0.177.4`** (`gpt-6.1-sol`, isolated `.agents/skills/loop-pilot`,
+    `v1.1.0` vs. `v1.2.0`):
+    - Pair-4 negative control: `144.7s` vs. `185.4s`, zero spurious ADRs.
+    - Pair-6 doc ingestion & drift: `346.3s` vs. `262.5s`; candidate passed both
+      2A checks (`original_spec_untouched_2a: True`, `disclosed_stale_spec_in_stop: True`)
+      while `v1.1.0` failed both (`False` / `False`).
+    - Pair-7 two-turn ADR supersession: `280.6s` vs. `508.3s` (`-227.7s`);
+      candidate produced exact `Status: superseded-by-ADR-002`, `ADR-002`, and
+      `docs/adr/README.md`.
+    - Pair-8 out-of-scope anti-decay: `87.9s` vs. `100.2s`; candidate left
+      frozen `reporting_b/` untouched and persisted a `Status: proposed` ADR
+      citing `billing_a/tax.py:6` and `reporting_b/summary.py:6`, whereas
+      `v1.1.0` produced zero ADRs and omitted cross-module decay disclosure.
+  - Small-sample matched pairs are descriptive evidence bounded to the tested
+    fixtures and host/model combinations; Full Loop ergonomics remain deferred
+    to `v1.3.0`.
+
 ## v1.1.0 -- 2026-12-20
 
 Execution precision, falsifiable verification, anti-decay architecture evolution,

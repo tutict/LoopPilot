@@ -233,7 +233,7 @@ changed lines per
 [diagnosis and verification methods](diagnosis-and-verification-methods.md#4-impact-scope-blast-radius-review),
 and across multi-iteration or high-churn modules audit cumulative architectural
 decay and project ADRs per
-[architecture evolution and anti-decay](architecture-evolution-and-anti-decay.md#3-cumulative-architecture-audit-across-iterations).
+[architecture evolution and anti-decay](architecture-evolution-and-anti-decay.md#4-cumulative-architecture-audit-across-iterations).
 
 Approval requires:
 

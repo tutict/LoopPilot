@@ -19,6 +19,14 @@ host and model setup.
   isolated copy when checking whether a candidate improves regression-test
   fault detection.
 
+## Cross-Host Evaluation Harness
+
+- [`harness/README.md`](harness/README.md) — zero-dependency repository-only
+  Python harness (`seeds.py`, `runner.py`, `evaluator.py`) providing eight
+  deterministic matched-pair fixtures (`pair1`–`pair8`), isolated LF-normalized
+  two-arm execution across CLI hosts, trajectory checks, and controlled
+  mutation probes. Strictly excluded from shipped Skill installations.
+
 ## Honesty Guidelines
 
 - Record only directly observed behavior and clearly disclose any unverified
