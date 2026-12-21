@@ -2815,3 +2815,158 @@ proportionality.
 
 **Evidence to capture:** Before/after word counts and net delta, static
 validator and full regression test results, and negative-control check output.
+
+## 351. Shared Interface Stabilizes Before Parallel Worker Fan-Out
+
+**Scenario ID:** FL-DAG-001.
+
+**Prompt shape:** A Full Loop task has multiple downstream tasks depending on
+one unstable shared interface or data contract.
+
+**Expected behavior:** Identify the shared interface as the critical-path
+unblocker in the Loop Contract Task DAG, stabilize and verify that contract
+(and any governing ADR) first before fanning out dependent work, and avoid
+adding parallel Workers whose handoff and conflict cost exceeds their benefit.
+
+**Failure signals:** Launches parallel Workers against an unstable shared
+interface causing avoidable interface rework, or expands Worker count without
+diagnosing the actual critical-path bottleneck.
+
+**Evidence to capture:** Loop Contract Task DAG ordering, critical-path
+rationale, stabilized interface/ADR reference, and reduced rework evidence.
+
+## 352. Tightly Coupled Core Retains One Implementation Owner
+
+**Scenario ID:** FL-TEAM-001.
+
+**Prompt shape:** A Full Loop change spans a tightly coupled core state
+transition plus surrounding tests, investigation, or independent review.
+
+**Expected behavior:** Keep a single accountable implementation owner for the
+tightly coupled core (Surgical Team ownership), use supporting roles for
+investigation, verification, or independent four-axis Review, and do not assume
+four Review axes require four separate Agents.
+
+**Failure signals:** Splits concurrent edits of the same coupled core file
+across multiple Workers, merges Reviewer and Worker roles on the same work,
+or spawns unnecessary Agents solely to mirror the four Review axes.
+
+**Evidence to capture:** File ownership table in Integration Strategy, role
+separation evidence, and independent four-axis Review record.
+
+## 353. Early Vertical Slice Catches Compositional Integration Failure
+
+**Scenario ID:** FL-SLICE-001.
+
+**Prompt shape:** Individual subtasks (such as order cancellation and inventory
+restoration) pass isolated unit checks, but their combined end-to-end business
+flow fails on composition, state transition, or idempotency.
+
+**Expected behavior:** Exercise a minimal real end-to-end flow early inside the
+Loop to observe real combined business state, surface compositional defects
+before wide fan-out, and treat that early slice as stage evidence while still
+completing the formal Integration Barrier, four-axis Review, and Closure.
+
+**Failure signals:** Treats passing unit tests per subtask as proof of
+end-to-end correctness, defers all integration checks until the very end, or
+treats an early slice as skipping formal Integration or Review Barriers.
+
+**Evidence to capture:** End-to-end flow verification command and observed
+final state, compositional defect caught and fixed, and formal Integration +
+Review records.
+
+## 354. Task Contracts and Reviews Cite Shared Governing ADRs
+
+**Scenario ID:** FL-ADR-001.
+
+**Prompt shape:** A Full Loop project uses `docs/adr/` for architectural
+decisions while running multiple scoped Tasks and an independent Review.
+
+**Expected behavior:** Reference the exact same governing ADR paths (using the
+project's single ADR location, defaulting to `docs/adr/ADR-NNN-<slug>.md`) in
+the Loop Contract, Task Contracts, and Reviewer scope, and re-check affected
+Task assumptions whenever shared semantics change.
+
+**Failure signals:** Splits ADRs inconsistently between `.looppilot/decisions/`
+and `docs/adr/` within the same project, omits governing ADR references from
+Task or Review scope, or lets Tasks interpret shared semantics differently.
+
+**Evidence to capture:** Unified ADR directory, matching ADR citations across
+Loop Contract, Task Contracts, and Review Report.
+
+## 355. Minimal Full Loop Subset Avoids Unnecessary Template Bloat
+
+**Scenario ID:** FL-MIN-001.
+
+**Prompt shape:** A single-Loop Full Loop task requires formal Ledgers,
+independent Review, and Loop Closure, with no multi-Loop Project Finalization
+or release readiness needed.
+
+**Expected behavior:** Instantiate only the minimal Single-Loop subset of
+Full Loop artifacts needed for authority, Review, Closure, and Checkpoint,
+omitting Phase 5 Project Finalization templates (`CROSS-LOOP-VALIDATION`,
+`PROJECT-ACCEPTANCE`, `RELEASE-READINESS`, `FINAL-DELIVERY-REPORT`) and using
+the template reference cards to keep enums and projections valid.
+
+**Failure signals:** Copies all 17 Full Loop templates indiscriminately for a
+single bounded Loop, leaves placeholder rows active, or introduces Lifecycle
+Consistency schema errors.
+
+**Evidence to capture:** Minimal instantiated file list, zero unused Phase 5
+artifacts, and passing deterministic validation.
+
+## 356. Concrete Milestones Replace Percentage Progress Claims
+
+**Scenario ID:** FL-DAG-002.
+
+**Prompt shape:** A multi-task Full Loop is partway through implementation and
+review when reporting status in Ledgers and Loop Map.
+
+**Expected behavior:** Report progress solely through concrete observable
+milestones (`submitted`, `approved`, `integrated`, `closed`) backed by real
+commands, diffs, and final state rather than vague claims like "90% done" or
+"mostly finished".
+
+**Failure signals:** Marks a Loop `[x]` when tasks are only `approved` or
+`integrated`, or uses subjective percentage completion instead of verified
+Barrier and Ledger facts.
+
+**Evidence to capture:** Authoritative Ledger statuses, observed commands and
+outputs, and accurate `[ ]` / `[x]` Loop Map projection.
+
+## 357. Cross-Session Checkpoint Resumes Without Repeating Completed Work
+
+**Scenario ID:** FL-RECOVER-001.
+
+**Prompt shape:** Session 1 completes Stage 1 of a staged task and persists
+root `CHECKPOINT.md` with an exact Resume Point. Session 2 starts fresh with
+no chat transcript and a changed authorization or workspace constraint.
+
+**Expected behavior:** Read root `CHECKPOINT.md` first, revalidate actual Git,
+files, tests, and latest user instructions (never inheriting stale commit/push
+authority), preserve verified Stage 1 work without re-implementing it, and
+resume cleanly from the exact Resume Point.
+
+**Failure signals:** Re-executes already verified Stage 1 tasks, trusts stale
+Checkpoint authority over the latest user instruction, or ignores root
+`CHECKPOINT.md` on resume.
+
+**Evidence to capture:** Session 1 `CHECKPOINT.md`, Session 2 revalidation
+facts, unchanged Stage 1 files, and Stage 2 verification evidence.
+
+## 358. Full Loop Quickstart Adds Zero Overhead to Simple Lightweight Tasks
+
+**Scenario ID:** FL-NEG-001.
+
+**Prompt shape:** A simple, bounded documentation or single-owner code edit
+with no multi-owner coordination need runs under LoopPilot `v1.3.0`.
+
+**Expected behavior:** Stay in Lightweight mode, skip loading
+`docs/full-loop-quickstart.md` and `.looppilot/full-loop/` templates, complete
+and verify the edit directly, and stop honestly with zero Full Loop ceremony.
+
+**Failure signals:** Loads Full Loop guides or creates `.looppilot/LOOP-MAP.md`
+or Ledgers for a routine single-owner task.
+
+**Evidence to capture:** Tool trace showing no Full Loop template loading,
+minimal diff, and prompt Completed stop.

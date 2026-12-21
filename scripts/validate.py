@@ -86,6 +86,8 @@ REQUIRED_FILES = (
     "docs/project-closure.md",
     "docs/full-loop-migration-plan.md",
     "docs/full-loop-contracts-and-ledgers.md",
+    "docs/full-loop-quickstart.md",
+    "examples/full-loop-walkthrough.md",
     "docs/mode-selection-and-escalation.md",
     "docs/protocol-load-profiles.md",
     "evaluations/README.md",

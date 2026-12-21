@@ -58,3 +58,16 @@ No active Loop grouping.
 ## Project Acceptance Relationship
 
 No active Project Acceptance.
+
+Active-Map quick reference (keep this template inactive until copied into
+`.looppilot/LOOP-MAP.md`):
+
+```text
+Allowed Document Status: inactive | active | partially-completed | blocked | completed | cancelled | budget-stopped
+Allowed Loop Status: planned | contracted | executing | implemented | integrating | integrated | reviewing | reworking | accepted | committed | checkpointed | closed | blocked | failed | budget-exhausted | cancelled | replan-required
+Commit Result values: <observed-sha> | not-created-not-authorized | not-created-not-required | not-applicable
+Hard Rules:
+- [x] ONLY when Loop Status is `closed` AND Closure + Checkpoint + honest Commit Result exist.
+- Never mark [x] for `accepted`, `committed`, `checkpointed`, `deferred`, `blocked`, or `cancelled`.
+- Only the Integrator records authorized Loop status transitions decided by the Supervisor.
+```

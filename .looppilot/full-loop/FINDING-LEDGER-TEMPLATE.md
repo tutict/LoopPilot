@@ -59,3 +59,16 @@ Integrator: none
 - Detailed Finding files do not own authoritative Finding status.
 - Review Reports preserve Reviewer judgment; the Integrator records but does not
   change severity, close Findings, or accept risk.
+
+Active-Ledger quick reference (keep this template inactive until copied into
+`loops/LOOP-NNN/FINDING-LEDGER.md`):
+
+```text
+Allowed Severity: blocker | major | minor | suggestion
+Allowed Status: open | triaged | assigned | in-rework | ready-for-review | verified | closed | deferred | risk-accepted | rejected | duplicate | reopened
+Normal Path: open -> triaged -> assigned -> in-rework -> ready-for-review -> verified -> closed
+Hard Rules:
+- Workers NEVER close their own Finding; Reviewer reverification must precede `closed`.
+- Integrator NEVER lowers severity or accepts risk; Supervisor owns risk disposition.
+- Closure requires 0 open `blocker` findings and explicit disposition for every `major`.
+```

@@ -117,3 +117,15 @@ projection, not a second state source. Semantic conflicts go to the Supervisor. 
 change Scope, accept risk, reject or rewrite Reviewer Findings, authorize commit,
 push, release, or deployment, or own Loop status. `integrated` does not mean
 `accepted`, `closed`, or `[x]`; `LOOP-MAP.md` remains the Loop status source.
+
+Active-Integration quick reference (keep this template inactive until copied
+into `loops/LOOP-NNN/integration/INTEGRATION-RECORD.md`):
+
+```text
+Allowed Status: inactive | collecting | integrating | blocked | failed | integrated
+Allowed Barrier result: not-evaluated | pass | fail | blocked
+Hard Rules:
+- Run real combined build/integration tests (early vertical slice is stage evidence only).
+- Mechanical conflicts may be resolved by Integrator; semantic conflicts MUST escalate to Supervisor.
+- Closure extracts Integration.decision from `- Barrier result:` (Authority cell: `INTEGRATION-RECORD.md`).
+```

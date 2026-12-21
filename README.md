@@ -133,11 +133,11 @@ Deep-dive references:
 
 ## Compatibility & Limits
 
-LoopPilot **`v1.2.0`** ships as 77 pure-runtime files (`SKILL.md` reverse-pruned to `1,845` words) with zero runtime dependencies. Please keep these honest boundaries in mind:
+LoopPilot **`v1.3.0`** ships as 79 pure-runtime files (`SKILL.md` kept concise at `1,858` words) with zero runtime dependencies. Please keep these honest boundaries in mind:
 
 - **Instructions, not magic:** LoopPilot is a Markdown Skill, not a runtime engine, scheduler, or sandbox. It guides agent behavior through your host's existing capabilities and cannot add tools your host lacks.
 - **Verified by CI:** static protocol, YAML, link, and Mermaid checks (`scripts/validate.py`), core unit tests, and automated install/status/update/uninstall tests on Ubuntu, macOS, and Windows (PowerShell 5.1 & 7).
-- **Observed behavior & open feedback:** bounded matched-pair trials on Claude Code (`2.1.353`, `gemini-4-neon-cc-format[1m]`) and Codex CLI (`0.177.4`, `gpt-6.1-sol`) — building on `v1.1.0` and pre-release `codex-cli 0.172.0` trials — showed faster negative-control execution, conservative project-doc ingestion without silently rewriting stale PRDs (`Pair-6`), multi-turn ADR supersession and indexing (`Pair-7`), and out-of-scope anti-decay boundaries with proposed ADRs (`Pair-8`). Small-sample matched pairs are descriptive only; long-horizon Full Loop multi-agent governance depends heavily on the underlying model and host, and broader compatibility across Claude Code, Codex, Gemini CLI, GitHub Copilot, and other hosts remains open to community testing.
+- **Observed behavior & open feedback:** bounded matched-pair trials on Claude Code (`2.1.353`, `gemini-4-neon-cc-format[1m]`) and Codex CLI (`0.177.4`, `gpt-6.1-sol`) — building on `v1.1.0`/`v1.2.0` and pre-release `codex-cli 0.172.0` trials — showed zero Lightweight overhead (`Pair-4`), exact user-scoped Full Loop governance subsets (`Pair-9`), early vertical-slice detection of compositional bugs (`Pair-10`), and improved cross-session root `CHECKPOINT.md` persistence & resume (`Pair-11`). Small-sample matched pairs are descriptive only; long-horizon multi-agent governance still depends heavily on host and model capability, and broader compatibility across Claude Code, Codex, Gemini CLI, GitHub Copilot, and other hosts remains open to community testing.
 
 ---
 
@@ -149,10 +149,11 @@ LoopPilot **`v1.2.0`** ships as 77 pure-runtime files (`SKILL.md` reverse-pruned
 | [Installation](docs/installation.md) | Install, update, status, backup, uninstall, and `/lp` alias |
 | [Diagnosis & Verification Methods](docs/diagnosis-and-verification-methods.md) | Root-cause diagnosis, conditional red-green testing, reuse-first design, and impact-scope review |
 | [Architecture Evolution & ADRs](docs/architecture-evolution-and-anti-decay.md) | Project doc ingestion, Doc-vs-Code drift alignment, Global-Optimum Gate, anti-decay audit, and multi-turn ADRs |
+| [Full Loop Quickstart](docs/full-loop-quickstart.md) | Minimal template subsets, critical-path Task DAG scheduling, early vertical-slice integration, and validation pre-flight |
 | [Safety & Stopping](docs/safety-and-stopping.md) | Authorization boundaries and stop classifications |
 | [Skill Collaboration](docs/skill-collaboration.md) | Using LoopPilot alongside domain skills |
 | [Host Capabilities](docs/host-capabilities.md) | How tool and persistence support shape execution |
-| [Illustrative Examples](examples/coding-task.md) | Walkthroughs for [coding](examples/coding-task.md), [research](examples/research-task.md), and [writing](examples/writing-task.md) |
+| [Illustrative Examples](examples/coding-task.md) | Walkthroughs for [coding](examples/coding-task.md), [research](examples/research-task.md), [writing](examples/writing-task.md), and [Full Loop](examples/full-loop-walkthrough.md) |
 | [Shared State](.looppilot/README.md) & [`AGENTS.md`](AGENTS.md) | Continuity templates and repository rules |
 | [Validation](docs/validation.md) & [Evaluations](evaluations/README.md) | Local checks, optional templates, and repository-only cross-host harness |
 | [Contributing](CONTRIBUTING.md) & [Changelog](CHANGELOG.md) | Streamlined open-source contribution guide and release notes |

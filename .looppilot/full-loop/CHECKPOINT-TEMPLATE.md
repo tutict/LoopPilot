@@ -166,3 +166,16 @@ Task status, or Finding status. It is not a Commit, Loop Closure, Ledger, Handof
 Checklist, conversation transcript, automatic context compactor, or recovery
 runtime. An inactive template contains no real Project, Loop, Git HEAD, evidence,
 authority, or recovery-readiness claim.
+
+Active-Checkpoint quick reference (keep this template inactive until copied
+into root `CHECKPOINT.md`):
+
+```text
+Allowed Checkpoint Status: inactive | draft | ready | budget-stopped | resuming | validated | stale | superseded | blocked | invalid
+Single Authority: ONLY root `CHECKPOINT.md` owns Recovery (never `.looppilot/CHECKPOINT.md`).
+Hard Rules:
+- Record exactly ONE primary Exact Resume Point with a stable ID and observable action.
+- Record observed 40-char HEAD (or ancestor SHA) in `- Verified HEAD:` before closure/stop.
+- On resume: revalidate Git, files, tests, and current user authority first; NEVER inherit old commit/push/release permissions; NEVER repeat verified completed work.
+- Closure extracts Checkpoint.current_boundary (`- Verified HEAD:`) and Checkpoint.next_action (`- Resume action:`).
+```

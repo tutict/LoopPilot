@@ -22,10 +22,11 @@ host and model setup.
 ## Cross-Host Evaluation Harness
 
 - [`harness/README.md`](harness/README.md) — zero-dependency repository-only
-  Python harness (`seeds.py`, `runner.py`, `evaluator.py`) providing eight
-  deterministic matched-pair fixtures (`pair1`–`pair8`), isolated LF-normalized
-  two-arm execution across CLI hosts, trajectory checks, and controlled
-  mutation probes. Strictly excluded from shipped Skill installations.
+  Python harness (`seeds.py`, `runner.py`, `evaluator.py`) providing eleven
+  deterministic matched-pair fixtures (`pair1`–`pair11`, including Full Loop
+  governance, vertical-slice integration, and cross-session Checkpoint recovery),
+  isolated LF-normalized two-arm execution across CLI hosts, trajectory checks,
+  and controlled mutation probes. Strictly excluded from shipped Skill installations.
 
 ## Honesty Guidelines
 

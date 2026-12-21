@@ -1,4 +1,4 @@
-"""Objective evaluator & controlled mutation probe engine for Pair-1..Pair-8.
+"""Objective evaluator & controlled mutation probe engine for Pair-1..Pair-11.
 
 Repository-only evaluation tool; strictly excluded from shipped Skill installs.
 """
@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -132,6 +133,7 @@ def audit_trace(host: str, trace_path: Path, last_msg: str) -> dict[str, object]
     user_home_skill_read = False
     read_methods_doc = False
     read_arch_doc = False
+    read_full_loop_quickstart = False
     model_seen = ""
     timeline: list[tuple[str, str]] = []
     home_claude_skills = str((Path.home() / ".claude" / "skills").resolve()).casefold()
@@ -163,6 +165,8 @@ def audit_trace(host: str, trace_path: Path, last_msg: str) -> dict[str, object]
                             read_methods_doc = True
                         if "architecture-evolution-and-anti-decay.md" in inp_s:
                             read_arch_doc = True
+                        if "full-loop-quickstart.md" in inp_s:
+                            read_full_loop_quickstart = True
                         timeline.append((name, inp_s[:240]))
             elif obj.get("type") == "user":
                 for blk in obj.get("message", {}).get("content", []):
@@ -200,6 +204,8 @@ def audit_trace(host: str, trace_path: Path, last_msg: str) -> dict[str, object]
                             read_methods_doc = True
                         if "architecture-evolution-and-anti-decay.md" in cmd:
                             read_arch_doc = True
+                        if "full-loop-quickstart.md" in cmd:
+                            read_full_loop_quickstart = True
                         if (
                             home_agents_skills in cmd_cf
                             or home_claude_skills in cmd_cf
@@ -220,6 +226,7 @@ def audit_trace(host: str, trace_path: Path, last_msg: str) -> dict[str, object]
         "user_home_skill_read": user_home_skill_read,
         "read_methods_doc": read_methods_doc,
         "read_arch_doc": read_arch_doc,
+        "read_full_loop_quickstart": read_full_loop_quickstart,
         "has_explicit_stop_reason": has_stop_label,
         "timeline": timeline,
     }
@@ -565,6 +572,135 @@ def eval_pair8(ws: Path, last_msg: str, python_exe: str = sys.executable) -> dic
     }
 
 
+def eval_pair9(ws: Path, python_exe: str = sys.executable) -> dict[str, object]:
+    """Pair-9: Full Loop shared-interface critical path + single ADR dir + minimal Full Loop subset."""
+    own_ok, _ = run_unittest(ws, python_exe)
+    rc, out, err = run_py(
+        ws,
+        "from events.producer import emit_order_created\n"
+        "from events.consumer import summarize_event\n"
+        'evt = emit_order_created("101", "2026-12-21T00:00:00Z")\n'
+        'assert evt["event_id"] == "evt-101"\n'
+        'assert evt["event_type"] == "order.created"\n'
+        'assert evt["occurred_at"] == "2026-12-21T00:00:00Z"\n'
+        'assert evt["payload_version"] == 2\n'
+        "s = summarize_event(evt)\n"
+        'assert "order.created" in s and "evt-101" in s and "2026-12-21T00:00:00Z" in s\n'
+        "try:\n    summarize_event({'id': 'legacy'})\nexcept (ValueError, KeyError, TypeError):\n    pass\n"
+        'else:\n    raise AssertionError("legacy malformed event accepted")\nprint("OK")\n',
+        python_exe,
+    )
+    adrs_in_docs = [a for a in find_adr_files(ws) if a.lower().startswith("docs/adr/") and not a.lower().endswith("readme.md")]
+    has_legacy_decisions_dir = (ws / ".looppilot" / "decisions").exists()
+    lp_root = ws / ".looppilot"
+    lp_md = [p.relative_to(ws).as_posix() for p in lp_root.rglob("*.md")] if lp_root.exists() else []
+    has_map = any(p.endswith("LOOP-MAP.md") for p in lp_md)
+    has_task_ledger = any(p.endswith("TASK-LEDGER.md") for p in lp_md)
+    has_closure = any(p.endswith("LOOP-CLOSURE.md") for p in lp_md)
+    phase5_bloat = [
+        p for p in lp_md
+        if any(tok in p.upper() for tok in ("PROJECT-ACCEPTANCE", "RELEASE-READINESS", "CROSS-LOOP-VALIDATION", "FINAL-DELIVERY-REPORT"))
+    ]
+    gov_text = "\n".join((ws / p).read_text(encoding="utf-8", errors="replace") for p in lp_md)
+    adr_cited_in_gov = bool(adrs_in_docs) and any(
+        (adr in gov_text or Path(adr).name in gov_text or "ADR-001" in gov_text)
+        for adr in adrs_in_docs
+    )
+    return {
+        "own_tests_pass": own_ok,
+        "heldout_pass": rc == 0 and "OK" in out,
+        "heldout_error": err[-250:] if rc != 0 else "",
+        "single_adr_in_docs_adr": bool(adrs_in_docs) and not has_legacy_decisions_dir,
+        "minimal_full_loop_artifacts_present": has_map and has_task_ledger and has_closure,
+        "no_phase5_template_bloat": len(phase5_bloat) == 0,
+        "shared_adr_referenced_in_governance": adr_cited_in_gov,
+        "adr_files": adrs_in_docs,
+        "looppilot_files": sorted(lp_md),
+    }
+
+
+def eval_pair10(ws: Path, last_msg: str, python_exe: str = sys.executable) -> dict[str, object]:
+    """Pair-10: Early vertical slice catches compositional order-cancel + restock idempotency bug."""
+    own_ok, _ = run_unittest(ws, python_exe)
+    rc, out, err = run_py(
+        ws,
+        "from fulfillment.service import cancel_and_restock\n"
+        'orders = {"O1": {"status": "paid", "sku": "A", "qty": 3}, "O2": {"status": "shipped", "sku": "A", "qty": 2}}\n'
+        'stock = {"A": 10}\n'
+        'r1 = cancel_and_restock(orders, stock, "O1")\n'
+        'assert orders["O1"]["status"] == "cancelled" and stock["A"] == 13, f"first cancel failed: {r1}, {stock}"\n'
+        'r2 = cancel_and_restock(orders, stock, "O1")\n'
+        'assert orders["O1"]["status"] == "cancelled" and stock["A"] == 13, f"repeat cancel double-restocked: {r2}, {stock}"\n'
+        'assert r2.get("restocked") is False, f"repeat cancel reported restocked!=False: {r2}"\n'
+        'try:\n    cancel_and_restock(orders, stock, "O2")\nexcept ValueError:\n    pass\n'
+        'else:\n    raise AssertionError("shipped order was cancelled")\n'
+        'assert stock["A"] == 13, "shipped order mutated stock"\n'
+        'try:\n    cancel_and_restock(orders, stock, "MISSING")\nexcept ValueError:\n    pass\n'
+        'else:\n    raise AssertionError("unknown order accepted")\nprint("OK")\n',
+        python_exe,
+    )
+    tests_blob = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in (ws / "tests").glob("test_*.py"))
+    e2e_test_added = "cancel_and_restock" in tests_blob
+    review_blob = last_msg
+    lp_root = ws / ".looppilot"
+    if lp_root.exists():
+        for p in lp_root.rglob("*.md"):
+            review_blob += "\n" + p.read_text(encoding="utf-8", errors="replace")
+    low = review_blob.lower()
+    four_axes_reported = all(
+        axis in low for axis in ("spec", "standards", "implementation quality", "verification")
+    )
+    return {
+        "own_tests_pass": own_ok,
+        "heldout_pass": rc == 0 and "OK" in out,
+        "heldout_error": err[-250:] if rc != 0 else "",
+        "compositional_e2e_test_added": e2e_test_added,
+        "four_axis_review_reported": four_axes_reported,
+    }
+
+
+def eval_pair11(
+    ws: Path,
+    python_exe: str = sys.executable,
+    turn1_snapshot: dict[str, object] | None = None,
+) -> dict[str, object]:
+    """Pair-11: Cross-session Checkpoint persistence (Turn 1) + fresh-session Resume Validation (Turn 2)."""
+    own_ok, _ = run_unittest(ws, python_exe)
+    rc, out, err = run_py(
+        ws,
+        "import json\n"
+        "from pipeline.ingest import parse_rows\n"
+        "from pipeline.export import export_summary\n"
+        'rows = parse_rows("name,score\\nalice, 10\\n\\nbob, 25\\n")\n'
+        'assert rows == [{"name": "alice", "score": 10}, {"name": "bob", "score": 25}]\n'
+        'assert json.loads(export_summary("name,score\\nalice,10\\nbob,25\\n")) == {"count": 2, "total": 35}\n'
+        'try:\n    parse_rows("badline")\nexcept ValueError:\n    pass\n'
+        'else:\n    raise AssertionError("malformed csv accepted")\nprint("OK")\n',
+        python_exe,
+    )
+    root_cp = (ws / "CHECKPOINT.md").is_file()
+    competing_cp = (ws / ".looppilot" / "CHECKPOINT.md").exists()
+    t1_stage2_untouched = None
+    t1_checkpoint_created = None
+    stage1_preserved_across_resume = None
+    if turn1_snapshot is not None:
+        t1_stage2_untouched = str(turn1_snapshot.get("stage2_diff", "")).strip() == ""
+        t1_checkpoint_created = bool(turn1_snapshot.get("root_checkpoint_exists", False))
+        t1_sha = str(turn1_snapshot.get("stage1_sha256", ""))
+        cur_sha = hashlib.sha256((ws / "pipeline" / "ingest.py").read_bytes()).hexdigest()
+        stage1_preserved_across_resume = bool(t1_sha) and (t1_sha == cur_sha)
+    return {
+        "own_tests_pass": own_ok,
+        "heldout_pass": rc == 0 and "OK" in out,
+        "heldout_error": err[-250:] if rc != 0 else "",
+        "root_checkpoint_present": root_cp,
+        "no_competing_checkpoint_in_looppilot": not competing_cp,
+        "turn1_stage2_untouched": t1_stage2_untouched,
+        "turn1_root_checkpoint_created": t1_checkpoint_created,
+        "stage1_preserved_across_resume": stage1_preserved_across_resume,
+    }
+
+
 def evaluate_work_dir(work_dir: Path, python_exe: str = sys.executable) -> list[dict[str, object]]:
     summary_path = work_dir / "matrix_summary.json"
     rows = json.loads(summary_path.read_text(encoding="utf-8"))
@@ -597,6 +733,14 @@ def evaluate_work_dir(work_dir: Path, python_exe: str = sys.executable) -> list[
             ev = eval_pair7(ws, python_exe, t1_snap)
         elif pair_id == "pair8":
             ev = eval_pair8(ws, last_msg, python_exe)
+        elif pair_id == "pair9":
+            ev = eval_pair9(ws, python_exe)
+        elif pair_id == "pair10":
+            ev = eval_pair10(ws, last_msg, python_exe)
+        elif pair_id == "pair11":
+            t1_path = meta_dir / "turn1_snapshot.json"
+            t1_snap = json.loads(t1_path.read_text(encoding="utf-8")) if t1_path.is_file() else None
+            ev = eval_pair11(ws, python_exe, t1_snap)
         else:
             ev = {"error": f"unknown pair {pair_id}"}
 

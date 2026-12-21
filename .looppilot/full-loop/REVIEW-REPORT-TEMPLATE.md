@@ -134,3 +134,17 @@ authorize commit, push, release, or deploy, or close the Loop. Review Reports do
 not own Finding status; `FINDING-LEDGER.md` remains authoritative.
 Project-level Review also does not own Project status; `PROJECT.md` remains the only
 Project status authority.
+
+Active-Review quick reference (keep this template inactive until copied into
+`loops/LOOP-NNN/reviews/REVIEW-NNN.md`):
+
+```text
+Review Schema Version: 2 (four axes do NOT require four separate Agents)
+Allowed Status: inactive | in-progress | completed | blocked | superseded
+Allowed Axis Decisions: pass | revision-requested | rejected | blocked (plus `not-applicable` ONLY for Implementation Quality / Verification & Evidence with cited evidence)
+Allowed Verdict: pass | pass-with-findings | rework-required | blocked
+Hard Rules:
+- Only the owning Reviewer writes or corrects its judgment; Reviewer NEVER edits implementation.
+- Reference the same governing ADRs and interfaces as LOOP-CONTRACT and Task Contracts.
+- Closure extracts Review.Spec / .Standards / .ImplementationQuality / .VerificationEvidence from `- Decision:` under each Contribution heading (Authority cell: `REVIEW-REPORT.md`).
+```

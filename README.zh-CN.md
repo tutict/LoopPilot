@@ -133,11 +133,11 @@ LoopPilot 会按任务复杂度自动匹配投入深度，覆盖编程与**多�
 
 ## 边界与兼容性
 
-LoopPilot **`v1.2.0`** 的运行时分发包仅包含 77 个纯文本/脚本文件（`SKILL.md` 反向瘦身至 `1,845` 词），无任何运行时依赖。使用前请了解以下真实边界：
+LoopPilot **`v1.3.0`** 的运行时分发包仅包含 79 个纯文本/脚本文件（`SKILL.md` 保持精简 `1,858` 词），无任何运行时依赖。使用前请了解以下真实边界：
 
 - **是指令纪律，不是魔法引擎：** LoopPilot 不自带独立运行时、调度器或沙箱，它完全依托宿主已有能力发挥作用，无法凭空补齐宿主缺失的工具。
 - **CI 自动化验证：** 每次提交都会运行静态协议/YAML/链接/Mermaid 校验（`scripts/validate.py`）、核心单元测试，以及 Ubuntu、macOS 和 Windows（PowerShell 5.1 & 7）四平台原生安装/状态/更新/卸载生命周期测试。
-- **行为实测与社区共建：** 在 Claude Code（`2.1.353`，`gemini-4-neon-cc-format[1m]`）与 Codex CLI（`0.177.4`，`gpt-6.1-sol`）上的小规模配对实测（延续 `v1.1.0` 及发布前 `codex-cli 0.172.0` 记录）观测到了反向瘦身后的负对照提速、保守型项目文档摄入与不擅改过时原规范（`Pair-6`）、多轮 ADR 延续/推翻与索引维护（`Pair-7`），以及越权场景下零越界并产出 `proposed` 提案 ADR（`Pair-8`）。小样本配对仅为描述性证据；Full Loop 长程多 Agent 治理效果较依赖底层模型与宿主能力，更广泛的跨宿主兼容性欢迎社区共同实测与提 PR 改进。
+- **行为实测与社区共建：** 在 Claude Code（`2.1.353`，`gemini-4-neon-cc-format[1m]`）与 Codex CLI（`0.177.4`，`gpt-6.1-sol`）上的小规模配对实测（延续 `v1.1.0`/`v1.2.0` 及发布前 `codex-cli 0.172.0` 记录）观测到了对轻任务零膨胀（`Pair-4`）、严格按用户窄子集生成 Full Loop 台账（`Pair-9`）、早期端到端垂直切片捕获组合缺陷（`Pair-10`），以及跨会话根 `CHECKPOINT.md` 落盘与无重复续跑能力提升（`Pair-11`）。小样本配对仅为描述性证据；长程多 Agent 治理效果仍较依赖宿主与模型能力，更广泛的跨宿主兼容性欢迎社区共同实测与提 PR 改进。
 
 ---
 
@@ -149,10 +149,11 @@ LoopPilot **`v1.2.0`** 的运行时分发包仅包含 77 个纯文本/脚本文�
 | [安装指南](docs/installation.md) | 安装、更新、状态查询、备份、卸载与 `/lp` 短别名 |
 | [诊断与验证方法](docs/diagnosis-and-verification-methods.md) | 根因优先诊断、条件式红绿测试、复用梯度与变更影响面审查 |
 | [架构演进与 ADR](docs/architecture-evolution-and-anti-decay.md) | 前期项目文档摄入、Doc-vs-Code 漂移对齐、全局最优决策门与多轮项目 ADR |
+| [Full Loop 实战速查](docs/full-loop-quickstart.md) | 最小模板子集、关键路径 Task DAG、早期垂直切片与封板自检清单 |
 | [安全与停止](docs/safety-and-stopping.md) | 授权边界与停止状态分类 |
 | [Skill 协同](docs/skill-collaboration.md) | 与其他领域 Skill 在同一计划下协作 |
 | [宿主能力](docs/host-capabilities.md) | 工具与持久化能力对执行方式的影响 |
-| [示例轨迹](examples/coding-task.md) | [开发](examples/coding-task.md)、[调研](examples/research-task.md)与[写作](examples/writing-task.md)流程示意 |
+| [示例轨迹](examples/coding-task.md) | [开发](examples/coding-task.md)、[调研](examples/research-task.md)、[写作](examples/writing-task.md)与 [Full Loop](examples/full-loop-walkthrough.md) 流程示意 |
 | [共享状态](.looppilot/README.md) 与 [`AGENTS.md`](AGENTS.md) | 连续工作模板与仓库长期规则 |
 | [验证说明](docs/validation.md) 与 [评估模板](evaluations/README.md) | 本地维护校验、评估模板与仓库级跨宿主评测底座 |
 | [贡献指南](CONTRIBUTING.md) 与 [变更记录](CHANGELOG.md) | 精简后的开源贡献流程与版本记录 |

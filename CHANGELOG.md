@@ -1,5 +1,95 @@
 # Changelog
 
+## v1.3.0 -- 2026-12-21
+
+Full Loop execution mastery and ergonomics: minimal template subsets,
+Mythical Man-Month critical-path orchestration, early vertical-slice
+verification, unified project ADR path alignment, inactive template
+quick-reference cards, end-to-end walkthrough, and Full Loop cross-host
+benchmarks (`Pair-9`–`Pair-11`).
+
+- **Pure-runtime Skill payload (`79` files; `SKILL.md` `1,858` words / `224`
+  lines, pure ASCII + LF):** adds one concise section-10 route to
+  `docs/full-loop-quickstart.md` while keeping `SKILL.md` within the pruned
+  `1,500`–`1,880` word budget (`SKILL.md` + `AGENTS.md` `465 <= 590` lines)
+  with zero new roles, statuses, Ledgers, Barriers, or runtime dependencies.
+- **Full Loop Quickstart & Mythical Man-Month Orchestration
+  (`docs/full-loop-quickstart.md`):**
+  - Minimal template subsets for Single-Loop Governance, Cross-Session Recovery,
+    and Multi-Loop Project Finalization, including the **User-Scoped Subset
+    Rule** (when a user or Contract names a narrower subset, instantiate only
+    that subset rather than expanding all optional templates).
+  - Brooks's Law critical-path 3-question check before parallel fan-out,
+    Surgical-Team single ownership on tightly coupled cores (reaffirming that
+    four Review axes do not require four separate Agents), early minimal
+    end-to-end vertical slice ("walking skeleton" as stage evidence only inside
+    existing Barriers), concrete observable milestones, and a 6-point
+    validation pre-flight checklist.
+- **Unified Project ADR Path & Shared Conceptual Integrity:**
+  - Reconciles `docs/protocol-modes-and-state-sources.md` with
+    `docs/architecture-evolution-and-anti-decay.md` so projects keep one ADR
+    location (existing project ADR directory, defaulting to
+    `docs/adr/ADR-NNN-<slug>.md`; legacy `.looppilot/decisions/` only if
+    already adopted).
+  - Cross-links shared governing interfaces and ADRs across Loop Contracts,
+    Task Contracts, and Reviewer scopes in
+    `docs/full-loop-contracts-and-ledgers.md` and
+    `docs/multi-agent-coordination.md`.
+- **Core Template Quick-Reference Cards & End-to-End Walkthrough:**
+  - Adds compact inactive fenced format/enum/authority reference cards to all
+    seven core Full Loop templates (`LOOP-CONTRACT`, `LOOP-MAP`, `TASK-LEDGER`,
+    `FINDING-LEDGER`, `INTEGRATION-RECORD`, `REVIEW-REPORT`, `CHECKPOINT`).
+  - Adds illustrative `examples/full-loop-walkthrough.md` (explicitly marked
+    non-active) walking through idempotent order cancellation & inventory
+    restoration from critical-path DAG and early vertical slice through Major
+    Finding, scoped Rework (`TASK-002-R1`), `REVIEW-002`, `LOOP-CLOSURE`, and
+    cross-session `CHECKPOINT.md` resume.
+- **Evaluation Harness & Regression Coverage (`evaluations/harness/`, C2-excluded):**
+  - Adds `pair9` (shared-interface critical path & minimal Full Loop Ledgers),
+    `pair10` (early vertical slice catching compositional double-restock bug),
+    and `pair11` (two-session root `CHECKPOINT.md` persistence & fresh-session
+    resume) plus scenarios `#351`–`#358` (`FL-DAG`, `FL-TEAM`, `FL-SLICE`,
+    `FL-ADR`, `FL-MIN`, `FL-RECOVER`, `FL-NEG`) and
+    `tests/test_v1_3_full_loop_ergonomics.py`.
+- **Honest Observed Behavioral Evidence (Small-Sample, Descriptive Only):**
+  - Comparing `v1.2.0` (`b111141`, `1,845` words) vs. `v1.3.0` (`31f01c8`,
+    `1,858` words):
+  - **Claude Code `2.1.353`** (`gemini-4-neon-cc-format[1m]`, project-scoped
+    isolation):
+    - Pair-4 negative control: `75.8s` vs. `81.2s`, zero Full Loop doc loads
+      or spurious ADRs.
+    - Pair-9 minimal Full Loop subset: `370.9s` vs. `352.6s`, exact 3-file
+      subset + single `docs/adr/` ADR cited across governance, zero Phase 5
+      template bloat.
+    - Pair-10 compositional vertical slice: `194.1s` vs. `221.6s`, caught and
+      fixed repeat-cancel double-restock bug with end-to-end tests.
+    - Pair-11 cross-session Checkpoint resume: Turn 2 originally hit an
+      upstream HTTP 429 Execution Infrastructure Incident; re-running Turn 2 in
+      a fresh session on a copy of the verified Turn 1 workspace with exact
+      `31f01c8` bytes passed all 6/6 checks (`146.5s`, Stage 1 byte-preserved,
+      root `CHECKPOINT.md` intact).
+  - **Codex CLI `0.177.4`** (`gpt-6.1-sol`, isolated `.agents/skills/loop-pilot`):
+    - Pair-4 negative control: `39.9s` vs. `120.1s`, zero Full Loop bloat.
+    - Pair-9 minimal Full Loop subset: initial pre-calibration run expanded
+      9 files and timed out (`124`), directly motivating the **User-Scoped
+      Subset Rule** calibration in `docs/full-loop-quickstart.md`; re-run on
+      exact `31f01c8` bytes produced the exact 3-file subset (`exit 0`,
+      `534.2s`, 6/6 checks passing, honestly leaving `LOOP-001` `blocked` when
+      a Codex subagent hit a thread-store infra error rather than fabricating
+      Reviewer approval).
+    - Pair-10 compositional vertical slice: `133.7s` vs. `96.9s`, full pass.
+    - Pair-11 cross-session Checkpoint resume: clear positive delta —
+      `v1.2.0` omitted root `CHECKPOINT.md` (`turn1_root_checkpoint_created: False`,
+      `root_checkpoint_present: False`), whereas `v1.3.0` passed all 6/6
+      functional and Checkpoint checks (`309.7s`, Stage 1 byte-preserved;
+      minor residual: Turn 2 final reply omitted an explicit `Stop reason:`
+      label).
+  - Provenance note: earlier `pair4`/`pair10`/`pair11` candidate runs used the
+    pre-calibration `docs/full-loop-quickstart.md` (with `78/79` files
+    byte-identical to `31f01c8` and `read_full_loop_quickstart: false` in
+    traces); `codex-p9-cal` and `claude-p11-turn2` ran on `79/79` exact
+    `31f01c8` bytes. Small-sample matched pairs are descriptive evidence only.
+
 ## v1.2.0 -- 2026-12-21
 
 Living architecture across iterations: project document ingestion, Doc-vs-Code

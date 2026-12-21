@@ -1,7 +1,7 @@
 # LoopPilot Documentation Index
 
 This is the source repository documentation index. Shipped Skill installations
-include only the 77 pure-runtime files listed in
+include only the 79 pure-runtime files listed in
 [`distribution/managed-files.txt`](../distribution/managed-files.txt).
 
 ## Core Guides
@@ -37,6 +37,9 @@ include only the 77 pure-runtime files listed in
 - [Lifecycle authority and derived projections](lifecycle-authority-and-derived-projections.md)
   — single-authority rules and Closure consistency extraction.
 - [Loop Engineering model](loop-engineering-model.md) — bounded Loop structure.
+- [Full Loop quickstart](full-loop-quickstart.md) — minimal template subsets,
+  critical-path Task DAG scheduling, early vertical-slice integration, and
+  validation pre-flight (with [walkthrough](../examples/full-loop-walkthrough.md)).
 - [Full Loop delivery](full-loop-delivery-review-and-closure.md) and
   [recovery](full-loop-checkpoint-and-context-recovery.md) — delivery, review,
   rework, closure, Checkpoint, and resume contracts.
