@@ -41,6 +41,11 @@ standard discovery manifests for external Skill and Plugin platforms:
 - **Codex Plugins (`.codex-plugin/plugin.json` + `.agents/plugins/marketplace.json`):**
   declares LoopPilot as a skill-only Codex plugin aligned with `openai/plugins`
   conventions alongside `agents/openai.yaml`.
+- **DeepSeek Harness (`dsh`) Companion Plugin ([`tutict/dsh-plugin-looppilot`](https://github.com/tutict/dsh-plugin-looppilot)):**
+  `dsh plugin --profile default add dsh-plugin-looppilot` (published on npm; or
+  `github:tutict/dsh-plugin-looppilot`) bundles the exact 79 pure-runtime files
+  via Cordis (`ctx.skills`) plus four optional runtime guards while keeping this
+  repository zero-runtime.
 
 These repository-level manifests do not replace `distribution/managed-files.txt`
 and do not certify universal host compatibility.

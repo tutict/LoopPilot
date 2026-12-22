@@ -45,7 +45,19 @@ claude plugin marketplace add tutict/LoopPilot
 claude plugin install loop-pilot@looppilot
 ```
 
-#### 方式 C：纯净 79 文件原生安装脚本（无需 Node.js / Python，不含测试与评估语料）
+#### 方式 C：DeepSeek Harness（`dsh`）官方插件（[`dsh-plugin-looppilot`](https://github.com/tutict/dsh-plugin-looppilot)）
+
+通过 Cordis（`ctx.skills`）内置全部 79 个纯运行时协议文件，并附带 4 个可选运行时守卫（重复失败熔断、完工前验证提醒、高危 Shell 审批、Goal 预算提醒）：
+
+```bash
+# 直接从 npm 安装（推荐）
+dsh plugin --profile default add dsh-plugin-looppilot
+
+# 或直接从 GitHub 安装
+dsh plugin --profile default add github:tutict/dsh-plugin-looppilot
+```
+
+#### 方式 D：纯净 79 文件原生安装脚本（无需 Node.js / Python，不含测试与评估语料）
 
 克隆本仓库后运行安装脚本，指定你的 Agent skills 目录：
 
@@ -69,7 +81,7 @@ claude plugin install loop-pilot@looppilot
 .\install.ps1 -Destination "$HOME\.claude\skills\loop-pilot"
 ```
 
-> **分发差异提示：** 方式 A（`npx skills add`）会直接拷贝仓库根目录（含 `tests/`、`evaluations/` 等开发文件）；方式 C（`install.sh` / `install.ps1`）仅安装 79 个纯运行时文件，自带 SHA-256 回执、升级备份与无损卸载。关于 Codex Plugins 清单（`.codex-plugin/plugin.json`）、更新、状态检查与卸载，请参阅[安装指南](docs/installation.md)。
+> **分发差异提示：** 方式 A（`npx skills add`）会直接拷贝仓库根目录（含 `tests/`、`evaluations/` 等开发文件）；方式 C（`dsh-plugin-looppilot`）与方式 D（`install.sh` / `install.ps1`）仅分发 79 个纯运行时文件（方式 D 还自带 SHA-256 回执、升级备份与无损卸载）。关于 Codex Plugins 清单（`.codex-plugin/plugin.json`）、更新、状态检查与卸载，请参阅[安装指南](docs/installation.md)。
 
 ### 2. 在任务中调用
 
