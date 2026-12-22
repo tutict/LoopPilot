@@ -1,0 +1,43 @@
+{
+  "name": "loop-pilot",
+  "version": "1.3.2",
+  "description": "Zero-runtime execution-control, falsifiable verification, anti-decay architecture evolution, and Full Loop governance Skill for AI coding agents.",
+  "author": {
+    "name": "tutict",
+    "url": "https://github.com/tutict"
+  },
+  "homepage": "https://github.com/tutict/LoopPilot",
+  "repository": "https://github.com/tutict/LoopPilot",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "agent-skills",
+    "execution-control",
+    "verification",
+    "tdd",
+    "debugging",
+    "architecture",
+    "adr",
+    "full-loop",
+    "workflows"
+  ],
+  "skills": "./",
+  "interface": {
+    "displayName": "LoopPilot",
+    "shortDescription": "Proactive execution, verification, and anti-decay ADRs for complex tasks",
+    "longDescription": "LoopPilot is a zero-runtime Markdown Skill that carries multi-step engineering tasks through planning, root-cause diagnosis, conditional red-green verification, anti-decay architecture evolution with human-readable project ADRs, and honest completion reporting across Lightweight and Full Loop modes.",
+    "developerName": "tutict",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/tutict/LoopPilot",
+    "supportURL": "https://github.com/tutict/LoopPilot/issues",
+    "defaultPrompt": [
+      "Use $loop-pilot to diagnose and fix the failing tests in this repo with root-cause verification.",
+      "Use $loop-pilot to implement this multi-step change, check architecture decay, and persist an ADR if needed."
+    ]
+  }
+}
