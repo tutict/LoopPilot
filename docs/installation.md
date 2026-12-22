@@ -21,6 +21,29 @@ The current repository separates distribution concerns from protocol content:
 | `SKILL.md`, `AGENTS.md`, `docs/`, `.looppilot/` | Protocol instructions and supporting material |
 | `examples/`, `evaluations/`, `scripts/`, `tests/` | Supporting examples, evidence, maintenance tools, and tests |
 | `.github/workflows/validate.yml`, `CHANGELOG.md`, `CONTRIBUTING.md` | Repository-only CI, release history, and contributor guides (excluded from runtime install) |
+| `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/` | Repository-level marketplace and plugin discovery manifests for `skills.sh`, Claude Code Marketplace, and Codex Plugins (excluded from the 79-file native installer payload) |
+
+## One-Command Platform Installers
+
+In addition to the pure 79-file native installers below, this repository exposes
+standard discovery manifests for external Skill and Plugin platforms:
+
+- **Open Agent Skills CLI (`skills.sh` — 78+ agents):**
+  `npx skills add tutict/LoopPilot` discovers root `SKILL.md` automatically.
+  Because `SKILL.md` sits at the repository root, `npx skills add` copies the
+  repository root tree (including `tests/` and `evaluations/`). Use
+  `install.sh` / `install.ps1` when you require strict 79-file C2 runtime
+  isolation.
+- **Claude Code Plugin Marketplace (`.claude-plugin/marketplace.json` + `.claude-plugin/plugin.json`):**
+  `/plugin install loop-pilot --marketplace tutict/LoopPilot` (Claude Code
+  `2.1.275+`), or `claude plugin marketplace add tutict/LoopPilot` followed by
+  `claude plugin install loop-pilot@looppilot`.
+- **Codex Plugins (`.codex-plugin/plugin.json` + `.agents/plugins/marketplace.json`):**
+  declares LoopPilot as a skill-only Codex plugin aligned with `openai/plugins`
+  conventions alongside `agents/openai.yaml`.
+
+These repository-level manifests do not replace `distribution/managed-files.txt`
+and do not certify universal host compatibility.
 
 The local `.git/`, `.claude/`, `.codex/`, `.tmp/`, `.github/`, caches, repository
 release/contributor/calibration history files, and other paths not named by

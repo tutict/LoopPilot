@@ -2,6 +2,8 @@
 
 English | [简体中文](README.zh-CN.md)
 
+> **If this skill helps your project, referrals and job opportunities are very welcome — feel free to reach out! / 如果这个 Skill 对你的项目有帮助的话，欢迎给我介绍工作！**
+
 **A zero-runtime Markdown Skill that helps AI coding agents finish multi-step work and verify their own results.**
 
 Most AI agents write a great plan, edit a file, and declare victory before running checks — or get stuck repeating the same failing command. **LoopPilot** gives your agent a lightweight, disciplined execution loop using the tools and plan it already has. No daemon, no Python runtime, no external orchestrator.
@@ -19,7 +21,33 @@ Most AI agents write a great plan, edit a file, and declare victory before runni
 
 ### 1. Install the Skill
 
-Clone this repository and run the installer for your agent's skills directory (requires only PowerShell or Bash — no Python needed for users):
+#### Option A: One-command install across 78+ agents (`skills.sh` — Claude Code, Codex, Cursor, OpenCode, etc.)
+
+```bash
+npx skills add tutict/LoopPilot
+# Or install globally for a specific agent:
+npx skills add tutict/LoopPilot -g -a claude-code
+npx skills add tutict/LoopPilot -g -a codex
+```
+
+#### Option B: Claude Code native plugin marketplace
+
+Inside Claude Code (`2.1.275+`):
+
+```text
+/plugin install loop-pilot --marketplace tutict/LoopPilot
+```
+
+Or via the Claude Code CLI:
+
+```bash
+claude plugin marketplace add tutict/LoopPilot
+claude plugin install loop-pilot@looppilot
+```
+
+#### Option C: Pure 79-file runtime installer (zero Node.js / Python required, excludes repo tests & evaluations)
+
+Clone this repository and run the native installer for your agent's skills directory:
 
 **macOS / Linux:**
 
@@ -41,7 +69,7 @@ Clone this repository and run the installer for your agent's skills directory (r
 .\install.ps1 -Destination "$HOME\.claude\skills\loop-pilot"
 ```
 
-> Or simply copy the repository and load [`SKILL.md`](SKILL.md) with any agent that reads Markdown instructions. For updates, status checks, backups, and clean uninstalls, see the [Installation Guide](docs/installation.md).
+> **Packaging note:** Option A (`npx skills add`) copies the repository root (including `tests/` and `evaluations/`). Option C (`install.sh` / `install.ps1`) installs only the 79 pure-runtime files with SHA-256 receipts, backup/rollback, and clean uninstalls. For Codex Plugins (`.codex-plugin/plugin.json`), updates, status checks, and uninstalls, see the [Installation Guide](docs/installation.md).
 
 ### 2. Invoke It in a Task
 
@@ -133,7 +161,7 @@ Deep-dive references:
 
 ## Compatibility & Limits
 
-LoopPilot **`v1.3.1`** ships as 79 pure-runtime files (`SKILL.md` kept concise at `1,858` words) with zero runtime dependencies. Please keep these honest boundaries in mind:
+LoopPilot **`v1.3.2`** ships as 79 pure-runtime files (`SKILL.md` kept concise at `1,858` words) with zero runtime dependencies. Please keep these honest boundaries in mind:
 
 - **Instructions, not magic:** LoopPilot is a Markdown Skill, not a runtime engine, scheduler, or sandbox. It guides agent behavior through your host's existing capabilities and cannot add tools your host lacks.
 - **Verified by CI:** static protocol, YAML, link, and Mermaid checks (`scripts/validate.py`), core unit tests, and automated install/status/update/uninstall tests on Ubuntu, macOS, and Windows (PowerShell 5.1 & 7).

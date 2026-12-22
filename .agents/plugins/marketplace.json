@@ -1,0 +1,23 @@
+{
+  "name": "looppilot",
+  "interface": {
+    "displayName": "LoopPilot"
+  },
+  "plugins": [
+    {
+      "name": "loop-pilot",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE",
+        "products": [
+          "CODEX"
+        ]
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

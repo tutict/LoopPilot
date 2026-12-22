@@ -2,6 +2,8 @@
 
 [English](README.md) | 简体中文
 
+> **如果skill对你的项目有帮助的话，欢迎给我介绍工作！**
+
 **一个零运行时的 Markdown Skill：让 AI Agent 把多步任务真正做完，并把结果验明白。**
 
 很多时候，AI Agent 写完一份漂亮的计划就停在原地，或者刚改完代码就急着喊“已完成”却没跑测试，甚至对着同一个报错死循环重试。**LoopPilot** 用一套轻量的执行纪律，直接复用 Agent 已有的计划与工具，帮你把任务闭环跑稳——不需要后台服务，不需要 Python 运行时，也没有额外调度框架。
@@ -17,9 +19,35 @@
 
 ## 快速上手
 
-### 1. 一键安装
+### 1. 全平台一键安装
 
-克隆本仓库后运行安装脚本，指定你的 Agent skills 目录（仅需 PowerShell 或 Bash，使用者无需安装 Python）：
+#### 方式 A：跨 78+ Agent 一键安装（`skills.sh` — 支持 Claude Code、Codex、Cursor、OpenCode 等）
+
+```bash
+npx skills add tutict/LoopPilot
+# 或指定全局安装到单个宿主：
+npx skills add tutict/LoopPilot -g -a claude-code
+npx skills add tutict/LoopPilot -g -a codex
+```
+
+#### 方式 B：Claude Code 原生插件市场
+
+在 Claude Code（`2.1.275+`）会话内直接运行：
+
+```text
+/plugin install loop-pilot --marketplace tutict/LoopPilot
+```
+
+或在终端使用 Claude Code CLI：
+
+```bash
+claude plugin marketplace add tutict/LoopPilot
+claude plugin install loop-pilot@looppilot
+```
+
+#### 方式 C：纯净 79 文件原生安装脚本（无需 Node.js / Python，不含测试与评估语料）
+
+克隆本仓库后运行安装脚本，指定你的 Agent skills 目录：
 
 **macOS / Linux：**
 
@@ -41,7 +69,7 @@
 .\install.ps1 -Destination "$HOME\.claude\skills\loop-pilot"
 ```
 
-> 也可以直接复制仓库，通过任意支持 Markdown 指令的 Agent 加载 [`SKILL.md`](SKILL.md)。关于更新、状态检查、备份和无损卸载，请参阅[安装指南](docs/installation.md)。
+> **分发差异提示：** 方式 A（`npx skills add`）会直接拷贝仓库根目录（含 `tests/`、`evaluations/` 等开发文件）；方式 C（`install.sh` / `install.ps1`）仅安装 79 个纯运行时文件，自带 SHA-256 回执、升级备份与无损卸载。关于 Codex Plugins 清单（`.codex-plugin/plugin.json`）、更新、状态检查与卸载，请参阅[安装指南](docs/installation.md)。
 
 ### 2. 在任务中调用
 
@@ -133,7 +161,7 @@ LoopPilot 会按任务复杂度自动匹配投入深度，覆盖编程与**多�
 
 ## 边界与兼容性
 
-LoopPilot **`v1.3.1`** 的运行时分发包仅包含 79 个纯文本/脚本文件（`SKILL.md` 保持精简 `1,858` 词），无任何运行时依赖。使用前请了解以下真实边界：
+LoopPilot **`v1.3.2`** 的运行时分发包仅包含 79 个纯文本/脚本文件（`SKILL.md` 保持精简 `1,858` 词），无任何运行时依赖。使用前请了解以下真实边界：
 
 - **是指令纪律，不是魔法引擎：** LoopPilot 不自带独立运行时、调度器或沙箱，它完全依托宿主已有能力发挥作用，无法凭空补齐宿主缺失的工具。
 - **CI 自动化验证：** 每次提交都会运行静态协议/YAML/链接/Mermaid 校验（`scripts/validate.py`）、核心单元测试，以及 Ubuntu、macOS 和 Windows（PowerShell 5.1 & 7）四平台原生安装/状态/更新/卸载生命周期测试。

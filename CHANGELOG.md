@@ -1,5 +1,35 @@
 # Changelog
 
+## v1.3.2 -- 2026-12-22
+
+Cross-platform one-command Skill & Plugin marketplace packaging (Scheme A,
+zero breaking changes to existing 79-file native installers).
+
+- **Claude Code Plugin & Marketplace Manifests (`.claude-plugin/`):**
+  - Adds `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, and
+    512×512 PNG icon `.claude-plugin/icon.png` so users can install directly
+    via `/plugin install loop-pilot --marketplace tutict/LoopPilot` or
+    `claude plugin marketplace add tutict/LoopPilot`.
+  - Validated locally with `claude plugin validate --strict` and
+    `--profile directory --strict`.
+- **Codex Skill-Only Plugin Manifests (`.codex-plugin/`, `.agents/plugins/`):**
+  - Adds `.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json`
+    aligned with `openai/plugins` conventions alongside `agents/openai.yaml`.
+- **`skills.sh` & Bilingual Quick Start (`README.md`, `README.zh-CN.md`,
+  `docs/installation.md`):**
+  - Documents one-command installation across `npx skills add tutict/LoopPilot`
+    (verified with `npx skills add --list` and isolated project install),
+    Claude Code Marketplace, and the pure 79-file native installers
+    (`install.sh` / `install.ps1`), disclosing the root-copy vs. 79-file
+    runtime packaging difference honestly.
+  - Adds a prominent referral/job-opportunity note at the top of `README.md`
+    and `README.zh-CN.md`.
+- **Regression Coverage (`tests/test_v1_3_2_platform_manifests.py`):**
+  - Verifies JSON validity, version parity with `distribution/version.txt`,
+    PNG dimensions/size of `.claude-plugin/icon.png`, exclusion of repository
+    marketplace manifests from `distribution/managed-files.txt`, and live
+    `claude plugin validate --strict` when `claude` CLI is available.
+
 ## v1.3.1 -- 2026-12-21
 
 Maintenance hardening release resolving six reproducible audit findings from

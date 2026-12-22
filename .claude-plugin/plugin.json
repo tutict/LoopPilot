@@ -1,0 +1,27 @@
+{
+  "name": "loop-pilot",
+  "description": "Zero-runtime execution-control, falsifiable verification, anti-decay architecture evolution, and Full Loop governance Skill for AI coding agents.",
+  "version": "1.3.2",
+  "author": {
+    "name": "tutict",
+    "url": "https://github.com/tutict"
+  },
+  "homepage": "https://github.com/tutict/LoopPilot",
+  "repository": "https://github.com/tutict/LoopPilot",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "agent-skills",
+    "execution-control",
+    "verification",
+    "tdd",
+    "debugging",
+    "architecture",
+    "adr",
+    "full-loop",
+    "workflows"
+  ],
+  "skills": [
+    "./"
+  ]
+}
