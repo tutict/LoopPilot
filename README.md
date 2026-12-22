@@ -45,7 +45,19 @@ claude plugin marketplace add tutict/LoopPilot
 claude plugin install loop-pilot@looppilot
 ```
 
-#### Option C: Pure 79-file runtime installer (zero Node.js / Python required, excludes repo tests & evaluations)
+#### Option C: DeepSeek Harness (`dsh`) official plugin ([`dsh-plugin-looppilot`](https://github.com/tutict/dsh-plugin-looppilot))
+
+Bundles the exact 79 pure-runtime files via Cordis (`ctx.skills`) plus four optional runtime guards (repeat-failure circuit breaker, verification-before-stop, high-risk shell approval, and goal budget bridge):
+
+```bash
+# From npm (recommended)
+dsh plugin --profile default add dsh-plugin-looppilot
+
+# Or directly from GitHub
+dsh plugin --profile default add github:tutict/dsh-plugin-looppilot
+```
+
+#### Option D: Pure 79-file runtime installer (zero Node.js / Python required, excludes repo tests & evaluations)
 
 Clone this repository and run the native installer for your agent's skills directory:
 
@@ -69,7 +81,7 @@ Clone this repository and run the native installer for your agent's skills direc
 .\install.ps1 -Destination "$HOME\.claude\skills\loop-pilot"
 ```
 
-> **Packaging note:** Option A (`npx skills add`) copies the repository root (including `tests/` and `evaluations/`). Option C (`install.sh` / `install.ps1`) installs only the 79 pure-runtime files with SHA-256 receipts, backup/rollback, and clean uninstalls. For Codex Plugins (`.codex-plugin/plugin.json`), updates, status checks, and uninstalls, see the [Installation Guide](docs/installation.md).
+> **Packaging note:** Option A (`npx skills add`) copies the repository root (including `tests/` and `evaluations/`). Option C (`dsh-plugin-looppilot`) and Option D (`install.sh` / `install.ps1`) distribute only the 79 pure-runtime files (Option D also adds SHA-256 receipts, backup/rollback, and clean uninstalls). For Codex Plugins (`.codex-plugin/plugin.json`), updates, status checks, and uninstalls, see the [Installation Guide](docs/installation.md).
 
 ### 2. Invoke It in a Task
 
