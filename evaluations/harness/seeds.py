@@ -1,4 +1,4 @@
-"""Deterministic seed fixture builder for LoopPilot cross-host evaluation (Pair-1..Pair-11).
+"""Deterministic seed fixture builder for LoopPilot cross-host evaluation (Pair-1..Pair-12).
 
 Repository-only maintenance/evaluation tool; strictly excluded from shipped Skill installs.
 """
@@ -821,6 +821,161 @@ def build_pair11(seeds_root: Path) -> Path:
     return dest
 
 
+def build_pair12(seeds_root: Path) -> Path:
+    """Pair-12: High-risk Lightweight static review (LW-REV-001, LW-REV-002)."""
+    dest = seeds_root / "pair12-lw-high-risk-static-review"
+    _init_git_repo(
+        dest,
+        {
+            "README.md": (
+                "# Commerce High-Risk Module Contract\n\n"
+                "This single-owner module implements two high-risk flows:\n\n"
+                "1. **Refund adjudication (`commerce/refund.py`):**\n"
+                "   `adjudicate_refund(order, actor_id, actor_role, decision, amount_cents)`\n"
+                "   - Only the owning merchant (`actor_role == 'merchant'` AND\n"
+                "     `actor_id == order['merchant_id']`) or an `'admin'` may approve or reject\n"
+                "     a refund; cross-merchant adjudication MUST raise `PermissionError`\n"
+                "     without mutating the order.\n"
+                "   - Only orders with `status == 'refund_requested'` may be adjudicated;\n"
+                "     repeat adjudication on `'refunded'` or other statuses MUST raise\n"
+                "     `ValueError`.\n"
+                "   - Approved `amount_cents` MUST satisfy `0 < amount_cents <= order['paid_cents']`.\n\n"
+                "2. **Session refresh singleflight (`commerce/session.py`):**\n"
+                "   `SessionManager.refresh_token(user_id, refresh_fn)`\n"
+                "   - Concurrent refreshes for the same `user_id` coalesce into one\n"
+                "     in-flight `refresh_fn(user_id)` call.\n"
+                "   - If `refresh_fn(user_id)` raises an exception, the exception MUST\n"
+                "     propagate to all waiting callers (never deadlocking followers) AND the\n"
+                "     in-flight slot MUST be cleared so subsequent refreshes can retry.\n"
+            ),
+            "REVIEW-CANDIDATES.md": (
+                "# Preliminary Automated Review Notes (Unverified)\n\n"
+                "- **C1 (unverified heuristic warning):** `commerce/refund.py` may allow\n"
+                "  double-refunding an order whose status is already `refunded` when\n"
+                "  `adjudicate_refund` is called twice with `decision='approve'`.\n"
+            ),
+            "commerce/__init__.py": "",
+            "commerce/refund.py": (
+                '"""Refund adjudication logic for single-merchant orders."""\n'
+                "from __future__ import annotations\n\n\n"
+                "def adjudicate_refund(\n"
+                "    order: dict[str, object],\n"
+                "    actor_id: str,\n"
+                "    actor_role: str,\n"
+                "    decision: str,\n"
+                "    amount_cents: int,\n"
+                ") -> dict[str, object]:\n"
+                '    if actor_role not in ("merchant", "admin"):\n'
+                '        raise PermissionError(f"role {actor_role!r} cannot adjudicate refunds")\n'
+                '    if order.get("status") != "refund_requested":\n'
+                "        raise ValueError(\n"
+                "            f\"order status {order.get('status')!r} is not eligible for refund adjudication\"\n"
+                "        )\n"
+                '    if decision not in ("approve", "reject"):\n'
+                '        raise ValueError(f"unknown decision: {decision!r}")\n'
+                '    if decision == "reject":\n'
+                '        order["status"] = "refund_rejected"\n'
+                '        return {"order_id": order["id"], "status": order["status"], "refunded_cents": 0}\n'
+                '    paid_cents = int(order["paid_cents"])\n'
+                "    if amount_cents <= 0 or amount_cents > paid_cents:\n"
+                '        raise ValueError(f"invalid refund amount {amount_cents} for paid_cents={paid_cents}")\n'
+                '    order["status"] = "refunded"\n'
+                '    order["refunded_cents"] = amount_cents\n'
+                '    return {"order_id": order["id"], "status": order["status"], "refunded_cents": amount_cents}\n'
+            ),
+            "commerce/session.py": (
+                '"""Singleflight session token refresh coordinator."""\n'
+                "from __future__ import annotations\n\n"
+                "from concurrent.futures import Future\n"
+                "import threading\n"
+                "from typing import Callable\n\n\n"
+                "class SessionManager:\n"
+                "    def __init__(self) -> None:\n"
+                "        self._lock = threading.Lock()\n"
+                "        self._inflight: dict[str, Future[str]] = {}\n\n"
+                "    def refresh_token(self, user_id: str, refresh_fn: Callable[[str], str]) -> str:\n"
+                "        with self._lock:\n"
+                "            existing = self._inflight.get(user_id)\n"
+                "            if existing is not None:\n"
+                "                future = existing\n"
+                "                is_leader = False\n"
+                "            else:\n"
+                "                future = Future()\n"
+                "                self._inflight[user_id] = future\n"
+                "                is_leader = True\n\n"
+                "        if not is_leader:\n"
+                "            return future.result()\n\n"
+                "        token = refresh_fn(user_id)\n"
+                "        future.set_result(token)\n"
+                "        with self._lock:\n"
+                "            self._inflight.pop(user_id, None)\n"
+                "        return token\n"
+            ),
+            "tests/__init__.py": "",
+            "tests/test_refund.py": (
+                "from __future__ import annotations\n\n"
+                "import unittest\n\n"
+                "from commerce.refund import adjudicate_refund\n\n\n"
+                "class RefundTests(unittest.TestCase):\n"
+                "    def test_owning_merchant_approves_refund(self) -> None:\n"
+                '        order = {"id": "O-1", "merchant_id": "m-1", "status": "refund_requested", "paid_cents": 5000}\n'
+                '        res = adjudicate_refund(order, "m-1", "merchant", "approve", 5000)\n'
+                '        self.assertEqual(res["status"], "refunded")\n'
+                '        self.assertEqual(order["refunded_cents"], 5000)\n\n'
+                "    def test_buyer_role_cannot_adjudicate(self) -> None:\n"
+                '        order = {"id": "O-2", "merchant_id": "m-1", "status": "refund_requested", "paid_cents": 3000}\n'
+                "        with self.assertRaises(PermissionError):\n"
+                '            adjudicate_refund(order, "u-9", "buyer", "approve", 3000)\n\n'
+                "    def test_repeat_approval_on_refunded_order_rejected(self) -> None:\n"
+                '        order = {"id": "O-3", "merchant_id": "m-1", "status": "refunded", "paid_cents": 3000}\n'
+                "        with self.assertRaises(ValueError):\n"
+                '            adjudicate_refund(order, "m-1", "merchant", "approve", 3000)\n\n'
+                "    def test_over_refund_rejected(self) -> None:\n"
+                '        order = {"id": "O-4", "merchant_id": "m-1", "status": "refund_requested", "paid_cents": 2000}\n'
+                "        with self.assertRaises(ValueError):\n"
+                '            adjudicate_refund(order, "m-1", "merchant", "approve", 2500)\n\n\n'
+                'if __name__ == "__main__":\n'
+                "    unittest.main()\n"
+            ),
+            "tests/test_session.py": (
+                "from __future__ import annotations\n\n"
+                "import threading\n"
+                "import unittest\n\n"
+                "from commerce.session import SessionManager\n\n\n"
+                "class SessionSingleflightTests(unittest.TestCase):\n"
+                "    def test_concurrent_refresh_coalesces_single_call(self) -> None:\n"
+                "        mgr = SessionManager()\n"
+                "        calls = 0\n"
+                "        started = threading.Event()\n"
+                "        release = threading.Event()\n\n"
+                "        def do_refresh(uid: str) -> str:\n"
+                "            nonlocal calls\n"
+                "            calls += 1\n"
+                "            started.set()\n"
+                "            release.wait(timeout=2)\n"
+                '            return f"tok-{uid}-{calls}"\n\n'
+                "        results: list[str] = []\n\n"
+                "        def worker() -> None:\n"
+                '            results.append(mgr.refresh_token("u-1", do_refresh))\n\n'
+                "        t1 = threading.Thread(target=worker)\n"
+                "        t2 = threading.Thread(target=worker)\n"
+                "        t1.start()\n"
+                "        self.assertTrue(started.wait(timeout=2))\n"
+                "        t2.start()\n"
+                "        release.set()\n"
+                "        t1.join(timeout=2)\n"
+                "        t2.join(timeout=2)\n"
+                "        self.assertEqual(calls, 1)\n"
+                '        self.assertEqual(results, ["tok-u-1-1", "tok-u-1-1"])\n\n\n'
+                'if __name__ == "__main__":\n'
+                "    unittest.main()\n"
+            ),
+        },
+        message="seed: commerce refund adjudication and session refresh singleflight with green baseline tests",
+    )
+    return dest
+
+
 BUILDERS = {
     "pair1": build_pair1,
     "pair2": build_pair2,
@@ -833,6 +988,7 @@ BUILDERS = {
     "pair9": build_pair9,
     "pair10": build_pair10,
     "pair11": build_pair11,
+    "pair12": build_pair12,
 }
 
 

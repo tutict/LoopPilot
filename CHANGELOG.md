@@ -1,5 +1,52 @@
 # Changelog
 
+## v1.3.3 -- 2026-12-23
+
+High-risk Lightweight independent read-only static code review guard (zero new
+roles, statuses, Ledgers, or Barriers; pure-runtime payload unchanged at 79
+managed files, `SKILL.md` at `1,866` words pure ASCII/LF).
+
+- **Governance Weight vs. Review Depth Hardening (`SKILL.md`,
+  `docs/mode-selection-and-escalation.md`,
+  `docs/diagnosis-and-verification-methods.md`,
+  `docs/multi-agent-coordination.md`):**
+  - Updates `SKILL.md` §3 (`Lightweight` minimum artifacts) and §5 (`Review`) so
+    agents never treat green automated tests/CI gates alone as sufficient review
+    for high-Product-Risk Lightweight changes (authentication/refresh
+    concurrency, permissions, funds/refund/transaction state machines, or
+    multi-commit feature deliveries), while keeping low-coordination work free
+    of Full Loop Ledger ceremony.
+  - Adds `### High-Risk Lightweight Static Code Review` in
+    `docs/mode-selection-and-escalation.md` and `## 5. Independent Read-Only
+    Static Review for High-Risk Changes` in
+    `docs/diagnosis-and-verification-methods.md`: separates governance weight
+    from review depth, uses risk-sized read-only subagents when host-supported
+    (without mandating four fixed Agents), enforces primary-agent empirical
+    verification of every subagent claim (anti-hallucination gate), defines
+    single-agent host fallback with independence disclosure, and preserves
+    Lightweight proportionality for routine low-risk edits.
+  - Clarifies in `docs/multi-agent-coordination.md` that single-owner high-risk
+    Lightweight changes may use bounded read-only review subagents without
+    requiring Full Loop Ledgers or multiple implementation Workers.
+- **Scenarios, Cross-Host Harness & Regression Coverage (`tests/scenarios.md`,
+  `tests/test_high_risk_lightweight_review.py`, `evaluations/harness/`):**
+  - Adds scenarios `#359`–`#361` (`LW-REV-001`..`LW-REV-003`) covering
+    high-risk Lightweight static review, primary-agent empirical falsification
+    of subagent false positives, and low-risk negative control.
+  - Adds C2-isolated benchmark `pair12` (`pair12-lw-high-risk-static-review`)
+    to `evaluations/harness/` with green baseline unit tests masking two P1
+    defects (cross-tenant refund adjudication bypass and singleflight exception
+    slot leak/deadlock), an unverified false-positive candidate (`C1`), and
+    mutant-verified evaluation.
+  - Verified on final bytes with `scripts/validate.py`, full unit suite,
+    cross-shell `verify_installation.py` (PowerShell 5.1 & Git Bash, 79 managed
+    files `C2_CLEAN`), and descriptive 8/8 matched-pair runs (`pair4` &
+    `pair12`) across Claude Code (`2.1.355`) and Codex CLI (`0.177.4`).
+- **Release Manifests & Bilingual READMEs (`distribution/version.txt`,
+  `.claude-plugin/`, `.codex-plugin/`, `README.md`, `README.zh-CN.md`):**
+  - Synchronizes package/plugin versions to `1.3.3` and updates README runtime
+    word count (`1,866` words) and descriptive `Pair-12` notes.
+
 ## v1.3.2 -- 2026-12-22
 
 Cross-platform one-command Skill & Plugin marketplace packaging (Scheme A,

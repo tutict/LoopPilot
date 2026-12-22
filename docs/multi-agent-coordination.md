@@ -103,7 +103,12 @@ Review, or integration, keep one implementation owner on tightly coupled cores,
 and cite the same governing interfaces and project ADRs across Task Contracts and
 Reviewer scopes (see [Full Loop quickstart](full-loop-quickstart.md)). Recording
 all four Review axes does NOT require spawning four separate Agents. A direct
-single-Agent path is correct when the coordination overhead is greater.
+single-Agent path is correct when the coordination overhead is greater. Conversely,
+a single-owner high-Product-Risk Lightweight change MAY use bounded read-only
+review subagents (with primary-agent empirical verification of every claim) to
+satisfy [high-risk static code review](mode-selection-and-escalation.md#high-risk-lightweight-static-code-review)
+and [independent read-only static review](diagnosis-and-verification-methods.md#5-independent-read-only-static-review-for-high-risk-changes)
+without requiring Full Loop Ledgers or multiple implementation Workers.
 
 ## Research and Skill Routing
 
