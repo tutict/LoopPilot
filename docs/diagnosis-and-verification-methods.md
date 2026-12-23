@@ -127,10 +127,17 @@ single-owner Lightweight mode:
    agent MUST re-read the cited files, lines, callers, and runtime/test behavior to
    confirm or falsify each reported item before fixing or reporting. Drop disproved
    claims transparently instead of repeating unverified summaries.
-4. **Single-agent host fallback:** when the host cannot spawn read-only subagents,
-   perform an explicit post-implementation static audit pass over the full diff and
-   blast radius across the same dimensions, and disclose the single-agent
-   independence limit when independent review was required.
+4. **Single-agent host fallback and `Completed` boundary:** when the host cannot
+   spawn read-only subagents, perform an explicit post-implementation static audit
+   pass over the full diff and blast radius across the same dimensions and never
+   claim independent review occurred. If independent reviewer isolation was
+   **explicitly required** (by user instruction, Task Contract, repository rule,
+   or policy) and no explicit waiver was granted by proper authority, preserve the
+   audit evidence, disclose the missing independent reviewer gap, and stop as
+   `Partially Completed` or `Blocked` (NEVER `Completed`). If static review was
+   triggered solely by default risk depth without an external isolation mandate,
+   the separated static audit plus disclosed single-agent limitation satisfies the
+   floor per [Review Independence vs. `Completed` Status](mode-selection-and-escalation.md#review-independence-vs-completed-status).
 5. **Preserve Lightweight proportionality:** trivial or low-risk single-owner edits
    MUST NOT spawn multi-agent static review ceremony.
 

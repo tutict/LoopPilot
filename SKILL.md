@@ -21,12 +21,12 @@ tasks proportional; never inflate into multi-stage loops.
 
 ## 2. Purpose and Composition
 
-LoopPilot is a runtime-free execution-control protocol driving Goals through plan,
-action, verification, adaptation, and honest stops via host capabilities, not a
+LoopPilot is a runtime-free execution-control protocol driving Goals via host
+capabilities (plan, action, verification, adaptation, honest stops), never a
 replacement runtime. Persistence never expands authority or weakens checks.
 
-When another Skill applies, keep its domain method and required checks inside the
-same Goal and Plan; selection grants no authority. Read
+When combining Skills, keep each domain method and required check in the same Goal
+and Plan; selection grants no authority. Read
 [Skill collaboration](docs/skill-collaboration.md) when combining Skills.
 
 ## 3. Initialize and Mode Selection
@@ -56,10 +56,10 @@ choosing any mode and whenever escalation evidence appears.
 | **Lightweight** | Single owner, bounded low/medium coordination (optional specialist review), no multi-Loop dependency | Host Plan (if needed) + observed checks + high-risk static review + Stop report | Escalate or stop on Major/Blocker, repeated correction, contract drift, or context pressure |
 | **Full Loop** | Multiple Loops, multi-owner coordination, cross-context recovery, or Ledger/Closure barrier required | Authoritative Ledgers, Task Contracts, four-axis Reviews, Checkpoint | Follow [mode and state sources](docs/protocol-modes-and-state-sources.md) |
 
-**Single-File Sandbox Self-Sufficiency:** If a host sandbox blocks reads of sibling
-`docs/` or `.looppilot/` files, this file alone suffices for a complete Lightweight
-loop; disclose unreadable paths instead of fabricating reads or aborting bounded
-work.
+**Single-File Sandbox Self-Sufficiency:** If a host sandbox blocks sibling `docs/`
+or `.looppilot/` files, apply the inline mode table and risk/coordination basis
+directly for a complete Lightweight loop; disclose unreadable paths instead of
+fabricating reads or aborting bounded work.
 
 Identify essentials: objective, deliverables, constraints, criteria, evidence,
 blockers; state reversible assumptions. Ask only for blocking ambiguity or
@@ -127,9 +127,11 @@ checks on unchanged outputs.
   Tests/gates alone do not satisfy high-risk code review: high-risk Lightweight
   changes (auth, permissions, funds/transactions, concurrency, multi-commit
   features) MUST run static code review (read-only subagents when host-supported;
-  primary agent verifies every claim) without requiring Full Loop Ledgers.
-- **Non-coding:** Verify provenance, facts, structure, format, formulas, and actual
-  file contents against the brief.
+  primary agent verifies every claim) without requiring Full Loop Ledgers. If
+  independent reviewer isolation is explicitly required and unavailable without
+  waiver, do not report Completed.
+- **Non-coding:** Verify provenance, facts, structure, format, formulas, and file
+  contents against the brief.
 - **Encoding Guard:** On terminal/tool mojibake, read exact UTF-8 bytes before
   drafting/checking. MUST NOT guess, reconstruct, or paraphrase unreadable numbers,
   terms, or qualifiers; verify all required terms, qualifiers, and numbers in the
@@ -159,7 +161,7 @@ Choose one primary outcome:
 
 - **Completed:** Deliverables exist, required checks passed on final bytes, criteria
   satisfied/waived, no critical omission remains.
-- **Partially Completed:** Useful work exists; enumerate completed and unmet items.
+- **Partially Completed:** Useful work exists; list completed and unmet items.
 - **Blocked:** Missing prerequisite/authority halts safe progress; preserve work and
   name the smallest unblocker.
 - **Budget Stop:** Resource limit or diminishing return hit; never report as
@@ -177,9 +179,9 @@ Read [safety and stopping](docs/safety-and-stopping.md) for edge cases.
 Interpret authorization narrowly (commit != push; prepare != publish/deploy). For
 staged work, deliver and commit only the currently authorized stage, keep later
 deliverables untouched, and disclose pending downstream checks rather than absorbing
-future stages. Without explicit current authorization, MUST NOT commit, push,
-publish, release, deploy, send externally, delete important data, overwrite
-unrelated work, expose secrets, weaken controls/tests, or run irreversible actions.
+future stages. Without explicit authorization, MUST NOT commit, push, publish,
+release, deploy, send externally, delete important data, overwrite unrelated work,
+expose secrets, weaken controls/tests, or run irreversible actions.
 
 New user instructions override the Plan: pause at the next safe boundary, reread
 Goal/constraints/authority, update Plan, drop cancelled steps. On advice-only switch,

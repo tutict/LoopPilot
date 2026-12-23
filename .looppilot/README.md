@@ -90,8 +90,9 @@ waiver. Simple tasks SHOULD NOT create Checklist or research ceremony.
 ## Protocol Modes
 
 The files in this directory are the backward-compatible Lightweight Mode. They are
-appropriate for bounded work that does not justify Loop Maps, Ledgers, specialist
-review, or cross-context Project coordination.
+appropriate for bounded work that does not justify Loop Maps, Ledgers, or
+cross-context Project coordination (Lightweight MAY still load risk-matched
+Specialist Reviewers without escalating to Full Loop).
 
 The Supervisor selects mode before implementation from problem, scope, risk, and
 boundary evidence; the Integrator records it without owning Project or Loop

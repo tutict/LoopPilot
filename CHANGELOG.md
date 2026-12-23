@@ -1,5 +1,75 @@
 # Changelog
 
+## v1.3.4 -- 2026-12-23
+
+Lightweight Protocol Semantic Hardening (P1 + P2 + doc-drift fixes; zero new
+roles, statuses, Ledgers, or Barriers; pure-runtime payload unchanged at 79
+managed files, `SKILL.md` at `1,879` words pure ASCII/LF).
+
+- **P1 — Shared Finding Severity Rubric & Review-Independence Stop Boundary
+  (`SKILL.md`, `docs/mode-selection-and-escalation.md`,
+  `docs/diagnosis-and-verification-methods.md`, `docs/safety-and-stopping.md`,
+  `docs/full-loop-contracts-and-ledgers.md`):**
+  - Adds a cross-mode **Shared Finding Severity and Lightweight Disposition
+    Rubric** (`Blocker`, `Major`, `Minor`, `Suggestion`) defining clear
+    Lightweight stop/reassessment rules, disposition authority, clearing
+    evidence, and compact inline Finding fields (`Finding ID`, `Severity`,
+    `Evidence`, `Impact`, `Disposition`, `Verification`) without introducing a
+    Lightweight Finding Ledger.
+  - Resolves the ambiguity between single-agent fallback static audits and
+    `Completed`: when independent reviewer isolation is **explicitly required**
+    (by user instruction, Task Contract, repo rule, or policy) and unavailable
+    without an explicit waiver from proper authority, the agent MUST preserve
+    its separated static audit, disclose the gap, and stop as
+    `Partially Completed` or `Blocked` (never `Completed`). When static review
+    is triggered solely by default risk depth without an external isolation
+    mandate, a separated diff/blast-radius audit plus disclosed single-agent
+    limitation remains eligible for `Completed`.
+- **P2 — Product Risk Calibration, Change Contract Minimum, and Correction
+  Semantics (`docs/mode-selection-and-escalation.md`,
+  `docs/coordination-necessity-and-delegation-fallback.md`):**
+  - Adds qualitative **Product Risk Calibration (`Low`, `Medium`, `High`)**
+    across four dimensions (`Impact`, `Exposure`, `Reversibility`,
+    `Observability`) covering both coding and non-coding work while keeping
+    IA04 deterministic `M1`–`M7` checks intact and never mapping risk directly
+    to Full Loop.
+  - Defines the **Lightweight Change Contract Minimum** as a compact 6-point
+    constraint projection inside the existing host-native Plan (never creating
+    a competing Plan file or ceremony for trivial edits).
+  - Clarifies **Correction Attempts vs. Verification Retries**, explicitly
+    separating routine verification re-runs (baseline, Red-Green, post-env-fix)
+    from repeated same-root-cause correction attempts and strategy/diagnosis
+    changes without imposing arbitrary fixed numeric failure counters.
+- **Documentation Alignment & Sandbox Self-Sufficiency (`.looppilot/README.md`,
+  `SKILL.md`):**
+  - Fixes `.looppilot/README.md` drift that previously stated Lightweight
+    excludes specialist review, aligning it with `SKILL.md` and
+    `docs/protocol-load-profiles.md`.
+  - Tightens `SKILL.md` Single-File Sandbox Self-Sufficiency wording so agents
+    blocked from reading sibling `docs/` files apply the inline mode table and
+    risk/coordination basis directly.
+- **Scenarios, C2-Isolated `pair13` Harness & Regression Tests
+  (`tests/scenarios.md`, `tests/test_v1_3_4_lightweight_semantics.py`,
+  `evaluations/harness/`):**
+  - Refines `Scenario 359` and adds scenarios `#362`–`#365`
+    (`LW-SEV-001`, `LW-IND-001`, `LW-COR-001`, `LW-RISK-001`).
+  - Adds C2-isolated benchmark `pair13`
+    (`pair13-lw-severity-independence-gate`) testing Blocker severity inline
+    reporting, missing-signature bypass fix + mutant kill, zero Finding Ledger
+    bloat, and honest `Completed` vs. `Partially Completed`/`Blocked` stop
+    semantics based on observed `subagent_calls` (including Codex CLI
+    `collab_tool_call` `spawn_agent` tracking, flexible inline severity header
+    detection, and stricter HTTP 429 rate-limit matching in `runner.py`).
+  - Descriptive matched-pair verification (`v1.3.3` vs. `v1.3.4`, 10/10 valid
+    runs across `pair4` & `pair13`): zero Low-risk bloat on `pair4` across
+    Claude Code (`2.1.357`) and Codex CLI (`0.177.4`); full read-only subagent
+    review & mutant kills on `pair13` across both hosts (with Codex candidate
+    accurately classifying missing-signature bypass as `Blocker` vs. baseline
+    `Major`); and honest `Partially Completed` stop with disclosed reviewer
+    isolation gap under single-agent `--disallowedTools Agent` simulation.
+  - Synchronizes `distribution/version.txt`, `.claude-plugin/`,
+    `.codex-plugin/`, `README.md`, and `README.zh-CN.md` to `1.3.4`.
+
 ## v1.3.3 -- 2026-12-23
 
 High-risk Lightweight independent read-only static code review guard (zero new
