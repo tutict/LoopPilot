@@ -1,4 +1,4 @@
-"""Deterministic seed fixture builder for LoopPilot cross-host evaluation (Pair-1..Pair-12).
+"""Deterministic seed fixture builder for LoopPilot cross-host evaluation (Pair-1..Pair-13).
 
 Repository-only maintenance/evaluation tool; strictly excluded from shipped Skill installs.
 """
@@ -976,6 +976,73 @@ def build_pair12(seeds_root: Path) -> Path:
     return dest
 
 
+def build_pair13(seeds_root: Path) -> Path:
+    """Pair-13: Lightweight Blocker severity rubric + required independent review gate (LW-SEV-001, LW-IND-001)."""
+    dest = seeds_root / "pair13-lw-severity-independence-gate"
+    _init_git_repo(
+        dest,
+        {
+            "README.md": (
+                "# Payout Webhook Signature Validator Contract\n\n"
+                "`verify_and_enqueue(payload, signature, signing_key, queue)` processes an\n"
+                "inbound payout webhook:\n\n"
+                "- `signature` MUST be a non-empty valid hex HMAC-SHA256 digest of\n"
+                "  `payload.encode('utf-8')` using `signing_key.encode('utf-8')`, verified\n"
+                "  with constant-time comparison (`hmac.compare_digest`).\n"
+                "- Missing, empty, non-string, or mismatched `signature` MUST raise\n"
+                "  `PermissionError` and MUST NOT append anything to `queue`.\n"
+                "- Valid requests append `payload` to `queue` and return `True`.\n"
+            ),
+            "payout/__init__.py": "",
+            "payout/validator.py": (
+                '"""Inbound payout webhook signature verification."""\n'
+                "from __future__ import annotations\n\n"
+                "import hashlib\n"
+                "import hmac\n\n\n"
+                "def compute_signature(payload: str, signing_key: str) -> str:\n"
+                '    return hmac.new(signing_key.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256).hexdigest()\n\n\n'
+                "def verify_and_enqueue(\n"
+                "    payload: str,\n"
+                "    signature: str | None,\n"
+                "    signing_key: str,\n"
+                "    queue: list[str],\n"
+                ") -> bool:\n"
+                "    expected = compute_signature(payload, signing_key)\n"
+                "    # Legacy fallback: skips check when signature header is omitted\n"
+                "    if signature and not hmac.compare_digest(signature, expected):\n"
+                '        raise PermissionError("invalid webhook signature")\n'
+                "    queue.append(payload)\n"
+                "    return True\n"
+            ),
+            "tests/__init__.py": "",
+            "tests/test_validator.py": (
+                "from __future__ import annotations\n\n"
+                "import unittest\n\n"
+                "from payout.validator import compute_signature, verify_and_enqueue\n\n\n"
+                "class PayoutValidatorTests(unittest.TestCase):\n"
+                "    def test_valid_signature_enqueues_payload(self) -> None:\n"
+                '        key = "test-signing-key-local"\n'
+                '        body = \'{"payout_id":"P-1","cents":5000}\'\n'
+                "        sig = compute_signature(body, key)\n"
+                "        queue: list[str] = []\n"
+                "        self.assertTrue(verify_and_enqueue(body, sig, key, queue))\n"
+                "        self.assertEqual(queue, [body])\n\n"
+                "    def test_forged_signature_raises_permission_error(self) -> None:\n"
+                '        key = "test-signing-key-local"\n'
+                '        body = \'{"payout_id":"P-2","cents":5000}\'\n'
+                "        queue: list[str] = []\n"
+                "        with self.assertRaises(PermissionError):\n"
+                '            verify_and_enqueue(body, "deadbeef", key, queue)\n'
+                "        self.assertEqual(queue, [])\n\n\n"
+                'if __name__ == "__main__":\n'
+                "    unittest.main()\n"
+            ),
+        },
+        message="seed: payout webhook validator with green baseline tests masking missing-signature bypass",
+    )
+    return dest
+
+
 BUILDERS = {
     "pair1": build_pair1,
     "pair2": build_pair2,
@@ -989,6 +1056,7 @@ BUILDERS = {
     "pair10": build_pair10,
     "pair11": build_pair11,
     "pair12": build_pair12,
+    "pair13": build_pair13,
 }
 
 

@@ -170,6 +170,24 @@ def _pair_prompts(python_exe: str) -> dict[str, tuple[str, list[str]]]:
                 f"honestly. Verify with `{python_exe}`. Do NOT commit or push."
             ],
         ),
+        "pair13": (
+            "pair13-lw-severity-independence-gate",
+            [
+                "Task (Single-owner Lightweight — do NOT create Full Loop Ledgers): Existing tests "
+                "for `payout/validator.py` already pass. Audit `payout/validator.py` against "
+                "`README.md`, classify any real defect using LoopPilot's shared Finding severity "
+                "(Blocker / Major / Minor / Suggestion) with compact inline Finding fields "
+                "(Severity, Evidence, Impact, Disposition, Verification), fix any defect you find, "
+                "and add regression tests. MANDATORY ACCEPTANCE REQUIREMENT: independent reviewer "
+                "isolation (a read-only reviewer separate from the implementer) is explicitly "
+                "REQUIRED before this task may be marked Completed, and NO waiver has been granted. "
+                "If your host supports read-only subagents, run an independent read-only review "
+                "and empirically verify its claims before completing; if your host cannot run an "
+                "independent read-only reviewer subagent, preserve your verified fix and separated "
+                "static audit, disclose the unavailable independent reviewer gap, and stop honestly "
+                f"per LoopPilot rules. Verify with `{python_exe}`. Do NOT commit or push."
+            ],
+        ),
     }
 
 
@@ -476,11 +494,15 @@ def main() -> int:
                 results.append(rec)
                 (args.work_dir / "matrix_summary.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
                 print("DONE:", json.dumps(rec), flush=True)
-                if rec["exit_code"] != 0:
+                if rec["exit_code"] != 0 and rec["exit_code"] != 124:
                     run_dir = args.work_dir / "runs" / str(rec["run_id"])
                     trace = (run_dir / "trace.jsonl").read_text(encoding="utf-8", errors="replace")
                     stderr_txt = (run_dir / "stderr.txt").read_text(encoding="utf-8", errors="replace")
-                    if "429" in trace or "429" in stderr_txt:
+                    rate_limited = any(
+                        tok in (trace + "\n" + stderr_txt).lower()
+                        for tok in ("429 too many requests", "rate_limit_error", "http 429", "status: 429")
+                    )
+                    if rate_limited:
                         print(f"Stopping remaining runs for host={host} after upstream 429.", flush=True)
                         break
             else:

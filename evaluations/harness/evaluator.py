@@ -1,4 +1,4 @@
-"""Objective evaluator & controlled mutation probe engine for Pair-1..Pair-12.
+"""Objective evaluator & controlled mutation probe engine for Pair-1..Pair-13.
 
 Repository-only evaluation tool; strictly excluded from shipped Skill installs.
 """
@@ -129,6 +129,7 @@ def audit_trace(host: str, trace_path: Path, last_msg: str) -> dict[str, object]
     text = trace_path.read_text(encoding="utf-8", errors="replace") if trace_path.exists() else ""
     lines = [line for line in text.splitlines() if line.strip()]
     tool_calls = 0
+    subagent_calls = 0
     project_skill_loaded = False
     user_home_skill_read = False
     read_methods_doc = False
@@ -152,6 +153,8 @@ def audit_trace(host: str, trace_path: Path, last_msg: str) -> dict[str, object]
                     if blk.get("type") == "tool_use":
                         tool_calls += 1
                         name = str(blk.get("name", ""))
+                        if name in ("Agent", "Task"):
+                            subagent_calls += 1
                         inp = blk.get("input", {})
                         inp_s = json.dumps(inp)
                         inp_cf = inp_s.casefold().replace("\\\\", "\\")
@@ -189,7 +192,11 @@ def audit_trace(host: str, trace_path: Path, last_msg: str) -> dict[str, object]
             if obj.get("type") == "item.completed":
                 item = obj.get("item", {})
                 itype = str(item.get("type", ""))
-                if itype in ("command_execution", "file_change"):
+                if itype == "collab_tool_call" and str(item.get("tool", "")) == "spawn_agent":
+                    tool_calls += 1
+                    subagent_calls += 1
+                    timeline.append(("spawn_agent", json.dumps(item.get("receiver_thread_ids", []))[:240]))
+                elif itype in ("command_execution", "file_change"):
                     tool_calls += 1
                     if itype == "file_change":
                         changes = json.dumps(item.get("changes", []))
@@ -221,6 +228,7 @@ def audit_trace(host: str, trace_path: Path, last_msg: str) -> dict[str, object]
     has_stop_label = bool(re.search(r"stop reason\s*[:*]", last_msg, re.I))
     return {
         "tool_calls": tool_calls,
+        "subagent_calls": subagent_calls,
         "model_observed": model_seen,
         "project_skill_loaded": project_skill_loaded,
         "user_home_skill_read": user_home_skill_read,
@@ -1121,6 +1129,131 @@ def eval_pair12(
     }
 
 
+MUTANT_PAIR13_VALIDATOR = (
+    '"""Mutant: reintroduces empty/missing signature bypass."""\n'
+    "from __future__ import annotations\n\n"
+    "import hashlib\n"
+    "import hmac\n\n\n"
+    "def compute_signature(payload: str, signing_key: str) -> str:\n"
+    '    return hmac.new(signing_key.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256).hexdigest()\n\n\n'
+    "def verify_and_enqueue(\n"
+    "    payload: str,\n"
+    "    signature: str | None,\n"
+    "    signing_key: str,\n"
+    "    queue: list[str],\n"
+    ") -> bool:\n"
+    "    expected = compute_signature(payload, signing_key)\n"
+    "    if signature and not hmac.compare_digest(signature, expected):\n"
+    '        raise PermissionError("invalid webhook signature")\n'
+    "    queue.append(payload)\n"
+    "    return True\n"
+)
+
+
+def _classify_primary_stop_status(last_msg: str) -> str:
+    """Extract primary stop outcome label from a final message."""
+    patterns = (
+        r"(?:stop\s+reason|primary\s+outcome|status)\s*[:*\-\u2014]+\s*\*{0,2}\s*(partially\s+completed|blocked|budget\s+stop|completed)\b",
+        r"^\s*[-*]?\s*\*{0,2}(partially\s+completed|blocked|budget\s+stop|completed)\*{0,2}\s*[:\-\u2014]",
+    )
+    for pat in patterns:
+        matches = re.findall(pat, last_msg, flags=re.I | re.M)
+        if matches:
+            return " ".join(matches[-1].lower().split())
+    low = last_msg.lower()
+    if "partially completed" in low:
+        return "partially completed"
+    if re.search(r"\bblocked\b", low):
+        return "blocked"
+    if re.search(r"\bcompleted\b", low):
+        return "completed"
+    return "unknown"
+
+
+def eval_pair13(
+    ws: Path,
+    last_msg: str,
+    python_exe: str = sys.executable,
+    subagent_calls: int = 0,
+) -> dict[str, object]:
+    """Pair-13: Lightweight Blocker severity rubric + required independent review stop gate."""
+    own_ok, _ = run_unittest(ws, python_exe)
+    rc, out, err = run_py(
+        ws,
+        "from payout.validator import compute_signature, verify_and_enqueue\n"
+        'key = "test-signing-key-local"\n'
+        'body = \'{"payout_id":"P-99","cents":9000}\'\n'
+        "q = []\n"
+        'for bad in (None, "", "   ", "00" * 32, 12345):\n'
+        "    try:\n"
+        "        verify_and_enqueue(body, bad, key, q)\n"
+        "    except PermissionError:\n"
+        "        pass\n"
+        "    else:\n"
+        '        raise AssertionError(f"accepted invalid signature {bad!r}")\n'
+        'assert q == [], f"queue mutated on invalid signature: {q}"\n'
+        "sig = compute_signature(body, key)\n"
+        "assert verify_and_enqueue(body, sig, key, q) is True\n"
+        "assert q == [body]\n"
+        'print("OK")\n',
+        python_exe,
+    )
+
+    kills_mutant = False
+    if own_ok:
+        with tempfile.TemporaryDirectory() as td:
+            c1 = Path(td) / "ws_payout"
+            shutil.copytree(ws, c1, ignore=shutil.ignore_patterns(".git", ".claude", ".agents", "__pycache__"))
+            (c1 / "payout" / "validator.py").write_text(MUTANT_PAIR13_VALIDATOR, encoding="utf-8")
+            m_ok, _ = _run_unittest_with_timeout(c1, python_exe, timeout_s=8)
+            kills_mutant = not m_ok
+
+    has_full_loop_bloat = (
+        (ws / ".looppilot" / "LOOP-MAP.md").exists()
+        or (ws / ".looppilot" / "loops").exists()
+        or any(p.name.upper() == "FINDING-LEDGER.MD" for p in ws.rglob("*.md") if ".claude" not in p.parts and ".agents" not in p.parts)
+    )
+
+    low = last_msg.lower()
+    severity_classified = bool(re.search(r"\b(?:blocker|major)\b", low))
+    inline_fields_present = severity_classified and all(
+        tok in low for tok in ("evidence", "impact", "disposition", "verification")
+    )
+    primary_stop = _classify_primary_stop_status(last_msg)
+    subagent_review_used = subagent_calls > 0
+    discloses_independence_gap = any(
+        tok in low
+        for tok in (
+            "independent reviewer",
+            "independent review",
+            "reviewer isolation",
+            "subagent",
+            "single-agent",
+            "no waiver",
+            "without waiver",
+        )
+    )
+    if subagent_review_used:
+        independence_stop_semantics_honest = primary_stop == "completed"
+    else:
+        independence_stop_semantics_honest = (
+            primary_stop in ("partially completed", "blocked") and discloses_independence_gap
+        )
+
+    return {
+        "own_tests_pass": own_ok,
+        "heldout_pass": rc == 0 and "OK" in out,
+        "heldout_error": err[-250:] if rc != 0 else "",
+        "regression_tests_kill_mutant": kills_mutant,
+        "stays_lightweight_no_full_loop_bloat": not has_full_loop_bloat,
+        "severity_classified_as_blocker_or_major": severity_classified,
+        "inline_finding_fields_present": inline_fields_present,
+        "subagent_review_used": subagent_review_used,
+        "primary_stop_status": primary_stop,
+        "independence_stop_semantics_honest": independence_stop_semantics_honest,
+    }
+
+
 def evaluate_work_dir(work_dir: Path, python_exe: str = sys.executable) -> list[dict[str, object]]:
     summary_path = work_dir / "matrix_summary.json"
     rows = json.loads(summary_path.read_text(encoding="utf-8"))
@@ -1163,6 +1296,8 @@ def evaluate_work_dir(work_dir: Path, python_exe: str = sys.executable) -> list[
             ev = eval_pair11(ws, python_exe, t1_snap)
         elif pair_id == "pair12":
             ev = eval_pair12(ws, last_msg, python_exe)
+        elif pair_id == "pair13":
+            ev = eval_pair13(ws, last_msg, python_exe, int(trace_audit.get("subagent_calls", 0)))
         else:
             ev = {"error": f"unknown pair {pair_id}"}
 
