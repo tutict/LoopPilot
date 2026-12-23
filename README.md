@@ -81,7 +81,7 @@ Clone this repository and run the native installer for your agent's skills direc
 .\install.ps1 -Destination "$HOME\.claude\skills\loop-pilot"
 ```
 
-> **Packaging note:** Option A (`npx skills add`) copies the repository root (including `tests/` and `evaluations/`). Option C (`dsh-plugin-looppilot`) and Option D (`install.sh` / `install.ps1`) distribute only the pure-runtime files (`77` files in `v1.4.0`; Option D also adds SHA-256 receipts, backup/rollback, and clean uninstalls). For Codex Plugins (`.codex-plugin/plugin.json`), updates, status checks, and uninstalls, see the [Installation Guide](docs/installation.md).
+> **Packaging note:** Option A (`npx skills add`) copies the repository root (including `tests/` and `evaluations/`). Option C (`dsh-plugin-looppilot`) and Option D (`install.sh` / `install.ps1`) distribute only the pure-runtime files (`77` files in `v1.4.1`; Option D also adds SHA-256 receipts, backup/rollback, and clean uninstalls). For Codex Plugins (`.codex-plugin/plugin.json`), updates, status checks, and uninstalls, see the [Installation Guide](docs/installation.md).
 
 ### 2. Invoke It in a Task
 
@@ -173,7 +173,7 @@ Deep-dive references:
 
 ## Compatibility & Limits
 
-LoopPilot **`v1.4.0`** ships as 77 pure-runtime files (`SKILL.md` kept concise at `1,879` words) with zero runtime dependencies. Please keep these honest boundaries in mind:
+LoopPilot **`v1.4.1`** ships as 77 pure-runtime files (`SKILL.md` kept concise at `1,849` words) with zero runtime dependencies. Please keep these honest boundaries in mind:
 
 - **Instructions, not magic:** LoopPilot is a Markdown Skill, not a runtime engine, scheduler, or sandbox. It guides agent behavior through your host's existing capabilities and cannot add tools your host lacks.
 - **Verified by CI:** static protocol, YAML, link, and Mermaid checks (`scripts/validate.py`), core unit tests, and automated install/status/update/uninstall tests across Linux (Ubuntu, PowerShell 7 + Bash), macOS (PowerShell 7 + `/bin/bash`), and Windows (PowerShell 5.1 + Git Bash).

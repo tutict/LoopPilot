@@ -81,7 +81,7 @@ dsh plugin --profile default add github:tutict/dsh-plugin-looppilot
 .\install.ps1 -Destination "$HOME\.claude\skills\loop-pilot"
 ```
 
-> **分发差异提示：** 方式 A（`npx skills add`）会直接拷贝仓库根目录（含 `tests/`、`evaluations/` 等开发文件）；方式 C（`dsh-plugin-looppilot`）与方式 D（`install.sh` / `install.ps1`）仅分发纯运行时文件（`v1.4.0` 为 `77` 文件；方式 D 还自带 SHA-256 回执、升级备份与无损卸载）。关于 Codex Plugins 清单（`.codex-plugin/plugin.json`）、更新、状态检查与卸载，请参阅[安装指南](docs/installation.md)。
+> **分发差异提示：** 方式 A（`npx skills add`）会直接拷贝仓库根目录（含 `tests/`、`evaluations/` 等开发文件）；方式 C（`dsh-plugin-looppilot`）与方式 D（`install.sh` / `install.ps1`）仅分发纯运行时文件（`v1.4.1` 为 `77` 文件；方式 D 还自带 SHA-256 回执、升级备份与无损卸载）。关于 Codex Plugins 清单（`.codex-plugin/plugin.json`）、更新、状态检查与卸载，请参阅[安装指南](docs/installation.md)。
 
 ### 2. 在任务中调用
 
@@ -173,7 +173,7 @@ LoopPilot 会按任务复杂度自动匹配投入深度，覆盖编程与**多�
 
 ## 边界与兼容性
 
-LoopPilot **`v1.4.0`** 的运行时分发包仅包含 77 个纯文本/脚本文件（`SKILL.md` 保持精简 `1,879` 词），无任何运行时依赖。使用前请了解以下真实边界：
+LoopPilot **`v1.4.1`** 的运行时分发包仅包含 77 个纯文本/脚本文件（`SKILL.md` 保持精简 `1,849` 词），无任何运行时依赖。使用前请了解以下真实边界：
 
 - **是指令纪律，不是魔法引擎：** LoopPilot 不自带独立运行时、调度器或沙箱，它完全依托宿主已有能力发挥作用，无法凭空补齐宿主缺失的工具。
 - **CI 自动化验证：** 每次提交都会运行静态协议/YAML/链接/Mermaid 校验（`scripts/validate.py`）、核心单元测试，以及 Linux（Ubuntu，PowerShell 7 + Bash）、macOS（PowerShell 7 + `/bin/bash`）与 Windows（PowerShell 5.1 + Git Bash）三平台原生安装/状态/更新/卸载生命周期测试。

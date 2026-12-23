@@ -36,6 +36,10 @@ python scripts/validate.py --extract-mermaid .tmp/mermaid
   Consistency static invariants (keeping templates inactive, preserving role
   boundaries, rejecting competing lifecycle authorities, and checking declared
   `## Lifecycle Projections` / `## Lifecycle Consistency` snapshots).
+- Protocol Constitution (`docs/protocol-constitution.md`) `Canonical Ownership Map`
+  integrity: unique concept rows, single Canonical Definition link per concept,
+  valid target heading anchors, required canonical owner coverage, and existing
+  `Maintenance Validation` script/test paths.
 - Installation documentation and managed-manifest consistency.
 
 Markdown and YAML discovery excludes `.git`, `.tmp`, `.venv`, `node_modules`,

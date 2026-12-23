@@ -1187,6 +1187,210 @@ def validate_markdown_file(root: Path, path: Path, errors: list[str], validated_
             errors.append(f"{relative}: broken relative link: {target}")
 
 
+def _markdown_heading_anchors(path: Path, cache: dict[Path, set[str]]) -> set[str]:
+    """Compute GitHub-style heading anchor slugs for a Markdown file (outside code fences)."""
+    resolved = path.resolve()
+    if resolved in cache:
+        return cache[resolved]
+    text = resolved.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    blocks = scan_code_blocks(lines)
+    anchors: set[str] = set()
+    counts: dict[str, int] = {}
+    for idx, line in enumerate(lines):
+        if idx in blocks.code_lines:
+            continue
+        match = re.match(r"^#{1,6}[ \t]+(.+?)[ \t]*#*[ \t]*$", line)
+        if not match:
+            continue
+        heading = match.group(1)
+        heading = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", heading)
+        heading = heading.replace("`", "").replace("**", "").replace("__", "")
+        heading = re.sub(r"(?<!\w)_([^_]+)_(?!\w)", r"\1", heading)
+        slug = re.sub(r"[^a-z0-9 _-]", "", heading.lower()).replace(" ", "-")
+        seen = counts.get(slug, 0)
+        counts[slug] = seen + 1
+        anchors.add(slug if seen == 0 else f"{slug}-{seen}")
+    cache[resolved] = anchors
+    return anchors
+
+
+REQUIRED_CANONICAL_OWNERS = (
+    "SKILL.md",
+    "docs/mode-selection-and-escalation.md",
+    "docs/coordination-necessity-and-delegation-fallback.md",
+    "docs/multi-agent-coordination.md",
+    "docs/safety-and-stopping.md",
+    "docs/host-capabilities.md",
+    "docs/diagnosis-and-verification-methods.md",
+    "docs/architecture-evolution-and-anti-decay.md",
+    "docs/lifecycle-authority-and-derived-projections.md",
+    "docs/full-loop-delivery-review-and-closure.md",
+    "docs/full-loop-checkpoint-and-context-recovery.md",
+    "docs/project-closure-and-final-delivery.md",
+    "docs/skill-evolution.md",
+    "docs/installation.md",
+)
+
+
+def validate_protocol_constitution(root: Path, errors: list[str]) -> None:
+    """Validate Canonical Ownership Map structure, single-owner links, anchors, and validator paths."""
+    doc_path = root / "docs" / "protocol-constitution.md"
+    if not doc_path.is_file():
+        return
+    text = doc_path.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    blocks = scan_code_blocks(lines)
+
+    in_map = False
+    table_rows: list[tuple[int, list[str]]] = []
+    for idx, line in enumerate(lines):
+        if idx in blocks.code_lines:
+            continue
+        stripped = line.strip()
+        if re.match(r"^##[ \t]+Canonical Ownership Map[ \t]*$", stripped):
+            in_map = True
+            continue
+        if in_map and re.match(r"^##[ \t]+", stripped):
+            break
+        if in_map and stripped.startswith("|") and stripped.endswith("|"):
+            cells = [cell.strip() for cell in re.split(r"(?<!\\)\|", stripped[1:-1])]
+            table_rows.append((idx + 1, cells))
+
+    if len(table_rows) < 3:
+        errors.append("docs/protocol-constitution.md: missing Canonical Ownership Map table")
+        return
+
+    header_line, header = table_rows[0]
+    expected_headers = [
+        "Concept",
+        "Canonical Definition",
+        "Supporting Guidance & Examples",
+        "Maintenance Validation",
+    ]
+    if header != expected_headers:
+        errors.append(
+            f"docs/protocol-constitution.md:{header_line}: Canonical Ownership Map header mismatch: {header!r}"
+        )
+        return
+
+    sep_line, sep_cells = table_rows[1]
+    if len(sep_cells) != 4 or not all(re.fullmatch(r":?-{3,}:?", cell) for cell in sep_cells):
+        errors.append(
+            f"docs/protocol-constitution.md:{sep_line}: Canonical Ownership Map missing valid Markdown separator row"
+        )
+        return
+
+    anchor_cache: dict[Path, set[str]] = {}
+    seen_concepts: set[str] = set()
+    canonical_targets: set[str] = set()
+
+    def _check_markdown_link(line_no: int, raw_target: str, label: str) -> str | None:
+        cleaned = raw_target.strip()
+        if not cleaned:
+            errors.append(
+                f"docs/protocol-constitution.md:{line_no}: {label} has empty link target"
+            )
+            return None
+        angle_match = re.match(r"^<([^>]+)>", cleaned)
+        target = angle_match.group(1).strip() if angle_match else cleaned.split(maxsplit=1)[0]
+        if not target:
+            errors.append(
+                f"docs/protocol-constitution.md:{line_no}: {label} has empty link target"
+            )
+            return None
+        parsed = urlsplit(target)
+        if parsed.scheme or target.startswith("//"):
+            errors.append(
+                f"docs/protocol-constitution.md:{line_no}: {label} must use a repository-relative link: {target}"
+            )
+            return None
+        link_path = unquote(parsed.path)
+        resolved = (doc_path.parent / link_path).resolve() if link_path else doc_path.resolve()
+        try:
+            rel = resolved.relative_to(root.resolve()).as_posix()
+        except ValueError:
+            errors.append(
+                f"docs/protocol-constitution.md:{line_no}: {label} escapes repository: {target}"
+            )
+            return None
+        if not resolved.is_file():
+            errors.append(
+                f"docs/protocol-constitution.md:{line_no}: {label} target file does not exist: {target}"
+            )
+            return None
+        if parsed.fragment and resolved.suffix.lower() == ".md":
+            anchors = _markdown_heading_anchors(resolved, anchor_cache)
+            if parsed.fragment not in anchors:
+                errors.append(
+                    f"docs/protocol-constitution.md:{line_no}: {label} broken heading anchor: {target}"
+                )
+        return rel
+
+    for line_no, cells in table_rows[2:]:
+        if len(cells) != 4:
+            errors.append(
+                f"docs/protocol-constitution.md:{line_no}: Canonical Ownership Map row must have 4 columns"
+            )
+            continue
+        concept_raw, canonical_cell, supporting_cell, validation_cell = cells
+        concept = re.sub(r"[*`]", "", concept_raw).strip()
+        if not concept:
+            errors.append(
+                f"docs/protocol-constitution.md:{line_no}: empty Concept in Canonical Ownership Map"
+            )
+        else:
+            key = concept.casefold()
+            if key in seen_concepts:
+                errors.append(
+                    f"docs/protocol-constitution.md:{line_no}: duplicate Concept in Canonical Ownership Map: {concept!r}"
+                )
+            seen_concepts.add(key)
+
+        canonical_links = LINK_PATTERN.findall(canonical_cell)
+        if len(canonical_links) != 1:
+            errors.append(
+                f"docs/protocol-constitution.md:{line_no}: Concept {concept!r} must have exactly 1 Canonical Definition link (found {len(canonical_links)})"
+            )
+        else:
+            rel = _check_markdown_link(line_no, canonical_links[0], f"Canonical Definition for {concept!r}")
+            if rel is not None:
+                canonical_targets.add(rel)
+
+        for sup_link in LINK_PATTERN.findall(supporting_cell):
+            _check_markdown_link(line_no, sup_link, f"Supporting Guidance for {concept!r}")
+
+        val_paths = re.findall(r"`([^`]+)`", validation_cell)
+        if not val_paths:
+            errors.append(
+                f"docs/protocol-constitution.md:{line_no}: Concept {concept!r} missing Maintenance Validation path"
+            )
+        for rel_path in val_paths:
+            if "\\" in rel_path:
+                errors.append(
+                    f"docs/protocol-constitution.md:{line_no}: Maintenance Validation path must use forward slashes: {rel_path}"
+                )
+                continue
+            candidate = (root / rel_path).resolve()
+            try:
+                candidate.relative_to(root.resolve())
+            except ValueError:
+                errors.append(
+                    f"docs/protocol-constitution.md:{line_no}: Maintenance Validation path escapes repository: {rel_path}"
+                )
+                continue
+            if not candidate.is_file():
+                errors.append(
+                    f"docs/protocol-constitution.md:{line_no}: Maintenance Validation path does not exist: {rel_path}"
+                )
+
+    for required_owner in REQUIRED_CANONICAL_OWNERS:
+        if required_owner not in canonical_targets:
+            errors.append(
+                f"docs/protocol-constitution.md: Canonical Ownership Map missing required canonical owner {required_owner!r}"
+            )
+
+
 def collect_mermaid_blocks(root: Path, files: list[Path], markdown_views=None) -> list[MermaidBlock]:
     blocks: list[MermaidBlock] = []
     for path in files:
@@ -1229,6 +1433,7 @@ def validate_repository(
     validate_project_closure(root, errors)
     validate_lifecycle_consistency(root, errors, warnings)
     errors.extend(validate_installation_documentation(root))
+    validate_protocol_constitution(root, errors)
     validate_yaml_files(root, errors)
     validate_skill_frontmatter(root, errors)
     validate_openai_yaml(root, errors)

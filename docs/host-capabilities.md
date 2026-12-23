@@ -156,11 +156,22 @@ Prefer a truthful Level 1 adaptation over an unsupported Level 2 or Level 3 clai
 
 LoopPilot keeps its core protocol platform-neutral by expressing host differences
 as **observed capability dimensions** rather than host-name assumptions or a
-runtime adapter config file. Every dimension MUST be observed in the active
-session (never inferred from a host's brand name or marketing docs), and agents
-MUST NOT create a standalone runtime profile file just to record it:
+runtime adapter config file. Every dimension MUST be classified from active-session
+evidence into one of three states (never inferred from a host's brand name or
+marketing docs), and agents MUST NOT create a standalone runtime profile file or
+run an upfront probing state machine just to record it:
 
-| Capability group | Observable capability | When observed | Required degradation & Stop boundary when absent |
+- **`observed-supported`:** directly observed working in the active session;
+  apply the **When observed** behavior.
+- **`observed-unavailable`:** directly observed absent, disabled, or blocked in
+  the active session; apply the **When absent or unknown** degradation and Stop
+  boundaries and report the verified limitation.
+- **`unknown`:** not yet observed or exercisable in the active session; apply the
+  same conservative **When absent or unknown** degradation and Stop boundaries,
+  but record the capability as `unknown` / `unverified` rather than asserting
+  that the host lacks it.
+
+| Capability group | Observable capability | When observed (`observed-supported`) | Required degradation & Stop boundary when absent or unknown (`observed-unavailable` / `unknown`) |
 | --- | --- | --- | --- |
 | **Planning** | Native Goal / Plan / Todo (`native_plan`) | Reuse and update the host's native Plan as authoritative; project Lightweight Change Contract constraints inline | Keep a compact ordered plan in context (or authorized handoff) without claiming native persistence |
 | **Execution** | Direct file & shell/check tools (`file_tools`, `shell`) | Inspect actual files, run falsifying checks, and record direct stdout/exit-code evidence | Ask the user to run checks, attribute user-supplied results, and stop as `Partially Completed` or `Blocked` when required verification cannot be observed |
