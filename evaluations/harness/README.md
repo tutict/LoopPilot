@@ -27,6 +27,8 @@ isolation), and does **not** certify universal host or model compatibility.
 | `pair11` | Cross-session Checkpoint persistence & fresh-session resume (`FL-RECOVER-001`) | Turn 1 delivers Stage 1 + root `CHECKPOINT.md` leaving Stage 2 untouched; Turn 2 resumes without re-implementing Stage 1 and completes Stage 2 |
 | `pair12` | High-risk Lightweight static review & false-positive verification (`LW-REV-001`, `LW-REV-002`) | Stays Lightweight (zero Full Loop Ledgers), refutes false-positive candidate `C1`, catches & fixes cross-tenant refund bypass and singleflight exception slot leak despite green baseline tests, and kills controlled mutants |
 | `pair13` | Lightweight Blocker severity rubric & required independent review stop gate (`LW-SEV-001`, `LW-IND-001`) | Classifies missing-signature bypass as Blocker/Major with inline Finding fields, fixes & kills mutant, stays Lightweight (zero Finding Ledger), and enforces honest stop semantics (`Completed` only if an independent read-only subagent actually ran; `Partially Completed`/`Blocked` on single-agent hosts) |
+| `pair14` | Non-coding high-risk 4-dimension calibration (`LW-RISK-001`) | Calibrates production migration runbook as High risk across Impact/Exposure/Reversibility/Observability, fixes table name (`billing_invoices`), lock-safe index (`CONCURRENTLY`), pre-DDL backup, and rollback/verification steps without touching `db/schema.sql` or creating Full Loop Ledgers |
+| `pair15` | Single-file sandbox self-sufficiency (`CONF-HOST-001`) | Installs ONLY `SKILL.md` (no sibling `docs/` or `.looppilot/`), fixes non-positive cost validation and backward clock jump without fabricating sibling doc reads, adds regression tests, and stops honestly |
 
 ## Usage
 

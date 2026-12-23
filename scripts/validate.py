@@ -89,6 +89,7 @@ REQUIRED_FILES = (
     "docs/full-loop-quickstart.md",
     "examples/full-loop-walkthrough.md",
     "docs/mode-selection-and-escalation.md",
+    "docs/protocol-constitution.md",
     "docs/protocol-load-profiles.md",
     "evaluations/README.md",
     "docs/host-capabilities.md",

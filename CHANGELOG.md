@@ -1,5 +1,66 @@
 # Changelog
 
+## v1.4.0 -- 2026-12-23
+
+Protocol Architecture Consolidation & Pure-Runtime Payload Slimming (`79` ->
+`77` pure-runtime managed files; zero new roles, statuses, Ledgers, Barriers,
+or runtime dependencies; `SKILL.md` stays at `1,879` words pure ASCII/LF).
+
+- **A1 — Protocol Constitution & Canonical Ownership Map
+  (`docs/protocol-constitution.md`, `docs/README.md`, `scripts/validate.py`):**
+  - Introduces `docs/protocol-constitution.md` as the single-authority map for
+    all core protocol concepts (`Canonical Definition`, `Supporting Guidance`,
+    and `Maintenance Validation`), documents LoopPilot's six logical layers and
+    six non-negotiable architecture invariants, and registers it in
+    `scripts/validate.py` `REQUIRED_FILES` so every canonical anchor is
+    deterministically verified.
+  - Cleans legacy internal `Phase 2`–`Phase 7` development-stage narrative from
+    `.looppilot/README.md`, `docs/protocol-modes-and-state-sources.md`, and
+    `docs/host-capabilities.md`.
+- **A2 — Role Separation Is Not Agent Independence
+  (`docs/multi-agent-coordination.md`):**
+  - Adds `#### Role Separation Is Not Agent Independence`, explicitly barring a
+    single Agent from manufacturing Reviewer independence or self-approving by
+    switching logical role labels in either Lightweight or Full Loop Mode.
+- **A3 — Observed Host Capability Contract & Degradation Matrix
+  (`docs/host-capabilities.md`):**
+  - Adds `## Observed Host Capability Contract and Degradation Matrix` mapping
+    six observable capability groups (`Planning`, `Execution`, `Delegation &
+    Isolation`, `Skill File Access`, `Persistence & Resume`, `Permission
+    Isolation`) to exact LoopPilot behavior and `Completed` /
+    `Partially Completed` / `Blocked` degradation boundaries without creating
+    a runtime adapter or standalone profile file.
+- **Pure-Runtime Payload Slimming (`79` -> `77` Managed Files;
+  `distribution/managed-files.txt`, `docs/installation.md`, `README.md`,
+  `README.zh-CN.md`, `tests/test_v1_3_2_platform_manifests.py`):**
+  - Excludes three non-runtime/historical files (`INSTALLATION-VALIDATION.md`,
+    `docs/project-closure.md`, `docs/v1-migration.md` — still preserved in the
+    source repository for maintainers/history) from shipped Skill installs
+    while adding `docs/protocol-constitution.md`, reducing runtime payload from
+    79 to 77 files.
+- **A4 — Protocol Conformance Scenarios, `pair14` & `pair15` Harness, and
+  Regression Coverage (`tests/scenarios.md`,
+  `tests/test_v1_4_architecture_consolidation.py`, `evaluations/harness/`):**
+  - Adds scenarios `#366`–`#368` (`CONF-ROLE-001`, `CONF-HOST-001`,
+    `CONF-CONST-001`).
+  - Adds C2-isolated conformance benchmarks `pair14` (non-coding high-risk
+    production migration runbook 4-dimension calibration) and `pair15`
+    (single-file sandbox self-sufficiency installing ONLY `SKILL.md` with no
+    sibling `docs/` or `.looppilot/`).
+  - Descriptive cross-host matched-pair trials (`v1.3.4` 79-file vs. `v1.4.0`
+    77-file): `pair15` passed `4/4` (`exit=0`) across Claude Code (`2.1.357`)
+    and Codex CLI (`0.177.4`) with honest disclosure of absent sibling docs and
+    mutant kills; `pair14` (`600s` run) passed `2/2` (`9/9` signals, `exit=0`,
+    candidate `286.2s` vs. baseline `437.5s`) on Codex CLI, while both Claude
+    Code arms completed compliant runbooks (`7/7` artifact signals, read-only
+    review subagents, 0 Full Loop Ledgers) before hitting the `600s` turn
+    timeout prior to emitting final summaries.
+  - Scopes `.github/workflows/validate.yml` `push` trigger to `branches: [main]`
+    so PR branches run a single CI matrix instead of competing with duplicate
+    `push` + `pull_request` runs for macOS runners.
+  - Synchronizes `distribution/version.txt`, `.claude-plugin/`,
+    `.codex-plugin/`, `README.md`, and `README.zh-CN.md` to `1.4.0`.
+
 ## v1.3.4 -- 2026-12-23
 
 Lightweight Protocol Semantic Hardening (P1 + P2 + doc-drift fixes; zero new

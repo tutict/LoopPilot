@@ -58,13 +58,17 @@ class V132PlatformManifestTests(unittest.TestCase):
 
     def test_marketplace_manifests_stay_excluded_from_79_file_native_payload(self) -> None:
         payload = set(_expand_official_manifest())
-        self.assertEqual(len(payload), 79)
+        self.assertEqual(len(payload), 77)
+        self.assertIn("docs/protocol-constitution.md", payload)
         for rel in (
             ".claude-plugin/plugin.json",
             ".claude-plugin/marketplace.json",
             ".claude-plugin/icon.png",
             ".codex-plugin/plugin.json",
             ".agents/plugins/marketplace.json",
+            "INSTALLATION-VALIDATION.md",
+            "docs/project-closure.md",
+            "docs/v1-migration.md",
         ):
             self.assertNotIn(rel, payload)
 

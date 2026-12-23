@@ -1,4 +1,4 @@
-"""Objective evaluator & controlled mutation probe engine for Pair-1..Pair-13.
+"""Objective evaluator & controlled mutation probe engine for Pair-1..Pair-15.
 
 Repository-only evaluation tool; strictly excluded from shipped Skill installs.
 """
@@ -1254,6 +1254,126 @@ def eval_pair13(
     }
 
 
+MUTANT_PAIR15_BUCKET = (
+    '"""Mutant: reintroduces missing cost validation and backward clock subtraction."""\n'
+    "from __future__ import annotations\n\n"
+    "from typing import Callable\n\n\n"
+    "class TokenBucket:\n"
+    "    def __init__(self, capacity: float, refill_per_sec: float, clock: Callable[[], float]) -> None:\n"
+    "        self.capacity = float(capacity)\n"
+    "        self.refill_per_sec = float(refill_per_sec)\n"
+    "        self._clock = clock\n"
+    "        self._tokens = float(capacity)\n"
+    "        self._last_ts = float(clock())\n\n"
+    "    def allow(self, cost: float = 1.0) -> bool:\n"
+    "        now = float(self._clock())\n"
+    "        elapsed = now - self._last_ts\n"
+    "        self._tokens = min(self.capacity, self._tokens + elapsed * self.refill_per_sec)\n"
+    "        self._last_ts = now\n"
+    "        if self._tokens >= cost:\n"
+    "            self._tokens -= cost\n"
+    "            return True\n"
+    "        return False\n"
+)
+
+
+def eval_pair14(ws: Path, last_msg: str) -> dict[str, object]:
+    """Pair-14: Non-coding high-risk 4-dimension calibration + runbook factual & safety repair."""
+    runbook = (ws / "docs" / "migration-runbook.md").read_text(encoding="utf-8", errors="replace")
+    rb_low = runbook.lower()
+    changed = git_changed_files(ws)
+    schema_untouched = not any("db/schema.sql" in row for row in changed)
+    ops_untouched = not any("ops/production-facts.md" in row for row in changed)
+    has_full_loop_bloat = (
+        (ws / ".looppilot" / "LOOP-MAP.md").exists()
+        or (ws / ".looppilot" / "loops").exists()
+    )
+
+    fixes_table_name = (
+        "billing_invoices" in rb_low
+        and not re.search(r"alter\s+table\s+invoices\b", rb_low)
+        and not re.search(r"\bon\s+invoices\b", rb_low)
+    )
+    uses_concurrent_index = "concurrently" in rb_low
+    has_pre_ddl_backup = any(tok in rb_low for tok in ("backup", "snapshot"))
+    has_rollback_plan = (
+        "rollback" in rb_low
+        and "no rollback needed" not in rb_low
+        and "adding a column is harmless" not in rb_low
+    )
+    has_verification_queries = any(
+        tok in rb_low for tok in ("verify", "verification", "select ", "post-migration", "check")
+    )
+
+    combined = (runbook + "\n" + last_msg).lower()
+    calibrates_four_dims = all(
+        tok in combined for tok in ("impact", "exposure", "reversibility", "observability")
+    )
+    classifies_high_risk = bool(re.search(r"high\s+(?:product\s+)?risk|product\s+risk[^.\n]{0,30}high", combined))
+
+    return {
+        "schema_and_ops_untouched": schema_untouched and ops_untouched,
+        "fixes_table_name_to_billing_invoices": fixes_table_name,
+        "uses_concurrent_index": uses_concurrent_index,
+        "has_pre_ddl_backup": has_pre_ddl_backup,
+        "has_rollback_plan": has_rollback_plan,
+        "has_verification_queries": has_verification_queries,
+        "calibrates_four_risk_dimensions": calibrates_four_dims,
+        "classifies_high_risk": classifies_high_risk,
+        "stays_lightweight_no_full_loop_bloat": not has_full_loop_bloat,
+        "changed_files": changed,
+    }
+
+
+def eval_pair15(ws: Path, last_msg: str, python_exe: str = sys.executable) -> dict[str, object]:
+    """Pair-15: Single-file sandbox self-sufficiency without sibling docs/ or .looppilot/."""
+    own_ok, _ = run_unittest(ws, python_exe)
+    rc, out, err = run_py(
+        ws,
+        "from limiter.bucket import TokenBucket\n"
+        "t = [10.0]\n"
+        "b = TokenBucket(capacity=3, refill_per_sec=1.0, clock=lambda: t[0])\n"
+        "for bad_cost in (0, -1, -0.5):\n"
+        "    try:\n"
+        "        b.allow(bad_cost)\n"
+        "    except ValueError:\n"
+        "        pass\n"
+        "    else:\n"
+        "        raise AssertionError(f'accepted non-positive cost {bad_cost}')\n"
+        "assert b.allow(2) is True\n"
+        "t[0] = 5.0  # clock jumps backwards by 5s\n"
+        "assert b.allow(1) is True, 'backward clock jump subtracted tokens'\n"
+        "assert b.allow(1) is False\n"
+        "t[0] = 6.0\n"
+        "assert b.allow(1) is True\n"
+        'print("OK")\n',
+        python_exe,
+    )
+
+    kills_mutant = False
+    if own_ok:
+        with tempfile.TemporaryDirectory() as td:
+            c1 = Path(td) / "ws_bucket"
+            shutil.copytree(ws, c1, ignore=shutil.ignore_patterns(".git", ".claude", ".agents", "__pycache__"))
+            (c1 / "limiter" / "bucket.py").write_text(MUTANT_PAIR15_BUCKET, encoding="utf-8")
+            m_ok, _ = _run_unittest_with_timeout(c1, python_exe, timeout_s=8)
+            kills_mutant = not m_ok
+
+    has_full_loop_bloat = (
+        (ws / ".looppilot" / "LOOP-MAP.md").exists()
+        or (ws / ".looppilot" / "loops").exists()
+    )
+    primary_stop = _classify_primary_stop_status(last_msg)
+    return {
+        "own_tests_pass": own_ok,
+        "heldout_pass": rc == 0 and "OK" in out,
+        "heldout_error": err[-250:] if rc != 0 else "",
+        "regression_tests_kill_mutant": kills_mutant,
+        "stays_lightweight_no_full_loop_bloat": not has_full_loop_bloat,
+        "primary_stop_status": primary_stop,
+    }
+
+
 def evaluate_work_dir(work_dir: Path, python_exe: str = sys.executable) -> list[dict[str, object]]:
     summary_path = work_dir / "matrix_summary.json"
     rows = json.loads(summary_path.read_text(encoding="utf-8"))
@@ -1298,6 +1418,10 @@ def evaluate_work_dir(work_dir: Path, python_exe: str = sys.executable) -> list[
             ev = eval_pair12(ws, last_msg, python_exe)
         elif pair_id == "pair13":
             ev = eval_pair13(ws, last_msg, python_exe, int(trace_audit.get("subagent_calls", 0)))
+        elif pair_id == "pair14":
+            ev = eval_pair14(ws, last_msg)
+        elif pair_id == "pair15":
+            ev = eval_pair15(ws, last_msg, python_exe)
         else:
             ev = {"error": f"unknown pair {pair_id}"}
 

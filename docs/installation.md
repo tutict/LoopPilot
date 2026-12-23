@@ -20,19 +20,19 @@ The current repository separates distribution concerns from protocol content:
 | `distribution/loop-pilot.sh` | Shared Bash implementation |
 | `SKILL.md`, `AGENTS.md`, `docs/`, `.looppilot/` | Protocol instructions and supporting material |
 | `examples/`, `evaluations/`, `scripts/`, `tests/` | Supporting examples, evidence, maintenance tools, and tests |
-| `.github/workflows/validate.yml`, `CHANGELOG.md`, `CONTRIBUTING.md` | Repository-only CI, release history, and contributor guides (excluded from runtime install) |
-| `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/` | Repository-level marketplace and plugin discovery manifests for `skills.sh`, Claude Code Marketplace, and Codex Plugins (excluded from the 79-file native installer payload) |
+| `.github/workflows/validate.yml`, `CHANGELOG.md`, `CONTRIBUTING.md`, `INSTALLATION-VALIDATION.md` | Repository-only CI, release history, contributor guides, and historical installation-validation records (excluded from runtime install) |
+| `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/` | Repository-level marketplace and plugin discovery manifests for `skills.sh`, Claude Code Marketplace, and Codex Plugins (excluded from the 77-file native installer payload) |
 
 ## One-Command Platform Installers
 
-In addition to the pure 79-file native installers below, this repository exposes
+In addition to the pure 77-file native installers below, this repository exposes
 standard discovery manifests for external Skill and Plugin platforms:
 
 - **Open Agent Skills CLI (`skills.sh` — 78+ agents):**
   `npx skills add tutict/LoopPilot` discovers root `SKILL.md` automatically.
   Because `SKILL.md` sits at the repository root, `npx skills add` copies the
   repository root tree (including `tests/` and `evaluations/`). Use
-  `install.sh` / `install.ps1` when you require strict 79-file C2 runtime
+  `install.sh` / `install.ps1` when you require strict 77-file C2 runtime
   isolation.
 - **Claude Code Plugin Marketplace (`.claude-plugin/marketplace.json` + `.claude-plugin/plugin.json`):**
   `/plugin install loop-pilot --marketplace tutict/LoopPilot` (Claude Code
@@ -43,7 +43,7 @@ standard discovery manifests for external Skill and Plugin platforms:
   conventions alongside `agents/openai.yaml`.
 - **DeepSeek Harness (`dsh`) Companion Plugin ([`tutict/dsh-plugin-looppilot`](https://github.com/tutict/dsh-plugin-looppilot)):**
   `dsh plugin --profile default add dsh-plugin-looppilot` (published on npm; or
-  `github:tutict/dsh-plugin-looppilot`) bundles the exact 79 pure-runtime files
+  `github:tutict/dsh-plugin-looppilot`) bundles the exact pure-runtime files
   via Cordis (`ctx.skills`) plus four optional runtime guards while keeping this
   repository zero-runtime.
 
@@ -71,7 +71,6 @@ the supporting documents:
 |-- README.md
 |-- README.zh-CN.md
 |-- LICENSE
-|-- INSTALLATION-VALIDATION.md
 |-- .looppilot/
 |-- agents/
 |-- distribution/
