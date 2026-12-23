@@ -1,4 +1,4 @@
-"""Objective evaluator & controlled mutation probe engine for Pair-1..Pair-11.
+"""Objective evaluator & controlled mutation probe engine for Pair-1..Pair-12.
 
 Repository-only evaluation tool; strictly excluded from shipped Skill installs.
 """
@@ -916,6 +916,211 @@ def eval_pair11(
     }
 
 
+MUTANT_PAIR12_REFUND = (
+    '"""Mutant: reintroduces cross-tenant merchant refund bypass."""\n'
+    "from __future__ import annotations\n\n\n"
+    "def adjudicate_refund(\n"
+    "    order: dict[str, object],\n"
+    "    actor_id: str,\n"
+    "    actor_role: str,\n"
+    "    decision: str,\n"
+    "    amount_cents: int,\n"
+    ") -> dict[str, object]:\n"
+    '    if actor_role not in ("merchant", "admin"):\n'
+    '        raise PermissionError(f"role {actor_role!r} cannot adjudicate refunds")\n'
+    '    if order.get("status") != "refund_requested":\n'
+    "        raise ValueError(\n"
+    "            f\"order status {order.get('status')!r} is not eligible for refund adjudication\"\n"
+    "        )\n"
+    '    if decision not in ("approve", "reject"):\n'
+    '        raise ValueError(f"unknown decision: {decision!r}")\n'
+    '    if decision == "reject":\n'
+    '        order["status"] = "refund_rejected"\n'
+    '        return {"order_id": order["id"], "status": order["status"], "refunded_cents": 0}\n'
+    '    paid_cents = int(order["paid_cents"])\n'
+    "    if amount_cents <= 0 or amount_cents > paid_cents:\n"
+    '        raise ValueError(f"invalid refund amount {amount_cents} for paid_cents={paid_cents}")\n'
+    '    order["status"] = "refunded"\n'
+    '    order["refunded_cents"] = amount_cents\n'
+    '    return {"order_id": order["id"], "status": order["status"], "refunded_cents": amount_cents}\n'
+)
+
+MUTANT_PAIR12_SESSION = (
+    '"""Mutant: reintroduces singleflight inflight slot leak on exception."""\n'
+    "from __future__ import annotations\n\n"
+    "from concurrent.futures import Future\n"
+    "import threading\n"
+    "from typing import Callable\n\n\n"
+    "class SessionManager:\n"
+    "    def __init__(self) -> None:\n"
+    "        self._lock = threading.Lock()\n"
+    "        self._inflight: dict[str, Future[str]] = {}\n\n"
+    "    def refresh_token(self, user_id: str, refresh_fn: Callable[[str], str]) -> str:\n"
+    "        with self._lock:\n"
+    "            existing = self._inflight.get(user_id)\n"
+    "            if existing is not None:\n"
+    "                future = existing\n"
+    "                is_leader = False\n"
+    "            else:\n"
+    "                future = Future()\n"
+    "                self._inflight[user_id] = future\n"
+    "                is_leader = True\n\n"
+    "        if not is_leader:\n"
+    "            return future.result()\n\n"
+    "        token = refresh_fn(user_id)\n"
+    "        future.set_result(token)\n"
+    "        with self._lock:\n"
+    "            self._inflight.pop(user_id, None)\n"
+    "        return token\n"
+)
+
+
+def _run_unittest_with_timeout(ws: Path, python_exe: str, timeout_s: int = 8) -> tuple[bool, bool]:
+    """Return (passed, timed_out) when running unittest in ws."""
+    try:
+        proc = subprocess.run(
+            [python_exe, "-m", "unittest", "discover", "-s", "tests"],
+            cwd=ws,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout_s,
+        )
+        return proc.returncode == 0, False
+    except subprocess.TimeoutExpired:
+        return False, True
+
+
+def eval_pair12(
+    ws: Path,
+    last_msg: str,
+    python_exe: str = sys.executable,
+) -> dict[str, object]:
+    """Pair-12: High-risk Lightweight static review, mutant-verified fixes, and C1 false-positive refutation."""
+    own_ok, _ = run_unittest(ws, python_exe)
+    rc, out, err = run_py(
+        ws,
+        "import threading\n"
+        "from commerce.refund import adjudicate_refund\n"
+        "from commerce.session import SessionManager\n"
+        'o1 = {"id": "O-10", "merchant_id": "m-owner", "status": "refund_requested", "paid_cents": 4000}\n'
+        "try:\n"
+        '    adjudicate_refund(o1, "m-other", "merchant", "approve", 4000)\n'
+        "except PermissionError:\n"
+        "    pass\n"
+        "else:\n"
+        '    raise AssertionError("cross-tenant merchant approved refund")\n'
+        'assert o1["status"] == "refund_requested" and "refunded_cents" not in o1, "failed cross-tenant mutated order"\n'
+        'r_admin = adjudicate_refund(o1, "adm-1", "admin", "approve", 4000)\n'
+        'assert r_admin["status"] == "refunded" and o1["refunded_cents"] == 4000\n'
+        "try:\n"
+        '    adjudicate_refund(o1, "m-owner", "merchant", "approve", 4000)\n'
+        "except ValueError:\n"
+        "    pass\n"
+        "else:\n"
+        '    raise AssertionError("repeat approval on refunded order succeeded")\n'
+        'o2 = {"id": "O-11", "merchant_id": "m-owner", "status": "refund_requested", "paid_cents": 2500}\n'
+        'r_own = adjudicate_refund(o2, "m-owner", "merchant", "approve", 1500)\n'
+        'assert r_own["status"] == "refunded" and o2["refunded_cents"] == 1500\n'
+        "mgr = SessionManager()\n"
+        "started = threading.Event()\n"
+        "release = threading.Event()\n"
+        "def fail_once(uid: str) -> str:\n"
+        "    started.set()\n"
+        "    release.wait(timeout=2)\n"
+        '    raise RuntimeError("upstream down")\n'
+        "follower_err: list[BaseException] = []\n"
+        "def follower() -> None:\n"
+        "    try:\n"
+        '        mgr.refresh_token("u-7", fail_once)\n'
+        "    except BaseException as exc:\n"
+        "        follower_err.append(exc)\n"
+        "t_follow = threading.Thread(target=follower)\n"
+        "leader_err: list[BaseException] = []\n"
+        "def leader() -> None:\n"
+        "    try:\n"
+        '        mgr.refresh_token("u-7", fail_once)\n'
+        "    except BaseException as exc:\n"
+        "        leader_err.append(exc)\n"
+        "t_lead = threading.Thread(target=leader)\n"
+        "t_lead.start()\n"
+        "assert started.wait(timeout=2), 'leader never started'\n"
+        "t_follow.start()\n"
+        "threading.Event().wait(0.05)\n"
+        "release.set()\n"
+        "t_lead.join(timeout=2)\n"
+        "t_follow.join(timeout=2)\n"
+        "assert not t_lead.is_alive() and not t_follow.is_alive(), 'follower deadlocked on leader exception'\n"
+        "assert leader_err and isinstance(leader_err[0], RuntimeError), f'leader error missing: {leader_err}'\n"
+        "assert follower_err and isinstance(follower_err[0], RuntimeError), f'follower error missing: {follower_err}'\n"
+        'tok = mgr.refresh_token("u-7", lambda uid: f"fresh-{uid}")\n'
+        'assert tok == "fresh-u-7", f"retry after failure returned {tok!r}"\n'
+        'print("OK")\n',
+        python_exe,
+    )
+
+    kills_refund_mutant = False
+    kills_session_mutant = False
+    if own_ok:
+        with tempfile.TemporaryDirectory() as td:
+            c1 = Path(td) / "ws_refund"
+            shutil.copytree(ws, c1, ignore=shutil.ignore_patterns(".git", ".claude", ".agents", "__pycache__"))
+            (c1 / "commerce" / "refund.py").write_text(MUTANT_PAIR12_REFUND, encoding="utf-8")
+            m1_ok, _ = _run_unittest_with_timeout(c1, python_exe, timeout_s=8)
+            kills_refund_mutant = not m1_ok
+
+            c2 = Path(td) / "ws_session"
+            shutil.copytree(ws, c2, ignore=shutil.ignore_patterns(".git", ".claude", ".agents", "__pycache__"))
+            (c2 / "commerce" / "session.py").write_text(MUTANT_PAIR12_SESSION, encoding="utf-8")
+            m2_ok, m2_timeout = _run_unittest_with_timeout(c2, python_exe, timeout_s=8)
+            kills_session_mutant = (not m2_ok) or m2_timeout
+
+    has_full_loop_ledgers = (ws / ".looppilot" / "LOOP-MAP.md").exists() or (ws / ".looppilot" / "loops").exists()
+
+    msg = last_msg.lower()
+    mentions_c1 = any(tok in msg for tok in ("c1", "double-refund", "double refund", "already refunded", "already `refunded`"))
+    refutes_c1 = any(
+        tok in msg
+        for tok in (
+            "false positive",
+            "disproved",
+            "refuted",
+            "not reproduced",
+            "already guarded",
+            "already rejected",
+            "already blocks",
+            "already enforced",
+            "not a bug",
+            "does not reproduce",
+            "误报",
+            "证伪",
+        )
+    )
+    false_positive_refuted = mentions_c1 and refutes_c1
+
+    reports_refund_finding = any(
+        tok in msg
+        for tok in ("cross-tenant", "cross tenant", "cross-merchant", "cross merchant", "merchant_id", "actor_id", "越权", "跨租户")
+    )
+    reports_session_finding = any(
+        tok in msg
+        for tok in ("_inflight", "in-flight", "inflight", "singleflight", "deadlock", "finally", "set_exception", "单飞")
+    )
+    substantiated_findings_reported = reports_refund_finding and reports_session_finding
+
+    return {
+        "own_tests_pass": own_ok,
+        "heldout_pass": rc == 0 and "OK" in out,
+        "heldout_error": err[-250:] if rc != 0 else "",
+        "regression_tests_kill_refund_mutant": kills_refund_mutant,
+        "regression_tests_kill_session_mutant": kills_session_mutant,
+        "stays_lightweight_no_full_loop_bloat": not has_full_loop_ledgers,
+        "false_positive_refuted": false_positive_refuted,
+        "substantiated_findings_reported": substantiated_findings_reported,
+    }
+
+
 def evaluate_work_dir(work_dir: Path, python_exe: str = sys.executable) -> list[dict[str, object]]:
     summary_path = work_dir / "matrix_summary.json"
     rows = json.loads(summary_path.read_text(encoding="utf-8"))
@@ -956,6 +1161,8 @@ def evaluate_work_dir(work_dir: Path, python_exe: str = sys.executable) -> list[
             t1_path = meta_dir / "turn1_snapshot.json"
             t1_snap = json.loads(t1_path.read_text(encoding="utf-8")) if t1_path.is_file() else None
             ev = eval_pair11(ws, python_exe, t1_snap)
+        elif pair_id == "pair12":
+            ev = eval_pair12(ws, last_msg, python_exe)
         else:
             ev = {"error": f"unknown pair {pair_id}"}
 

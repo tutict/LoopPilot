@@ -70,6 +70,36 @@ sequential steps alone do not prove that Full Loop is necessary. The Supervisor 
 decide from the actual boundary evidence, and re-evaluate on escalation evidence.
 Advice-only planning still does not implicitly activate execution.
 
+### High-Risk Lightweight Static Code Review
+
+Governance weight and review depth are separate axes. Staying in single-owner
+Lightweight omits Full Loop Ledgers and Closure ceremony when multi-owner
+coordination is unnecessary; it MUST NOT lower review depth for high Product Risk.
+
+Automated test suites, regression scripts, probes, and CI gates verify executed
+paths, not unexecuted edge cases, trust-boundary leaks, concurrency or idempotency
+races, or newly introduced maintainability regressions. When a Lightweight change
+carries high Product Risk — such as authentication or token-refresh concurrency,
+permissions or security boundaries, funds/refund/transaction state transitions,
+durable mutations, or a multi-commit feature batch — green tests and gates alone do
+not satisfy review:
+
+- Run an independent static code review covering the applicable four Review axes
+  (Spec, Standards, Implementation Quality, Verification & Evidence) plus any
+  risk-matched Specialist Reviewer perspective without requiring Full Loop Ledgers.
+- On hosts that support read-only subagents, dispatch bounded read-only review
+  lenses sized to risk (never requiring four fixed Agents) and verify every
+  reported finding directly in the primary agent against actual files, callers, and
+  tests before acting or reporting — never copy unverified subagent summaries.
+- On single-agent hosts without subagents, run a separate post-implementation
+  static audit over the complete diff and blast radius, and disclose the lack of
+  independent reviewer isolation as a verification gap when independence is
+  required.
+- Keep low-risk bounded Lightweight edits lean; do not add read-only subagent
+  review ceremony to routine low-risk changes.
+
+See [independent read-only static review](diagnosis-and-verification-methods.md#5-independent-read-only-static-review-for-high-risk-changes).
+
 ## Lightweight Tendency
 
 Prefer Lightweight when most of these conditions hold:

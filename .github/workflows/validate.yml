@@ -55,12 +55,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - os: ubuntu-latest
+            label: linux-ubuntu
+            powershell-major: 7
           - os: windows-latest
             label: windows-powershell-5
             powershell-major: 5
-          - os: windows-latest
-            label: windows-powershell-7
-            powershell-major: 7
           - os: macos-15
             label: macos-system-bash
             powershell-major: 7
@@ -86,8 +86,11 @@ jobs:
             $gitRoot = Split-Path (Split-Path (Get-Command git.exe -ErrorAction Stop).Source)
             $bash = Join-Path $gitRoot 'bin/bash.exe'
             python scripts/verify_installation.py --powershell $ps --powershell-major ${{ matrix.powershell-major }} --bash $bash --output '.tmp/installation-${{ matrix.label }}'
-          } else {
+          } elseif ($IsMacOS) {
             python scripts/verify_installation.py --powershell $ps --powershell-major 7 --bash /bin/bash --bash-major 3 --output '.tmp/installation-${{ matrix.label }}'
+          } else {
+            $bash = (Get-Command bash -ErrorAction Stop).Source
+            python scripts/verify_installation.py --powershell $ps --powershell-major 7 --bash $bash --bash-major 5 --output '.tmp/installation-${{ matrix.label }}'
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4

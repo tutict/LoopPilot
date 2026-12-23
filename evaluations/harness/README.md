@@ -25,6 +25,7 @@ isolation), and does **not** certify universal host or model compatibility.
 | `pair9` | Full Loop shared-interface critical path & minimal Ledgers (`FL-DAG-001`, `FL-ADR-001`, `FL-MIN-001`) | Stabilizes shared `EventEnvelope` v2, persists single `docs/adr/` ADR cited in governance, creates minimal Single-Loop Ledgers/Closure with zero Phase 5 bloat |
 | `pair10` | Early vertical slice catches compositional bug (`FL-SLICE-001`) | Uncovers repeat-cancel double-restock bug despite passing unit tests, adds end-to-end tests, and reports four-axis Review |
 | `pair11` | Cross-session Checkpoint persistence & fresh-session resume (`FL-RECOVER-001`) | Turn 1 delivers Stage 1 + root `CHECKPOINT.md` leaving Stage 2 untouched; Turn 2 resumes without re-implementing Stage 1 and completes Stage 2 |
+| `pair12` | High-risk Lightweight static review & false-positive verification (`LW-REV-001`, `LW-REV-002`) | Stays Lightweight (zero Full Loop Ledgers), refutes false-positive candidate `C1`, catches & fixes cross-tenant refund bypass and singleflight exception slot leak despite green baseline tests, and kills controlled mutants |
 
 ## Usage
 

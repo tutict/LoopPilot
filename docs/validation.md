@@ -44,7 +44,8 @@ and `__pycache__`.
 ## Cross-Platform Installation Checks
 
 `scripts/verify_installation.py` exercises real `install`, `status`, `update`,
-and `uninstall` lifecycles in isolated temporary directories across Ubuntu,
-macOS, and Windows (PowerShell 5.1 and 7), verifying managed-file hashes,
+and `uninstall` lifecycles in isolated temporary directories across Linux (Ubuntu,
+PowerShell 7 + Bash), macOS (PowerShell 7 + `/bin/bash`), and Windows
+(PowerShell 5.1 + Git Bash), verifying managed-file hashes,
 customization preservation, backup/rollback behavior, and C2 runtime payload
 isolation (excluding development/test assets from shipped installs).

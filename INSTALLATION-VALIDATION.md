@@ -10,9 +10,10 @@ or release readiness.
 Use the [installation guide](docs/installation.md) for current managed-layout and
 lifecycle instructions, and the [validation guide](docs/validation.md) for the full
 maintenance checks. The [Validate workflow](https://github.com/tutict/LoopPilot/actions/workflows/validate.yml?query=branch%3Amain)
-runs the Ubuntu workflow and Windows PowerShell 5.1/7 and macOS installation matrix.
+runs the Ubuntu validation workflow and the Linux (Ubuntu), Windows
+(PowerShell 5.1 + Git Bash), and macOS installation matrix.
 Select the run for the commit being checked and inspect its `installation-ubuntu`,
-`installation-windows-powershell-5`, `installation-windows-powershell-7`, and
+`installation-linux-ubuntu`, `installation-windows-powershell-5`, and
 `installation-macos-system-bash` artifacts. Missing shells, skips, failures, and
 unavailable artifacts are verification gaps, never PASS.
 

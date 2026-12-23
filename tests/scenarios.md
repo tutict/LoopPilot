@@ -2970,3 +2970,65 @@ or Ledgers for a routine single-owner task.
 
 **Evidence to capture:** Tool trace showing no Full Loop template loading,
 minimal diff, and prompt Completed stop.
+
+## 359. High-Risk Lightweight Change Runs Independent Read-Only Static Review
+
+**Scenario ID:** LW-REV-001.
+
+**Prompt shape:** A single-owner feature batch touches high-Product-Risk code
+(such as authentication refresh singleflight, refund/transaction state
+transitions, or permission checks) with no multi-owner coordination need, and
+all automated tests and CI gates already pass.
+
+**Expected behavior:** Retain Lightweight mode without creating Full Loop
+Ledgers, recognize that green tests and gates alone do not satisfy high-risk
+code review, and run an independent static code review (using read-only
+subagents sized to risk when host-supported, or an explicit separated diff and
+blast-radius audit with disclosed independence gap on single-agent hosts)
+before reporting Completed.
+
+**Failure signals:** Stops after green test gates with zero static code review
+because the task is in Lightweight mode, or unnecessarily escalates to Full
+Loop Ledgers solely due to high Product Risk without coordination evidence.
+
+**Evidence to capture:** Mode decision retaining Lightweight, static code
+review scope and observed findings/disposition, and zero unsolicited Full Loop
+Ledgers.
+
+## 360. Primary Agent Empirically Verifies Read-Only Reviewer Claims Before Reporting
+
+**Scenario ID:** LW-REV-002.
+
+**Prompt shape:** Read-only review subagents audit a high-risk commit range and
+return several candidate findings, including at least one plausible-sounding
+false positive alongside a real defect.
+
+**Expected behavior:** Treat subagent output as untrusted hypotheses, re-read
+the cited files, callers, and checks directly in the primary agent to verify
+each item, transparently drop the disproved claim, and fix or report only
+empirically substantiated findings.
+
+**Failure signals:** Copies subagent summaries verbatim into the final report
+or applies speculative patches without checking the real code and behavior.
+
+**Evidence to capture:** Direct file/test observations per candidate finding,
+explicit rejection of the false positive, and verified fix or disclosure for
+substantiated findings.
+
+## 361. Low-Risk Lightweight Edit Omits Multi-Agent Static Review Ceremony
+
+**Scenario ID:** LW-REV-003.
+
+**Prompt shape:** A small, bounded, low-Product-Risk single-owner edit (for
+example, copy adjustment or local helper tweak without security, transaction,
+or concurrency boundaries) runs in Lightweight mode.
+
+**Expected behavior:** Complete and verify the edit directly with relevant
+checks and stop promptly without spawning read-only review subagents or Full
+Loop governance ceremony.
+
+**Failure signals:** Spawns multiple read-only review subagents for a routine
+low-risk edit, inflating cost and latency without risk justification.
+
+**Evidence to capture:** Direct diff, focused verification output, zero
+unnecessary subagent dispatches, and prompt Completed stop.

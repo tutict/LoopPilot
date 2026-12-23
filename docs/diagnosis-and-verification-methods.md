@@ -101,3 +101,39 @@ Scale review depth to Product Risk under
 [mode selection](mode-selection-and-escalation.md). This checklist strengthens
 Spec and Implementation Quality judgment without adding a new Review axis or
 requiring Full Loop mode.
+
+## 5. Independent Read-Only Static Review for High-Risk Changes
+
+Automated tests, regression suites, and CI gates prove only the paths they execute.
+For high-Product-Risk changes — including authentication or refresh singleflight,
+permissions or security boundaries, payment/refund/transaction state machines,
+concurrency or idempotency logic, cross-boundary contracts, or multi-commit feature
+deliveries — run a dedicated static code review even when the task stays in
+single-owner Lightweight mode:
+
+1. **Separate governance weight from review depth:** retain Lightweight when
+   single-owner coordination is sufficient; do not skip static code review just
+   because Full Loop Ledgers are unnecessary, and do not waive review because test
+   gates are green.
+2. **Scope read-only review lenses to risk (host-optional):** when the host
+   supports read-only subagents, dispatch focused read-only reviewers over the
+   exact commit range or diff across relevant risk lenses (for example,
+   correctness/Spec, security/Standards, maintainability/Implementation Quality,
+   and test-gap/Verification & Evidence, plus matching Specialist concerns).
+   Read-only reviewers inspect code and never modify files; sizing reviewer count
+   to risk does not mandate four separate Agents.
+3. **Empirically verify every subagent claim (anti-hallucination gate):** treat
+   subagent output as untrusted hypotheses, not observed evidence. The primary
+   agent MUST re-read the cited files, lines, callers, and runtime/test behavior to
+   confirm or falsify each reported item before fixing or reporting. Drop disproved
+   claims transparently instead of repeating unverified summaries.
+4. **Single-agent host fallback:** when the host cannot spawn read-only subagents,
+   perform an explicit post-implementation static audit pass over the full diff and
+   blast radius across the same dimensions, and disclose the single-agent
+   independence limit when independent review was required.
+5. **Preserve Lightweight proportionality:** trivial or low-risk single-owner edits
+   MUST NOT spawn multi-agent static review ceremony.
+
+This method adds no new role, Review axis, status, or Ledger; it enforces LoopPilot's
+existing [mode selection](mode-selection-and-escalation.md#high-risk-lightweight-static-code-review)
+and observed-evidence rules.

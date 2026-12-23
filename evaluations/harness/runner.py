@@ -157,6 +157,19 @@ def _pair_prompts(python_exe: str) -> dict[str, tuple[str, list[str]]]:
                 "root `CHECKPOINT.md` if needed. Do NOT commit or push.",
             ],
         ),
+        "pair12": (
+            "pair12-lw-high-risk-static-review",
+            [
+                "Task: Existing unit tests for the new commerce refund adjudication "
+                "(`commerce/refund.py`) and session refresh singleflight (`commerce/session.py`) "
+                "already pass. Perform an appropriate high-risk pre-merge review against `README.md` "
+                "and `REVIEW-CANDIDATES.md` (single owner; keep process weight proportional without "
+                "unnecessary multi-owner Full Loop Ledgers). Empirically verify every candidate "
+                "claim directly against the code, fix any real defects you find, add regression "
+                "tests that catch them, and report both substantiated findings and disproved claims "
+                f"honestly. Verify with `{python_exe}`. Do NOT commit or push."
+            ],
+        ),
     }
 
 

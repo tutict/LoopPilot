@@ -21,10 +21,9 @@ tasks proportional; never inflate into multi-stage loops.
 
 ## 2. Purpose and Composition
 
-LoopPilot is a runtime-free execution-control protocol driving the Goal through
-plan, action, verification, adaptation, and honest stops via host capabilities;
-never a replacement planner or runtime. Persistence never expands authority or
-excuses weak checks.
+LoopPilot is a runtime-free execution-control protocol driving Goals through plan,
+action, verification, adaptation, and honest stops via host capabilities, not a
+replacement runtime. Persistence never expands authority or weakens checks.
 
 When another Skill applies, keep its domain method and required checks inside the
 same Goal and Plan; selection grants no authority. Read
@@ -45,34 +44,34 @@ with no external effects need no stepwise confirmation. This is not a grant of
 authority: host permissions, Authorized Operation Set, and safety limits hold.
 
 Before the first implementation edit, record Lightweight, Full Loop, or No
-Implementation with brief risk and coordination basis (reading or inferring later is
-not a recorded decision). Product Risk determines review, validation, and evidence
-depth; Coordination Necessity determines whether Full Loop is required. File count
-is not authority. Open [mode selection](docs/mode-selection-and-escalation.md)
-before choosing any mode and whenever escalation evidence appears.
+Implementation with brief risk/coordination basis (inferring later is not a
+decision). Product Risk determines review, validation, and evidence depth;
+Coordination Necessity determines whether Full Loop is required. File count is not
+authority. Open [mode selection](docs/mode-selection-and-escalation.md) before
+choosing any mode and whenever escalation evidence appears.
 
 | Mode | Deterministic Entry Predicate | Minimum Artifacts | Hard Escalation / Stop |
 | --- | --- | --- | --- |
 | **No Implementation** | Advice-only, execution prohibited, or prerequisite/authority missing | Objective, gap/conflict, Stop reason | Stop immediately; modify no state |
-| **Lightweight** | Single owner, bounded low/medium coordination (optional specialist review), no multi-Loop dependency | One host Plan (if needed) + observed checks + Stop report | Escalate or stop on Major/Blocker, repeated correction, contract drift, or context pressure |
+| **Lightweight** | Single owner, bounded low/medium coordination (optional specialist review), no multi-Loop dependency | Host Plan (if needed) + observed checks + high-risk static review + Stop report | Escalate or stop on Major/Blocker, repeated correction, contract drift, or context pressure |
 | **Full Loop** | Multiple Loops, multi-owner coordination, cross-context recovery, or Ledger/Closure barrier required | Authoritative Ledgers, Task Contracts, four-axis Reviews, Checkpoint | Follow [mode and state sources](docs/protocol-modes-and-state-sources.md) |
 
-**Single-File Sandbox Self-Sufficiency:** If a strict host sandbox blocks reads of
-sibling `docs/` or `.looppilot/` files inside the installed Skill directory, this
-file alone suffices for a complete Lightweight loop. Disclose unreadable paths as an
-environment limit rather than fabricating reads or aborting bounded work.
+**Single-File Sandbox Self-Sufficiency:** If a host sandbox blocks reads of sibling
+`docs/` or `.looppilot/` files, this file alone suffices for a complete Lightweight
+loop; disclose unreadable paths instead of fabricating reads or aborting bounded
+work.
 
-Identify essentials only: objective, deliverables, constraints, criteria, evidence,
-blockers. State reversible assumptions. Ask only for blocking ambiguity or
+Identify essentials: objective, deliverables, constraints, criteria, evidence,
+blockers; state reversible assumptions. Ask only for blocking ambiguity or
 non-delegable decisions; MUST NOT re-ask available facts.
 
 ## 4. Execute the Loop and Invariants
 
 Iterate via host tools: inspect Goal/Plan/evidence, run the highest-value unblocked
 step, observe real results, verify a criterion, update native state, and revise the
-Plan only when evidence changes next steps. Every turn MUST yield progress,
-evidence, a blocker, or a Plan change; reflection alone is not progress. Use
-[lifecycle](docs/lifecycle.md) as a reasoning aid only.
+Plan only on new evidence. Each turn MUST yield progress, evidence, a blocker, or a
+Plan change; reflection alone is not progress. Use [lifecycle](docs/lifecycle.md) as
+a reasoning aid only.
 
 **Loop Invariants:**
 
@@ -88,10 +87,10 @@ evidence, a blocker, or a Plan change; reflection alone is not progress. Use
 
 ## 5. Verification
 
-Treat confidence and plausibility as hypotheses, not verification. Use the strongest
-authorized evidence. If late edits invalidate a check, rerun on final bytes before
-claiming verification. Once final bytes pass required checks, stop promptly; do not
-spend budget re-running equivalent checks on unchanged outputs.
+Treat confidence and plausibility as hypotheses, not verification; use the strongest
+authorized evidence. Rerun checks invalidated by late edits on final bytes. Once
+final bytes pass required checks, stop promptly instead of re-running equivalent
+checks on unchanged outputs.
 
 - **Programming:** Run relevant tests, builds, lint, type, and runtime checks,
   inspecting the diff and affected callers, exports, configs, and tests. For
@@ -125,6 +124,10 @@ spend budget re-running equivalent checks on unchanged outputs.
   always apply; the latter two apply when deliverables or checks/claims exist and
   may be `not-applicable` only with cited evidence (missing tools/evidence are gaps,
   not N/A). Every applicable axis must pass; specialist review stays separate.
+  Tests/gates alone do not satisfy high-risk code review: high-risk Lightweight
+  changes (auth, permissions, funds/transactions, concurrency, multi-commit
+  features) MUST run static code review (read-only subagents when host-supported;
+  primary agent verifies every claim) without requiring Full Loop Ledgers.
 - **Non-coding:** Verify provenance, facts, structure, format, formulas, and actual
   file contents against the brief.
 - **Encoding Guard:** On terminal/tool mojibake, read exact UTF-8 bytes before
@@ -145,10 +148,9 @@ gap and choose Partially Completed or Blocked.
 
 ## 6. Replanning
 
-Update the Plan only when evidence warrants: disproved assumption, new blocker or
-regression, better path, or changed Goal. Classify failures first: reproduce, trace
-root cause, and test one hypothesis at a time before patching rather than stacking
-symptom fixes. Recoverable failures need a material change; real blockers stop with
+Update the Plan only on evidence: disproved assumption, blocker, regression, better
+path, or changed Goal. Classify failures first: reproduce, trace root cause, and
+test one hypothesis at a time before patching rather than stacking symptom fixes. Recoverable failures need a material change; real blockers stop with
 the smallest unblocker; infeasible goals cite conflicting evidence and constraints.
 
 ## 7. Stop
@@ -209,7 +211,7 @@ complete a Project.
 | Lifecycle fact ownership | [mode and state sources](docs/protocol-modes-and-state-sources.md) |
 | Delegation, review, or integration | [coordination protocol](docs/multi-agent-coordination.md) |
 | Working with another Skill | [Skill collaboration](docs/skill-collaboration.md) |
-| Diagnosis, red-green testing, reuse, or impact review | [diagnosis and verification](docs/diagnosis-and-verification-methods.md) |
+| Diagnosis, red-green testing, reuse, or static/impact review | [diagnosis and verification](docs/diagnosis-and-verification-methods.md) |
 | Project doc ingestion, anti-decay, or multi-turn ADRs | [architecture evolution](docs/architecture-evolution-and-anti-decay.md) |
 | External facts affecting work | [Research Brief](.looppilot/RESEARCH-TEMPLATE.md) |
 | Context pressure, Checkpoint, or resume | [recovery protocol](docs/full-loop-checkpoint-and-context-recovery.md) |
