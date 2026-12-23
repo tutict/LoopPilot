@@ -11,7 +11,7 @@ include only the 79 pure-runtime files listed in
 - [Validation guide](validation.md) — fast static, unit-test, Mermaid, and
   cross-platform installation checks.
 - [Validate CI](https://github.com/tutict/LoopPilot/actions/workflows/validate.yml?query=branch%3Amain)
-  — automated checks across Ubuntu, macOS, and Windows (PowerShell 5.1 & 7).
+  — automated checks across Linux (Ubuntu), macOS, and Windows (PowerShell 5.1 + Git Bash).
 - [Host capabilities](host-capabilities.md) — capability levels and
   compatibility boundaries.
 - [Safety and stopping](safety-and-stopping.md) — authorization and stop rules.

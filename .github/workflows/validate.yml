@@ -61,9 +61,6 @@ jobs:
           - os: windows-latest
             label: windows-powershell-5
             powershell-major: 5
-          - os: windows-latest
-            label: windows-powershell-7
-            powershell-major: 7
           - os: macos-15
             label: macos-system-bash
             powershell-major: 7

@@ -474,8 +474,8 @@ command discovery.
 
 ## Platform Maintenance Verification
 
-The CI installation matrix requires Windows PowerShell 5.1 and 7 with Git Bash,
-Ubuntu Bash and PowerShell 7, and macOS system `/bin/bash` 3.2 with PowerShell 7.
+The CI installation matrix requires Linux (Ubuntu Bash 5 and PowerShell 7),
+Windows (PowerShell 5.1 with Git Bash), and macOS (system `/bin/bash` 3.2 with PowerShell 7).
 Each job records the actual OS, architecture, executable paths and versions.
 These are packaging targets until the particular job succeeds, never certified
 AI-host combinations. Bash wrappers continue with the interpreter that started
