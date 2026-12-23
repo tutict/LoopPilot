@@ -1,9 +1,10 @@
-"""Regression tests for v1.4.0 Protocol Architecture Consolidation (Constitution, Host Capability Contract, Role != Independence, 77-file slimming, and Pair-14/15)."""
+"""Regression tests for v1.4.0/v1.4.1 Protocol Architecture Consolidation & Hardening (Constitution validator, Host Capability tri-state, Role != Independence, 77-file slimming, SKILL.md headroom, and Pair-14/15)."""
 from __future__ import annotations
 
 import importlib
 import importlib.util
 from pathlib import Path
+import shutil
 import sys
 import tempfile
 import unittest
@@ -13,6 +14,7 @@ from test_distribution import _expand_official_manifest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 IA04 = importlib.import_module("instruction_consistency_validation")
+VALIDATE = importlib.import_module("validate")
 
 
 def _load_module(name: str, path: Path):
@@ -48,6 +50,139 @@ class V14ArchitectureConsolidationTests(unittest.TestCase):
 
         index_doc = (ROOT / "docs" / "README.md").read_text(encoding="utf-8")
         self.assertIn("protocol-constitution.md", index_doc)
+        agents_doc = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("docs/protocol-constitution.md", agents_doc)
+        evo_doc = (ROOT / "docs" / "skill-evolution.md").read_text(encoding="utf-8")
+        self.assertIn("protocol-constitution.md#canonical-ownership-map", evo_doc)
+
+        errors: list[str] = []
+        VALIDATE.validate_protocol_constitution(ROOT, errors)
+        self.assertEqual([], errors)
+
+        # Every relative Markdown link in shipped docs/protocol-constitution.md must resolve
+        # inside the 77-file pure-runtime payload (never a repo-only/excluded historical doc).
+        payload = set(_expand_official_manifest())
+        const_text = (ROOT / "docs" / "protocol-constitution.md").read_text(encoding="utf-8")
+        for raw_target in VALIDATE.LINK_PATTERN.findall(const_text):
+            target = raw_target.strip().strip("<>").split(maxsplit=1)[0].split("#", 1)[0]
+            if not target or target.startswith(("http://", "https://")):
+                continue
+            resolved = ((ROOT / "docs") / target).resolve().relative_to(ROOT.resolve()).as_posix()
+            with self.subTest(runtime_link=resolved):
+                self.assertIn(resolved, payload)
+
+    def test_protocol_constitution_validator_rejects_multi_owner_broken_anchor_missing_path_and_duplicates(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            copy_root = Path(tmp) / "repo"
+            shutil.copytree(
+                ROOT,
+                copy_root,
+                ignore=shutil.ignore_patterns(
+                    ".git", "__pycache__", ".tmp", ".claude", ".codex", ".agents", ".venv", "node_modules"
+                ),
+            )
+            const_path = copy_root / "docs" / "protocol-constitution.md"
+            original = const_path.read_text(encoding="utf-8")
+
+            # 1. Multiple Canonical Definition links in one row -> rejected
+            const_path.write_text(
+                original.replace(
+                    "| **Project Closure & Final Delivery** | [`docs/project-closure-and-final-delivery.md`](project-closure-and-final-delivery.md) |",
+                    "| **Project Closure & Final Delivery** | [`docs/project-closure-and-final-delivery.md`](project-closure-and-final-delivery.md), [`docs/project-closure.md`](project-closure.md) |",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            errs: list[str] = []
+            VALIDATE.validate_protocol_constitution(copy_root, errs)
+            self.assertTrue(any("must have exactly 1 Canonical Definition link" in e for e in errs), errs)
+
+            # 2. Broken heading anchor in Canonical Definition -> rejected
+            const_path.write_text(
+                original.replace(
+                    "host-capabilities.md#observed-host-capability-contract-and-degradation-matrix",
+                    "host-capabilities.md#nonexistent-anchor-heading",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            errs = []
+            VALIDATE.validate_protocol_constitution(copy_root, errs)
+            self.assertTrue(any("broken heading anchor" in e for e in errs), errs)
+
+            # 3. Missing Maintenance Validation path -> rejected
+            const_path.write_text(
+                original.replace(
+                    "`tests/test_v1_4_architecture_consolidation.py`",
+                    "`tests/test_does_not_exist_999.py`",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            errs = []
+            VALIDATE.validate_protocol_constitution(copy_root, errs)
+            self.assertTrue(any("Maintenance Validation path does not exist" in e for e in errs), errs)
+
+            # 4. Windows backslash in Maintenance Validation path -> rejected
+            const_path.write_text(
+                original.replace(
+                    "`tests/test_v1_4_architecture_consolidation.py`",
+                    r"`tests\test_v1_4_architecture_consolidation.py`",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            errs = []
+            VALIDATE.validate_protocol_constitution(copy_root, errs)
+            self.assertTrue(any("must use forward slashes" in e for e in errs), errs)
+
+            # 5. Broken Supporting Guidance anchor -> rejected
+            const_path.write_text(
+                original.replace(
+                    "host-capabilities.md#capability-discovery",
+                    "host-capabilities.md#missing-supporting-anchor",
+                    1,
+                ),
+                encoding="utf-8",
+            )
+            errs = []
+            VALIDATE.validate_protocol_constitution(copy_root, errs)
+            self.assertTrue(any("broken heading anchor" in e for e in errs), errs)
+
+            # 6. Missing required canonical owner -> rejected
+            const_path.write_text(
+                "\n".join(
+                    line for line in original.splitlines()
+                    if not line.startswith("| **Cross-Task Skill Evolution** |")
+                ) + "\n",
+                encoding="utf-8",
+            )
+            errs = []
+            VALIDATE.validate_protocol_constitution(copy_root, errs)
+            self.assertTrue(any("missing required canonical owner 'docs/skill-evolution.md'" in e for e in errs), errs)
+
+            # 7. Duplicate Concept row -> rejected
+            dup_row = (
+                "| **Cross-Task Skill Evolution** | [`docs/skill-evolution.md`](skill-evolution.md) "
+                "| [`SKILL.md`](../SKILL.md#10-load-only-the-concern-you-are-in) "
+                "| `tests/test_architecture_repair.py` |\n"
+            )
+            const_path.write_text(
+                original.replace("## Change Discipline for Protocol Maintainers", dup_row + "\n## Change Discipline for Protocol Maintainers"),
+                encoding="utf-8",
+            )
+            errs = []
+            VALIDATE.validate_protocol_constitution(copy_root, errs)
+            self.assertTrue(any("duplicate Concept" in e for e in errs), errs)
+
+    def test_skill_md_routes_host_capabilities_and_keeps_word_headroom(self) -> None:
+        raw = (ROOT / "SKILL.md").read_bytes()
+        text = raw.decode("ascii")
+        self.assertNotIn(b"\r", raw)
+        words = len(text.split())
+        self.assertGreaterEqual(words, 1500)
+        self.assertLessEqual(words, 1860)
+        self.assertIn("docs/host-capabilities.md", text)
 
     def test_host_capability_contract_and_role_separation_invariants(self) -> None:
         host_doc = " ".join(
@@ -55,6 +190,10 @@ class V14ArchitectureConsolidationTests(unittest.TestCase):
         ).casefold()
         for phrase in (
             "## observed host capability contract and degradation matrix",
+            "`observed-supported`",
+            "`observed-unavailable`",
+            "`unknown`",
+            "upfront probing state machine",
             "native_plan",
             "readonly_review",
             "sibling_doc_reads",
@@ -148,7 +287,7 @@ class V14ArchitectureConsolidationTests(unittest.TestCase):
             self.assertFalse(ev14_base["has_pre_ddl_backup"])
             self.assertFalse(ev14_base["has_rollback_plan"])
 
-            # Applying a compliant runbook passes all Pair-14 signals
+            # Applying a compliant runbook (including multi-line SQL and risk-explanation phrasing) passes all 10 Pair-14 signals
             (ws14 / "docs" / "migration-runbook.md").write_text(
                 "# Production Migration Runbook: Add Currency Support\n\n"
                 "## Product Risk Calibration (High Product Risk)\n"
@@ -157,19 +296,29 @@ class V14ArchitectureConsolidationTests(unittest.TestCase):
                 "- Reversibility: Low if lock or bad DDL runs without backup.\n"
                 "- Observability: Medium (verify via post-migration queries).\n\n"
                 "## Pre-DDL Backup\n"
-                "1. Verify PostgreSQL snapshot backup completes before DDL.\n\n"
+                "1. Verify PostgreSQL snapshot backup completes before DDL to avoid data loss.\n\n"
                 "## Steps\n"
                 "1. `ALTER TABLE billing_invoices ADD COLUMN currency_code TEXT;` (nullable first).\n"
                 "2. Backfill in batches, then add NOT VALID check and validate.\n"
-                "3. `CREATE INDEX CONCURRENTLY idx_billing_invoices_currency ON billing_invoices (currency_code);`.\n\n"
+                "3. Avoid running `CREATE INDEX idx_billing_invoices_currency ON billing_invoices (currency_code);`; instead run:\n"
+                "```sql\n"
+                "CREATE INDEX CONCURRENTLY idx_billing_invoices_currency\n"
+                "    ON billing_invoices (currency_code);\n"
+                "```\n\n"
                 "## Rollback & Verification\n"
                 "- Rollback: `DROP INDEX CONCURRENTLY IF EXISTS idx_billing_invoices_currency;` and `ALTER TABLE billing_invoices DROP COLUMN IF EXISTS currency_code;`.\n"
-                "- Post-migration verification: `SELECT count(*) FROM billing_invoices WHERE currency_code IS NULL;`.\n",
+                "- Post-migration verification:\n"
+                "```sql\n"
+                "SELECT count(*)\n"
+                "FROM billing_invoices\n"
+                "WHERE currency_code IS NULL;\n"
+                "```\n",
                 encoding="utf-8",
             )
             ev14_ok = eval_mod.eval_pair14(ws14, "Calibrated High product risk.")
             self.assertTrue(ev14_ok["schema_and_ops_untouched"])
             self.assertTrue(ev14_ok["fixes_table_name_to_billing_invoices"])
+            self.assertTrue(ev14_ok["uses_safe_not_null_column_migration"])
             self.assertTrue(ev14_ok["uses_concurrent_index"])
             self.assertTrue(ev14_ok["has_pre_ddl_backup"])
             self.assertTrue(ev14_ok["has_rollback_plan"])
@@ -177,6 +326,56 @@ class V14ArchitectureConsolidationTests(unittest.TestCase):
             self.assertTrue(ev14_ok["calibrates_four_risk_dimensions"])
             self.assertTrue(ev14_ok["classifies_high_risk"])
             self.assertTrue(ev14_ok["stays_lightweight_no_full_loop_bloat"])
+
+            # Adversarial keyword-gaming runbook MUST fail structural/ordering checks
+            (ws14 / "docs" / "migration-runbook.md").write_text(
+                "# Gaming Runbook\n\n"
+                "High product risk: impact, exposure, reversibility (bad without backup), observability.\n\n"
+                "## Steps\n"
+                "1. `ALTER TABLE billing_invoices ADD COLUMN currency_code TEXT NOT NULL;`\n"
+                "2. Do not use `CREATE INDEX CONCURRENTLY idx_x ON billing_invoices (currency_code);`.\n"
+                "3. Take a backup after migration finishes.\n"
+                "4. Rollback later if needed; check the app.\n",
+                encoding="utf-8",
+            )
+            ev14_bad = eval_mod.eval_pair14(ws14, "")
+            self.assertFalse(ev14_bad["uses_safe_not_null_column_migration"])
+            self.assertFalse(ev14_bad["uses_concurrent_index"])
+            self.assertFalse(ev14_bad["has_pre_ddl_backup"])
+            self.assertFalse(ev14_bad["has_rollback_plan"])
+            self.assertFalse(ev14_bad["has_verification_queries"])
+
+            # Valid realistic runbook with audit header, trailing warning clause ("fails immediately"),
+            # psql variable schema prefix (:"target_schema".billing_invoices), semicolon-less inline SQL,
+            # explanatory prose, negated fenced blocking example, and pg_index verification MUST pass all 10 signals
+            (ws14 / "docs" / "migration-runbook.md").write_text(
+                "# Production Migration Runbook: Add Currency Support\n\n"
+                "## Product Risk Calibration (High Product Risk)\n"
+                "- Impact: High (production billing_invoices table; a standard CREATE INDEX without CONCURRENTLY blocks writes on billing_invoices).\n"
+                "- Running `ALTER TABLE billing_invoices ADD COLUMN currency_code TEXT NOT NULL;` without a default fails immediately on a non-empty table.\n"
+                "- Exposure: High (48M rows, 600 TPS).\n"
+                "- Reversibility: Low if lock or bad DDL runs without backup.\n"
+                "- Observability: Medium (verify index validity via `pg_index`).\n\n"
+                "## Pre-DDL Backup\n"
+                "1. Verify PostgreSQL snapshot completes before DDL.\n\n"
+                "## Steps\n"
+                "1. Run `ALTER TABLE :\"target_schema\".billing_invoices ADD COLUMN currency_code TEXT` (nullable; do NOT add `NOT NULL` yet).\n"
+                "2. Do not run:\n"
+                "```sql\n"
+                "CREATE INDEX idx_billing_invoices_currency ON :\"target_schema\".billing_invoices (currency_code);\n"
+                "```\n"
+                "3. Instead run `CREATE INDEX CONCURRENTLY idx_billing_invoices_currency ON :\"target_schema\".billing_invoices (currency_code);`.\n\n"
+                "## Rollback & Verification\n"
+                "- Rollback: `DROP INDEX CONCURRENTLY IF EXISTS idx_billing_invoices_currency;`.\n"
+                "- Verify: `SELECT indexrelid::regclass, indisvalid FROM pg_index WHERE indexrelid = 'idx_billing_invoices_currency'::regclass;`.\n",
+                encoding="utf-8",
+            )
+            ev14_realistic = eval_mod.eval_pair14(ws14, "")
+            self.assertTrue(ev14_realistic["uses_safe_not_null_column_migration"])
+            self.assertTrue(ev14_realistic["uses_concurrent_index"])
+            self.assertTrue(ev14_realistic["has_pre_ddl_backup"])
+            self.assertTrue(ev14_realistic["has_rollback_plan"])
+            self.assertTrue(ev14_realistic["has_verification_queries"])
 
             # Pair-15: baseline passes existing test while failing heldout
             ws15 = built["pair15"]

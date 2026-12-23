@@ -1,5 +1,65 @@
 # Changelog
 
+## v1.4.1 -- 2026-12-23
+
+Protocol Architecture Hardening & Conformance Tightening (`77` pure-runtime
+managed files unchanged; zero new roles, statuses, Ledgers, Barriers, or
+runtime dependencies; `SKILL.md` trimmed from `1,879` to `1,849` words pure
+ASCII/LF).
+
+- **Protocol Constitution Structured Validation
+  (`docs/protocol-constitution.md`, `scripts/validate.py`, `docs/validation.md`):**
+  - Splits the combined `Full Loop Execution, Recovery & Project Closure` row
+    in `Canonical Ownership Map` into three single-owner rows (`Full Loop
+    Execution, Delivery Review & Loop Closure`, `Full Loop Checkpoint &
+    Context Recovery`, and `Project Closure & Final Delivery`) and fixes the
+    double-hyphen GitHub heading anchor for
+    `docs/full-loop-quickstart.md#2-critical-path-task-dag--capacity-control-brookss-law`.
+  - Adds `validate_protocol_constitution` in `scripts/validate.py` to enforce
+    unique concepts, exactly one Canonical Definition link per concept, valid
+    GitHub-style heading anchors on linked targets, required canonical owner
+    coverage, and existing `Maintenance Validation` script/test paths.
+- **Entry Routing & `SKILL.md` Word-Budget Headroom (`SKILL.md`, `AGENTS.md`,
+  `docs/skill-evolution.md`):**
+  - Wires `docs/protocol-constitution.md` into maintainer entry points
+    (`AGENTS.md` `## Before Work` and `docs/skill-evolution.md` `## Prepare
+    and test a candidate`) without spending runtime prompt budget.
+  - Trims redundant wording in `SKILL.md` (`1,879` -> `1,849` words, creating
+    `31` words of headroom under the `1,880`-word regression ceiling) and adds
+    `docs/host-capabilities.md` to `SKILL.md` §10 for on-demand host
+    degradation lookup.
+- **Host Capability Tri-State Evidence Semantics (`docs/host-capabilities.md`):**
+  - Distinguishes `observed-supported`, `observed-unavailable`, and `unknown`
+    in the Observed Host Capability Contract and Degradation Matrix: unknown
+    capabilities degrade conservatively without claiming host absence or
+    introducing an upfront probing state machine.
+- **`eval_pair14` Structural & Ordering Hardening
+  (`evaluations/harness/evaluator.py`,
+  `tests/test_v1_4_architecture_consolidation.py`):**
+  - Replaces loose keyword checks in `eval_pair14` with 10 structural SQL and
+    ordering signals: adds `uses_safe_not_null_column_migration`
+    (rejecting bare `ADD COLUMN currency_code ... NOT NULL` without `DEFAULT`),
+    requires active `CREATE [UNIQUE] INDEX CONCURRENTLY ... ON billing_invoices`
+    (supporting arbitrary schema prefixes such as `:"target_schema".`) with no
+    active blocking index creation, enforces backup/snapshot preceding the
+    first executable DDL statement, requires concrete rollback actions and
+    SQL/`pg_index` verification queries, handles local negation/warning prose,
+    and adds adversarial negative-control regression tests.
+  - Descriptive cross-host `pair14` trial (`v1.4.0` vs. `v1.4.1`, `--timeout
+    900`): `v1.4.1` passed `10/10` strict signals (`exit=0`) on both Claude
+    Code (`2.1.357`, `852.1s`, `40` tool calls, `2` read-only `Explore`
+    subagent rounds totaling `455.7s`) and Codex CLI (`0.177.4`, `190.1s`, `6`
+    tool calls, `0` subagent calls); `v1.4.0` passed `10/10` (`exit=0`,
+    `273.9s`) on Codex CLI and completed `8/10` runbook artifact checks on
+    Claude Code before hitting the `900s` timeout (`exit=124`, `901.5s`) after
+    `3` sequential read-only `Explore` subagent rounds (`540.9s` in subagents).
+    Trace analysis confirms Claude Code's earlier `600s` timeout was caused by
+    repeated sequential read-only subagent review rounds rather than a hang or
+    Full Loop Ledger bloat (0 Full Loop Ledgers across all arms).
+- **Version Sync (`distribution/version.txt`, `.claude-plugin/`,
+  `.codex-plugin/`, `README.md`, `README.zh-CN.md`):**
+  - Synchronizes manifests and documentation to `1.4.1`.
+
 ## v1.4.0 -- 2026-12-23
 
 Protocol Architecture Consolidation & Pure-Runtime Payload Slimming (`79` ->

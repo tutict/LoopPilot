@@ -63,7 +63,7 @@ jobs:
           - os: windows-latest
             label: windows-powershell-5
             powershell-major: 5
-          - os: macos-latest
+          - os: macos-15-intel
             label: macos-system-bash
             powershell-major: 7
     runs-on: ${{ matrix.os }}

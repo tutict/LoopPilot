@@ -22,12 +22,12 @@ tasks proportional; never inflate into multi-stage loops.
 ## 2. Purpose and Composition
 
 LoopPilot is a runtime-free execution-control protocol driving Goals via host
-capabilities (plan, action, verification, adaptation, honest stops), never a
-replacement runtime. Persistence never expands authority or weakens checks.
+capabilities (plan, action, verification, adaptation, honest stops); persistence
+never expands authority or weakens checks.
 
 When combining Skills, keep each domain method and required check in the same Goal
-and Plan; selection grants no authority. Read
-[Skill collaboration](docs/skill-collaboration.md) when combining Skills.
+and Plan (selection grants no authority); see
+[Skill collaboration](docs/skill-collaboration.md).
 
 ## 3. Initialize and Mode Selection
 
@@ -61,17 +61,15 @@ or `.looppilot/` files, apply the inline mode table and risk/coordination basis
 directly for a complete Lightweight loop; disclose unreadable paths instead of
 fabricating reads or aborting bounded work.
 
-Identify essentials: objective, deliverables, constraints, criteria, evidence,
-blockers; state reversible assumptions. Ask only for blocking ambiguity or
-non-delegable decisions; MUST NOT re-ask available facts.
+Identify objective, deliverables, constraints, criteria, evidence, blockers, and
+reversible assumptions; ask only for blocking ambiguity or non-delegable decisions.
 
 ## 4. Execute the Loop and Invariants
 
 Iterate via host tools: inspect Goal/Plan/evidence, run the highest-value unblocked
-step, observe real results, verify a criterion, update native state, and revise the
-Plan only on new evidence. Each turn MUST yield progress, evidence, a blocker, or a
-Plan change; reflection alone is not progress. Use [lifecycle](docs/lifecycle.md) as
-a reasoning aid only.
+step, observe results, verify criteria, update native state, and replan only on new
+evidence. Each turn MUST yield progress, evidence, a blocker, or a Plan change (not
+reflection alone). Use [lifecycle](docs/lifecycle.md) as a reasoning aid only.
 
 **Loop Invariants:**
 
@@ -79,8 +77,8 @@ a reasoning aid only.
   assumptions, or strategy.
 - MUST NOT claim unobserved evidence or mark partial success as completion.
 - MUST NOT create a competing Plan when the host has one.
-- MUST NOT continue with no useful safe action, or re-run equivalent checks on
-  unchanged final bytes after required criteria pass.
+- MUST NOT continue without a useful safe action or repeat passed checks on
+  unchanged bytes.
 - MUST NOT re-ask available facts or let an old Plan override a newer instruction.
 - MUST NOT implement, commit, or fold later-stage deliverables into an earlier
   authorized stage.
@@ -152,8 +150,9 @@ gap and choose Partially Completed or Blocked.
 
 Update the Plan only on evidence: disproved assumption, blocker, regression, better
 path, or changed Goal. Classify failures first: reproduce, trace root cause, and
-test one hypothesis at a time before patching rather than stacking symptom fixes. Recoverable failures need a material change; real blockers stop with
-the smallest unblocker; infeasible goals cite conflicting evidence and constraints.
+test one hypothesis at a time before patching instead of symptom patches. Recoverable
+failures need a material change; real blockers stop with the smallest unblocker;
+infeasible goals cite conflicting evidence and constraints.
 
 ## 7. Stop
 
@@ -172,7 +171,6 @@ evidence actually observed**, **remaining gaps**, **stop reason** (explicitly
 labelled, including Completed), and **best next action**. For intentional
 later-session stops, persist root `CHECKPOINT.md` per
 [mode-specific contract](docs/full-loop-checkpoint-and-context-recovery.md#intentional-session-stops).
-Read [safety and stopping](docs/safety-and-stopping.md) for edge cases.
 
 ## 8. Safety, Authority, and Interruption
 
@@ -191,14 +189,14 @@ stop modifying state immediately.
 
 Defer to native Goal/Plan/Todo/Memory/status. For cross-session or multi-agent
 continuity, MAY use [`.looppilot/`](.looppilot/README.md) (compact, factual,
-public-safe, updated on material changes). Each lifecycle fact has one authority;
+public-safe, updated on material change). Each lifecycle fact has one authority;
 copies are projections. On resume, read root `CHECKPOINT.md` if present and
 re-verify instructions, files, tools, and evidence. Prompt-only hosts MUST NOT claim
 missing persistence or tools.
 
-Delegate only when host-supported and cheaper than direct work. Delegated work needs
-all four Review axes; context pressure never skips an applicable axis. Use
-[CHECKLIST.md](.looppilot/CHECKLIST.md) only for complex delegated work.
+Delegate only when host-supported and net-cheaper. Delegated work needs all four
+Review axes; context pressure never skips an applicable axis. Use
+[CHECKLIST.md](.looppilot/CHECKLIST.md) only for complex delegation.
 Execution-infrastructure failures are not product findings. A closed Loop does not
 complete a Project.
 
@@ -207,6 +205,7 @@ complete a Project.
 | Concern | Read |
 | --- | --- |
 | Stopping or authority edge case | [safety and stopping](docs/safety-and-stopping.md) |
+| Host capability limits or degradation | [host capabilities](docs/host-capabilities.md) |
 | Loop shape, barriers, acceptance layers | [Loop Engineering model](docs/loop-engineering-model.md) |
 | Full Loop quickstart, critical path, minimal templates | [Full Loop quickstart](docs/full-loop-quickstart.md) |
 | Choosing Lightweight, Full Loop, or No Implementation | [mode selection](docs/mode-selection-and-escalation.md) |
@@ -220,9 +219,8 @@ complete a Project.
 | Project completion or release readiness | [Project Closure protocol](docs/project-closure-and-final-delivery.md) |
 | Cross-task Skill evolution | [Skill evolution process](docs/skill-evolution.md) |
 
-Cross-task Skill evolution is separate from in-task replanning; MUST NOT modify the
-active Skill during the task, and follow
-[Skill evolution process](docs/skill-evolution.md) only at task boundaries. Report
-material progress or blockers on long work; communication alone MUST NOT sustain the
-loop. Load only relevant [supporting material](README.md#repository-guide);
-illustrations are not execution evidence.
+Cross-task Skill evolution is separate from replanning: MUST NOT modify the active
+Skill during the task; apply [Skill evolution](docs/skill-evolution.md) only at
+task boundaries. Report material progress or blockers on long work; prose alone
+MUST NOT sustain the loop. Load only relevant
+[supporting material](README.md#repository-guide); illustrations are not evidence.
