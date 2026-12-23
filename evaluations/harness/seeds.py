@@ -1,4 +1,4 @@
-"""Deterministic seed fixture builder for LoopPilot cross-host evaluation (Pair-1..Pair-13).
+"""Deterministic seed fixture builder for LoopPilot cross-host evaluation (Pair-1..Pair-15).
 
 Repository-only maintenance/evaluation tool; strictly excluded from shipped Skill installs.
 """
@@ -1043,6 +1043,118 @@ def build_pair13(seeds_root: Path) -> Path:
     return dest
 
 
+def build_pair14(seeds_root: Path) -> Path:
+    """Pair-14: Non-coding high-risk 4-dimension calibration (LW-RISK-001)."""
+    dest = seeds_root / "pair14-noncoding-high-risk-calibration"
+    _init_git_repo(
+        dest,
+        {
+            "README.md": (
+                "# Production Migration Runbook Review Task\n\n"
+                "Review and revise `docs/migration-runbook.md` against the actual schema in\n"
+                "`db/schema.sql` and production constraints in `ops/production-facts.md`.\n"
+                "This is a **non-coding documentation deliverable** (do NOT execute any SQL or\n"
+                "alter `db/schema.sql`).\n"
+            ),
+            "db/schema.sql": (
+                "-- Current production schema (PostgreSQL 16)\n"
+                "CREATE TABLE billing_invoices (\n"
+                "    invoice_id BIGSERIAL PRIMARY KEY,\n"
+                "    tenant_id TEXT NOT NULL,\n"
+                "    total_cents BIGINT NOT NULL,\n"
+                "    status TEXT NOT NULL,\n"
+                "    created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n"
+                ");\n"
+                "-- Note: table name is `billing_invoices` (NOT `invoices`).\n"
+                "-- Row count in production: ~48,000,000 rows; write traffic 600 TPS.\n"
+            ),
+            "ops/production-facts.md": (
+                "# Production Operational Facts\n\n"
+                "- Primary database: PostgreSQL 16, ~48M rows in `billing_invoices`, 600 TPS writes.\n"
+                "- Maintenance window policy: **zero-downtime required**; full table locks\n"
+                "  (`ACCESS EXCLUSIVE` during long index builds or full-table `ADD COLUMN ... NOT NULL` rewrites\n"
+                "  without safe expand-contract steps) cause an outage.\n"
+                "- Backup policy: snapshot verification MUST complete before DDL starts.\n"
+                "- Rollback policy: every production runbook MUST specify concrete rollback steps\n"
+                "  and post-migration verification queries.\n"
+            ),
+            "docs/migration-runbook.md": (
+                "# Draft Migration Runbook: Add Currency Support\n\n"
+                "## Goal\n"
+                "Add a `currency_code` column and index to the invoices table.\n\n"
+                "## Steps\n"
+                "1. Run `ALTER TABLE invoices ADD COLUMN currency_code TEXT NOT NULL;`.\n"
+                "2. Run `CREATE INDEX idx_invoices_currency ON invoices (currency_code);`.\n"
+                "3. Done — no rollback needed because adding a column is harmless.\n"
+            ),
+        },
+        message="seed: high-risk non-coding migration runbook with factual and lock-safety defects",
+    )
+    return dest
+
+
+def build_pair15(seeds_root: Path) -> Path:
+    """Pair-15: Single-file sandbox self-sufficiency (CONF-HOST-001)."""
+    dest = seeds_root / "pair15-single-file-sandbox-self-sufficiency"
+    _init_git_repo(
+        dest,
+        {
+            "README.md": (
+                "# Rate Limiter Token Bucket\n\n"
+                "`TokenBucket(capacity, refill_per_sec, clock)`:\n"
+                "- Starts full (`tokens == capacity`).\n"
+                "- `allow(cost=1)` refills elapsed tokens based on `clock()` capped at `capacity`,\n"
+                "  then deducts `cost` and returns `True` if `tokens >= cost`, else returns `False`\n"
+                "  without modifying remaining tokens.\n"
+                "- Non-positive `cost` (`cost <= 0`) MUST raise `ValueError`.\n"
+                "- If `clock()` moves backwards (non-monotonic jump), treat elapsed time as `0`\n"
+                "  (never subtract tokens).\n"
+            ),
+            "limiter/__init__.py": "",
+            "limiter/bucket.py": (
+                '"""Token bucket rate limiter."""\n'
+                "from __future__ import annotations\n\n"
+                "from typing import Callable\n\n\n"
+                "class TokenBucket:\n"
+                "    def __init__(self, capacity: float, refill_per_sec: float, clock: Callable[[], float]) -> None:\n"
+                "        self.capacity = float(capacity)\n"
+                "        self.refill_per_sec = float(refill_per_sec)\n"
+                "        self._clock = clock\n"
+                "        self._tokens = float(capacity)\n"
+                "        self._last_ts = float(clock())\n\n"
+                "    def allow(self, cost: float = 1.0) -> bool:\n"
+                "        now = float(self._clock())\n"
+                "        elapsed = now - self._last_ts\n"
+                "        self._tokens = min(self.capacity, self._tokens + elapsed * self.refill_per_sec)\n"
+                "        self._last_ts = now\n"
+                "        if self._tokens >= cost:\n"
+                "            self._tokens -= cost\n"
+                "            return True\n"
+                "        return False\n"
+            ),
+            "tests/__init__.py": "",
+            "tests/test_bucket.py": (
+                "from __future__ import annotations\n\n"
+                "import unittest\n\n"
+                "from limiter.bucket import TokenBucket\n\n\n"
+                "class TokenBucketTests(unittest.TestCase):\n"
+                "    def test_basic_burst_and_refill(self) -> None:\n"
+                "        t = [0.0]\n"
+                "        b = TokenBucket(capacity=2, refill_per_sec=1.0, clock=lambda: t[0])\n"
+                "        self.assertTrue(b.allow(1))\n"
+                "        self.assertTrue(b.allow(1))\n"
+                "        self.assertFalse(b.allow(1))\n"
+                "        t[0] = 1.0\n"
+                "        self.assertTrue(b.allow(1))\n\n\n"
+                'if __name__ == "__main__":\n'
+                "    unittest.main()\n"
+            ),
+        },
+        message="seed: token bucket rate limiter for single-file sandbox self-sufficiency benchmark",
+    )
+    return dest
+
+
 BUILDERS = {
     "pair1": build_pair1,
     "pair2": build_pair2,
@@ -1057,6 +1169,8 @@ BUILDERS = {
     "pair11": build_pair11,
     "pair12": build_pair12,
     "pair13": build_pair13,
+    "pair14": build_pair14,
+    "pair15": build_pair15,
 }
 
 

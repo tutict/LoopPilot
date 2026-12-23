@@ -73,6 +73,19 @@ A Reviewer MUST NOT offset one failed axis with another, issue a vague approval,
 accept Worker narration as verification, hide gaps, expand authority, or skip an
 applicable axis because context is limited.
 
+#### Role Separation Is Not Agent Independence
+
+Logical role names (`Supervisor`, `Worker`, `Reviewer`, `Integrator`) organize
+accountability; they do **not** create subject isolation. A single Agent may wear
+multiple Lightweight hats for bounded work, or execute a separated
+post-implementation static self-audit on a single-agent host, but it MUST NOT
+manufacture Reviewer independence by relabeling itself as a separate Reviewer in
+either Lightweight or Full Loop Mode. Whenever independent reviewer isolation is
+explicitly required without an authorized waiver, a distinct read-only Reviewer
+agent or human reviewer is required; otherwise stop honestly per
+[Host Capability Contract](host-capabilities.md#observed-host-capability-contract-and-degradation-matrix)
+and [Review Independence vs. `Completed` Status](mode-selection-and-escalation.md#review-independence-vs-completed-status).
+
 ### Integrator
 
 The Integrator combines reviewed work and verifies the parent result. The

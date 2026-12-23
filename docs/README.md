@@ -1,19 +1,22 @@
 # LoopPilot Documentation Index
 
 This is the source repository documentation index. Shipped Skill installations
-include only the 79 pure-runtime files listed in
+include only the 77 pure-runtime files listed in
 [`distribution/managed-files.txt`](../distribution/managed-files.txt).
 
 ## Core Guides
 
+- [Protocol constitution and canonical ownership map](protocol-constitution.md)
+  — logical architecture layers, non-negotiable invariants, and single-authority
+  ownership table for every core protocol concept.
 - [Installation and distribution guide](installation.md) — managed files,
   install, status, update, backup, and uninstall behavior.
 - [Validation guide](validation.md) — fast static, unit-test, Mermaid, and
   cross-platform installation checks.
 - [Validate CI](https://github.com/tutict/LoopPilot/actions/workflows/validate.yml?query=branch%3Amain)
   — automated checks across Linux (Ubuntu), macOS, and Windows (PowerShell 5.1 + Git Bash).
-- [Host capabilities](host-capabilities.md) — capability levels and
-  compatibility boundaries.
+- [Host capabilities](host-capabilities.md) — capability levels, observed host
+  capability contract, and degradation boundaries.
 - [Safety and stopping](safety-and-stopping.md) — authorization and stop rules.
 
 ## Protocol Support
